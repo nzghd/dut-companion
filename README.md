@@ -4,6 +4,8 @@
 
 ![大工同行 Android 模拟器的五个页面](docs/evidence/M4/screens-light.png)
 
+想先看看效果，可以[放大查看五个页面](docs/evidence/M4/screens-light.png)，也可以直接打开[线性代数复习卡](apps/mobile/assets/cards/linear.pdf)或[浏览全部四张卡片](docs/cards.md)。这些内容无需校园账号。要体验搜索、收藏和个人计划，请按下面的步骤在本机运行。
+
 [数据来源与接入说明](docs/integration.md) · [登记的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [复习卡](docs/cards.md) · [第三方许可](docs/third-party.md)
 
 ## 本地启动

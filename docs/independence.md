@@ -34,6 +34,6 @@ node scripts/licenses.mjs --check
 
 ## 仍使用的组件与验证边界
 
-React Native、Expo、React Navigation、Lucide、字体及其余构建依赖继续使用，声明见[第三方清单](third-party.md)。校方公开来源和社区目录的权利归各自权利人。1.0.0 的原始说明与许可随历史版本保留，当前源码包不附该版本的代码。项目尚未指定整体开源许可。推送到私有仓库不会授予对外分发权限。
+React Native、Expo、React Navigation、Lucide、字体及其余构建依赖继续使用，声明见[第三方清单](third-party.md)。校方公开来源和社区目录的权利归各自权利人。1.0.0 的原始说明与许可随历史版本保留，当前源码包不附该版本的代码。项目尚未指定整体开源许可。查看和派生仓库的权限见 [GitHub 仓库许可说明](https://docs.github.com/zh/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)。
 
 Windows 上可以检查 Expo 自动链接与 iOS JavaScript 导出。原生 Swift 的编译、签名、缩放、分享与通知都需要 macOS 和 iOS 设备验证。没有接入学校私有接口。

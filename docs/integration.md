@@ -63,7 +63,7 @@
 | [大工工具箱](https://github.com/IShiraiKurokoI/DLUTToolBoxMobileV2/blob/main/README.md) | 常用服务入口 | 本次未取得仓库根许可文件，只作参考。 |
 | [Better iDUT](https://github.com/Loooif/Better-iDUT/blob/main/README.md) | 非官方校园工具的功能取舍 | 本次未取得仓库根许可文件，只作参考。 |
 
-当前版本仅在私有仓库中维护，尚未公开发布。1.0.1 的[独立实现记录](independence.md)列明已替换的功能与复核方法。发布前仍需核对[实际依赖声明](third-party.md)、课程与比赛权属约定、第三方资料的分发权限，以及是否含个人文件。团队原创部分的授权方式由权利人决定。参见 [GitHub 仓库许可说明](https://docs.github.com/zh/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)。
+仓库供同学查看源码与运行示例。1.0.1 的[独立实现记录](independence.md)列明已替换的功能与复核方法。提交新材料前请核对[实际依赖声明](third-party.md)、课程与比赛权属约定、第三方资料的分发权限，以及是否含个人文件。团队原创部分的授权方式由权利人决定。参见 [GitHub 仓库许可说明](https://docs.github.com/zh/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)。
 
 ## 在源码里怎么查
 
