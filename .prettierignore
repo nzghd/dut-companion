@@ -1,0 +1,12 @@
+.work/
+apps/mobile/src/licenses.json
+apps/mobile/src/materials/files.json
+apps/mobile/modules/card-preview/android/build/
+apps/mobile/modules/card-preview/android/.gradle/
+third_party/
+apps/mobile/android/
+apps/mobile/ios/
+packages/content/dut-campus.seed.json
+docs/input/
+docs/evidence/
+pnpm-lock.yaml

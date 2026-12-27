@@ -1,0 +1,353 @@
+import React, { useCallback, useState } from 'react';
+import { View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { type NativeStackScreenProps } from '@react-navigation/native-stack';
+import BookText from 'lucide-react-native/icons/book-text';
+import Bookmark from 'lucide-react-native/icons/bookmark';
+import History from 'lucide-react-native/icons/rotate-ccw-clock';
+import FolderDown from 'lucide-react-native/icons/folder-down';
+import School from 'lucide-react-native/icons/school';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import MessageSquareText from 'lucide-react-native/icons/message-square-text';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Settings from 'lucide-react-native/icons/settings';
+import Copy from 'lucide-react-native/icons/copy';
+import { useApp, useNav, type Routes, entryTitle } from '../runtime';
+import {
+  Page,
+  Panel,
+  Item,
+  Sub,
+  Txt,
+  Button,
+  Line,
+  Stack,
+  Section,
+  Message,
+  Field,
+  Segment,
+  Row,
+  Tap,
+  useColors,
+  ToolbarButton,
+} from '../ui';
+import { Entries } from './common';
+import { SourcePage } from './Source';
+import { CoursePage } from './Library';
+import { GuidePage } from './Guides';
+import { facultyLabel } from './Profile';
+import { launcher } from '../platform/browse';
+import { hasCard, fileSize } from '../materials/model';
+import { formatFileSize } from '../materials/fileLabel';
+import { FileActions } from '../materials/Pdf';
+
+export function Entry({ route }: NativeStackScreenProps<Routes, 'Entry'>) {
+  const { seed, commit } = useApp();
+  const { entry } = route.params;
+  useFocusEffect(
+    useCallback(() => {
+      if (entryTitle(seed, entry)) void commit({ type: 'visit', key: entry });
+    }, [commit, entry, seed]),
+  );
+  const [type, id] = entry.split(':');
+  const source = seed.sources.find((x) => x.id === id);
+  const course = seed.courses.find((x) => x.id === id);
+  const guide = seed.guides.find((x) => x.id === id);
+  if (type === 'source' && source) return <SourcePage source={source} />;
+  if (type === 'guide' && guide) return <GuidePage guide={guide} />;
+  if (type === 'course' && course) return <CoursePage course={course} />;
+  return (
+    <Page title="条目已撤下">
+      <Message warn>原条目已撤下。既有计划仍保留原有信息，不再跳转外链。</Message>
+    </Page>
+  );
+}
+
+export function Services() {
+  const { seed } = useApp();
+  const nav = useNav();
+  const groups = [
+    ['常用服务', ['idut', 'portal', 'webvpn', 'services']],
+    ['学习与资源', ['teach', 'calendar', 'library', 'writing', 'noteexpress', 'software']],
+    ['入学与升学', ['welcome', 'faculty', 'graduate']],
+    ['竞赛', ['competitions']],
+    ['社区经验', ['manual', 'libdlut', 'ssdut']],
+  ] as const;
+  return (
+    <Page title="校园服务">
+      <Message>原站需要联网。登录、选课、查分或缴费时，请在系统浏览器或 i大工自行操作。</Message>
+      {groups.map(([title, ids]) => (
+        <Section title={title} key={title}>
+          <Panel flat>
+            {ids.map((id, i) => {
+              const s = seed.sources.find((s) => s.id === id);
+              if (!s) return null;
+              return (
+                <React.Fragment key={id}>
+                  {i > 0 && (
+                    <View style={{ marginLeft: 18 }}>
+                      <Line />
+                    </View>
+                  )}
+                  <Item
+                    title={s.title}
+                    description={
+                      new URL(s.url).hostname +
+                      (s.openMode === 'systemBrowser'
+                        ? ' · 系统浏览器'
+                        : s.kind === 'community'
+                          ? ' · 社区'
+                          : ' · 校方')
+                    }
+                    testID={'service-' + id}
+                    onPress={() => nav.push('Entry', { entry: 'source:' + id })}
+                  />
+                </React.Fragment>
+              );
+            })}
+          </Panel>
+        </Section>
+      ))}
+    </Page>
+  );
+}
+export function Mine() {
+  const { state, seed, commit } = useApp();
+  const nav = useNav();
+  const { profile } = state;
+  const c = useColors();
+  const saved = [
+    ['我的收藏', state.favorites.length, 'favorites', Bookmark],
+    ['最近浏览', state.recent.length, 'recent', History],
+    ['下载管理', state.files.length, 'files', FolderDown],
+  ] as const;
+  const themes = { system: '跟随系统', light: '浅色', dark: '深色' } as const;
+  return (
+    <Page
+      root
+      title="我的"
+      right={<ToolbarButton icon={Settings} label="偏好" onPress={() => nav.push('Profile')} />}
+    >
+      <Panel flat>
+        <Tap
+          label="校园偏好"
+          onPress={() => nav.push('Profile')}
+          style={{ paddingHorizontal: 16, paddingVertical: 16 }}
+        >
+          <Row gap={13}>
+            <View
+              style={{
+                backgroundColor: c.soft,
+                width: 46,
+                height: 46,
+                borderRadius: 16,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <MapPin color={c.accent} strokeWidth={1.8} size={23} />
+            </View>
+            <Stack gap={2} style={{ flex: 1 }}>
+              <Txt weight="600" size={19}>
+                {profile.campus === 'unknown' ? '选择校区' : seed.campusLabels[profile.campus] + '校区'}
+              </Txt>
+              <Sub>
+                {facultyLabel(profile.faculty) +
+                  ' · ' +
+                  (profile.cohort ? profile.cohort + ' 级' : '年级未选')}
+              </Sub>
+            </Stack>
+          </Row>
+        </Tap>
+        <Line inset={16} />
+        <Row gap={0} style={{ alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 5 }}>
+          {saved.map(([name, count, list, Icon]) => (
+            <Tap
+              key={list}
+              label={name}
+              onPress={() => nav.push('Collection', { list })}
+              style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }}
+            >
+              <Row gap={7}>
+                <Icon size={19} color={c.accent} strokeWidth={1.8} />
+                <Txt weight="600" size={19}>
+                  {count}
+                </Txt>
+              </Row>
+              <Txt size={14} tone="muted">
+                {name}
+              </Txt>
+            </Tap>
+          ))}
+        </Row>
+      </Panel>
+      <Panel flat>
+        <Item icon={School} title="校园服务" onPress={() => nav.push('Services')} />
+        <Line inset={52} />
+        <Item icon={MessageSquareText} title="内容纠错" onPress={() => nav.push('Correct', {})} />
+        <Line inset={52} />
+        <Item icon={ShieldCheck} title="隐私与数据清除" onPress={() => nav.push('Privacy')} />
+        <Line inset={52} />
+        <Item icon={BookText} title="许可与致谢" onPress={() => nav.push('Licenses')} />
+      </Panel>
+      <Section title="外观">
+        <Segment
+          items={['跟随系统', '浅色', '深色']}
+          value={themes[state.theme]}
+          onChange={(mode) =>
+            void commit({
+              type: 'theme',
+              theme: mode === '跟随系统' ? 'system' : mode === '浅色' ? 'light' : 'dark',
+            })
+          }
+        />
+      </Section>
+      <Stack gap={3}>
+        <Txt size={13} center tone="muted">
+          大工同行 · 学生维护的非官方应用
+        </Txt>
+        <Txt size={13} center tone="muted">
+          离线内容 {seed.asOf} · 校务以原文为准
+        </Txt>
+      </Stack>
+    </Page>
+  );
+}
+
+export function Collection({ route }: NativeStackScreenProps<Routes, 'Collection'>) {
+  const { state, seed, commit } = useApp();
+  const { list } = route.params;
+  return (
+    <Page title={{ favorites: '我的收藏', recent: '最近浏览', files: '下载管理' }[list]}>
+      {list === 'files' ? (
+        <>
+          <Sub>这里只保存团队原创 PDF。删除下载不会取消收藏，随应用提供的原版仍可再次保存。</Sub>
+          {!state.files.length && (
+            <Panel>
+              <Sub>暂无已保存文件。可从课程详情保存复习卡。</Sub>
+            </Panel>
+          )}
+          {state.files.map((id) =>
+            hasCard(id) ? (
+              <Panel key={id}>
+                <Txt size={18} weight="600">
+                  {seed.courses.find((c) => c.id === id)?.title || id}
+                </Txt>
+                <Sub>原创 PDF · {formatFileSize(fileSize(id))}</Sub>
+                <FileActions id={id} manager />
+              </Panel>
+            ) : null,
+          )}
+        </>
+      ) : (
+        <>
+          <Entries
+            entries={state[list].filter((k) => entryTitle(seed, k))}
+            empty={
+              list === 'favorites'
+                ? '还没有收藏。打开课程、指南或校方通知，轻点右上角的收藏。'
+                : '最近阅读的指南、课程与来源会出现在这里。'
+            }
+          />
+          {state[list]
+            .filter((k) => !entryTitle(seed, k))
+            .map((k) => (
+              <Panel key={k}>
+                <Sub>此条目已撤下，编号 {k}。相关计划保留原始快照。</Sub>
+                {list === 'favorites' && (
+                  <Button
+                    label="移除收藏"
+                    kind="border"
+                    onPress={() => void commit({ type: 'favorite', key: k, value: false })}
+                  />
+                )}
+              </Panel>
+            ))}
+        </>
+      )}
+    </Page>
+  );
+}
+
+export function Correct({ route }: NativeStackScreenProps<Routes, 'Correct'>) {
+  const { seed, notify } = useApp();
+  const requested = route.params.entry;
+  const [description, setDescription] = useState('');
+  const [manual, setManual] = useState('');
+  const term = manual.trim();
+  function findEntry() {
+    if (requested) return requested;
+    if (!term) return undefined;
+    for (const [kind, rows] of [
+      ['source', seed.sources],
+      ['guide', seed.guides],
+      ['course', seed.courses],
+    ] as const) {
+      const matched = rows.filter(
+        (x) => x.id === term || kind + ':' + x.id === term || x.title === term,
+      );
+      if (matched.length === 1) return kind + ':' + matched[0].id;
+    }
+  }
+  const entry = findEntry();
+  const [type, id] = entry?.split(':') || [];
+  const sourceIds =
+    type === 'source'
+      ? [id]
+      : type === 'course'
+        ? seed.courses.find((s) => s.id === id)?.sourceFolders.map((x) => x.sourceId)
+        : type === 'guide'
+          ? seed.guides.find((g) => g.id === id)?.steps.flatMap((s) => s.sourceIds)
+          : [];
+  const publicUrls = seed.sources.filter((s) => sourceIds?.includes(s.id)).map((s) => s.url);
+  const general = seed.sources.find((s) => s.id === 'services');
+  const body = [
+    '大工同行 · 内容纠错',
+    '条目 ID　' + (entry || manual.trim() || 'general'),
+    '条目名称　' + (entry ? entryTitle(seed, entry) : '综合反馈'),
+    '公开来源　' + (publicUrls.join('\n') || general?.url || '无'),
+    '内容版本　v' + seed.schemaVersion + ' / ' + seed.asOf,
+    '问题描述　' + (description.trim() || '待补充'),
+  ].join('\n');
+  return (
+    <Page
+      title="内容纠错"
+      footer={
+        <Button
+          label="复制纠错模板"
+          icon={Copy}
+          onPress={async () => notify(await launcher.copyText(body))}
+        />
+      }
+    >
+      <Sub>
+        请只填写公开信息，不要写学号、密码或带登录凭据的网址。应用仅生成模板，由你自行交给维护者。
+      </Sub>
+      {!requested && (
+        <Field
+          label="条目编号或名称"
+          placeholder="如 source:mcm27"
+          maxLength={100}
+          value={manual}
+          onChangeText={setManual}
+        />
+      )}
+      <Field
+        label="问题描述"
+        multiline
+        value={description}
+        maxLength={600}
+        onChangeText={setDescription}
+        placeholder="哪一处需要修改？"
+        style={{ minHeight: 115, textAlignVertical: 'top' }}
+      />
+      <Section title="复制预览">
+        <Panel>
+          <Txt size={15} selectable>
+            {body}
+          </Txt>
+        </Panel>
+      </Section>
+    </Page>
+  );
+}

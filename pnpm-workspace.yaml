@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+nodeLinker: hoisted
+storeDir: .work/store
+minimumReleaseAge: 0
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: false

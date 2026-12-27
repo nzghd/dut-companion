@@ -1,0 +1,116 @@
+{
+  "note": "仅在内存修改副本并调用应用内容仓库，演练日期不属于校方数据。没有访问或改写个人数据库。",
+  "seedSha256": "232ea30ac322117eb8a6db930be17c001beff27c61ef8d459c9b1bb3258adf06",
+  "firstInvalidRecovered": true,
+  "upgradedIndexHit": "welcome",
+  "simulatedDeadline": [
+    "2026-12-31",
+    "2027-01-02"
+  ],
+  "observations": [
+    {
+      "name": "未知版本",
+      "diagnostics": [
+        "[root] schemaVersion · 仅支持 schemaVersion 1"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "来源 ID 重复",
+      "diagnostics": [
+        "[welcome] sources[1].id · ID 重复",
+        "[start-1] guides[0].steps[0].sourceIds[1] · 缺少对应来源"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "指南步骤缺引用",
+      "diagnostics": [
+        "[start-2] guides[0].steps[1].sourceIds[0] · 缺少对应来源"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "截止事项缺引用",
+      "diagnostics": [
+        "[mcm27-register] deadlines[0].sourceId · 缺少对应来源"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "日期无效",
+      "diagnostics": [
+        "[arrival26] sources[1].checkedAt · 无效自然日，请核对 YYYY-MM-DD"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "未核准的主机",
+      "diagnostics": [
+        "[webvpn] sources[5].url · 链接未通过对应类别的 HTTPS 名单"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "学期范围重叠",
+      "diagnostics": [
+        "[calendar] calendar.breaks[0] · 校历日期区间重叠，含首尾日"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "课程目录错误",
+      "diagnostics": [
+        "[os] courses[1].sourceFolders[0].folder · 仅允许单个目录名，不要填写路径或链接"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    },
+    {
+      "name": "通知已撤下但没有清理引用",
+      "diagnostics": [
+        "[contest-2] guides[4].steps[1].sourceIds[0] · 缺少对应来源",
+        "[mcm27-register] deadlines[0].sourceId · 缺少对应来源",
+        "[mcm27-pay] deadlines[1].sourceId · 缺少对应来源"
+      ],
+      "kept": "2026-12-28",
+      "warning": "内容更新未通过校验，继续使用 2026-12-28 版本。",
+      "cacheUnchanged": true
+    }
+  ],
+  "validWrites": [
+    {
+      "version": "2026-12-27",
+      "hash": "07b8feca09bad7edd2da4815702a0e80acabb7489c36de959df3fad5e93cfc85"
+    },
+    {
+      "version": "2026-12-28",
+      "hash": "e1698efe2a7e3f40a6d26a564cbf5bcbf27d9c329d33d38a42368c54b36c0239"
+    },
+    {
+      "version": "2026-12-29",
+      "hash": "d17b15296dddf5d368f6716c8cd46528343ca027d637f3c2ea71724075bf30f0"
+    },
+    {
+      "version": "2026-12-27",
+      "hash": "07b8feca09bad7edd2da4815702a0e80acabb7489c36de959df3fad5e93cfc85"
+    }
+  ],
+  "withdrawnNoticeNotSearchable": true,
+  "rolledBackToOriginal": true
+}

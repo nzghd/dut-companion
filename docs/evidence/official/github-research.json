@@ -1,0 +1,80 @@
+{
+  "checkedAt": "2026-12-27 12:37:44 UTC",
+  "method": "使用 GitHub 公开仓库搜索和学校公开页面交叉核对，按仓库 README 判断发布主体。未登录校方系统，未迁入候选代码，也未申请授权。检索结果不能证明某个私有仓库不存在。",
+  "queries": [
+    {
+      "query": "\"i大工\"",
+      "returned": [
+        "tianlongbaobao/idut-HarmonyOS-Next",
+        "keyi6/lovedk",
+        "IShiraiKurokoI/DLUTToolBoxMobileV2",
+        "IShiraiKurokoI/DLUTToolBoxMobile",
+        "Loooif/Better-iDUT",
+        "zhchmmx/my-dut",
+        "programmelearn/idut-HarmonyOS-Next",
+        "Resuccess200/my-dut",
+        "Shirwinerjay/DLUTToolBoxMobileV2",
+        "114taskforce/DLUT-LingShui-for-ESP32",
+        "MMMsc/DLUTToolBoxMobileV2",
+        "qingye0312-cpu/DLUTToolBoxMobileV2"
+      ]
+    },
+    {
+      "query": "\"iDUT\" 大连理工",
+      "returned": [
+        "Loooif/Better-iDUT"
+      ]
+    },
+    {
+      "query": "\"i大工\" \"大连理工大学网络与信息化中心\"",
+      "returned": []
+    },
+    {
+      "query": "\"移动校园\" \"大连理工大学\"",
+      "returned": []
+    },
+    {
+      "query": "\"大连理工大学\" \"校园客户端\"",
+      "returned": []
+    }
+  ],
+  "review": [
+    {
+      "repo": "tianlongbaobao/idut-HarmonyOS-Next",
+      "readme": "https://github.com/tianlongbaobao/idut-HarmonyOS-Next/blob/5.1.0/README.md",
+      "readmeBlob": "b7bc602474b97f7fa2cda1f30567765d1e5bbbc8",
+      "description": "自述为鸿蒙社区版",
+      "licensePath": "https://github.com/tianlongbaobao/idut-HarmonyOS-Next/blob/5.1.0/LICENSE",
+      "licenseBlob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "license": "Apache License 2.0 许可文件"
+    },
+    {
+      "repo": "zhchmmx/my-dut",
+      "readme": "https://github.com/zhchmmx/my-dut/blob/main/README.md",
+      "readmeBlob": "adc0847d2086eddf6b31c2679b1b2a0a448a8502",
+      "description": "非官方跨平台客户端",
+      "licensePath": "https://github.com/zhchmmx/my-dut/blob/main/LICENSE",
+      "licenseBlob": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "license": "GPL 3.0 许可文件"
+    },
+    {
+      "repo": "IShiraiKurokoI/DLUTToolBoxMobileV2",
+      "readme": "https://github.com/IShiraiKurokoI/DLUTToolBoxMobileV2/blob/main/README.md",
+      "readmeBlob": "06718564c8404c52589c37e9cb9f8a9470f96cdb",
+      "description": "自述为参考 i大工界面的大工工具箱",
+      "licensePath": null,
+      "licenseBlob": null,
+      "license": "本次未取得仓库根 LICENSE"
+    },
+    {
+      "repo": "Loooif/Better-iDUT",
+      "readme": "https://github.com/Loooif/Better-iDUT/blob/main/README.md",
+      "readmeBlob": "b35c3b353ea0231717118574beeb9281cf0f6e30",
+      "description": "自述为非官方校园助手",
+      "licensePath": null,
+      "licenseBlob": null,
+      "license": "本次未取得仓库根 LICENSE"
+    }
+  ],
+  "conclusion": "本次检索未找到可从校方公开渠道和仓库双方确认的 i大工官方完整源码仓库。代码许可与数据使用授权分开核对。"
+}

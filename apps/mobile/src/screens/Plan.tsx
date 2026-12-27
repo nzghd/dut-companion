@@ -1,0 +1,379 @@
+import { useState, useRef } from 'react';
+import { View, Switch } from 'react-native';
+import { type NativeStackScreenProps } from '@react-navigation/native-stack';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Check from 'lucide-react-native/icons/check';
+import Undo2 from 'lucide-react-native/icons/undo-2';
+import Trash2 from 'lucide-react-native/icons/trash';
+import FileText from 'lucide-react-native/icons/file-text';
+import Bell from 'lucide-react-native/icons/bell';
+import { isDate, addDays, calendarAt, beijingDate } from '@dut/domain';
+import { useApp, entryTitle, type Routes } from '../runtime';
+import {
+  Page,
+  Section,
+  Panel,
+  Stack,
+  Row,
+  Message,
+  Tag,
+  Sub,
+  Txt,
+  Button,
+  Field,
+  Chip,
+  useColors,
+} from '../ui';
+import { taskNotice } from './common';
+import { MonthGrid } from './Calendar';
+import {
+  calendarTimeValue,
+  calendarDateValue,
+  reminderFields,
+  reminderLabel,
+  parseReminder,
+} from '../schedule';
+
+type EditorProps = NativeStackScreenProps<Routes, 'Editor'>;
+export function Editor(props: EditorProps) {
+  const { state } = useApp();
+  const task = state.tasks.find((t) => t.id === props.route.params.taskId);
+  // A second editor reachable via the source may save this same task.
+  // Remount only for changed persisted form values. A completion toggle keeps the draft.
+  const version = task
+    ? JSON.stringify([task.id, task.title, task.date, task.remindAt, task.sourceDate])
+    : props.route.key;
+  return <EditorForm key={version} {...props} />;
+}
+function EditorForm({ route, navigation: nav }: EditorProps) {
+  const { state, seed, commit, today, clock, notify } = useApp();
+  const task = state.tasks.find((t) => t.id === route.params.taskId);
+  const [title, setTitle] = useState(task?.title ?? route.params.title ?? '');
+  const [date, setDate] = useState(task?.date || route.params.date || '');
+  const [error, setError] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [month, setMonth] = useState(false);
+  const [alarm, setAlarm] = useState(!!task?.remindAt);
+  const [reminderDate, setReminderDate] = useState(
+    task?.remindAt ? reminderFields(task.remindAt).day : date || today,
+  );
+  const [time, setTime] = useState(task?.remindAt ? reminderFields(task.remindAt).time : '');
+  const [changedAlarm, setChangedAlarm] = useState(false);
+  const guard = useRef(false);
+  const c = useColors();
+  const origin = task?.origin || route.params.origin;
+  const info = task && taskNotice(task, seed, state.profile, today);
+  const validOrigin = origin && entryTitle(seed, origin) && !info?.missing;
+  const original = task?.originalSourceDate ?? task?.sourceDate;
+  function chooseDate(v: string) {
+    setError('');
+    setDate(v);
+    if (task?.remindAt && v !== task.date && !changedAlarm) {
+      setAlarm(false);
+      setTime('');
+    }
+    if (!changedAlarm) setReminderDate(isDate(v) ? v : today);
+  }
+  function pickTime(ms: number) {
+    const fields = reminderFields(ms);
+    setReminderDate(fields.day);
+    setTime(fields.time);
+    setChangedAlarm(true);
+    setError('');
+  }
+  async function acceptSourceDate() {
+    if (guard.current || !task) return;
+    const latest = taskNotice(task, seed, state.profile, beijingDate(clock.now()));
+    if (!latest.changed || latest.missing || !latest.scope?.eligible || !latest.deadline) {
+      setError(latest.scope?.label || '请先核对最新的事项和校区。');
+      return;
+    }
+    if (title !== task.title) {
+      setError('计划名称有未保存的修改。请先保存名称，再确认新的截止日期。');
+      return;
+    }
+    guard.current = true;
+    setSaving(true);
+    setError('');
+    try {
+      await commit(
+        { type: 'acceptDate', id: task.id, date: latest.deadline.deadlineDate },
+        '已更新个人日期',
+      );
+    } finally {
+      guard.current = false;
+      setSaving(false);
+    }
+  }
+  async function save() {
+    if (guard.current) return;
+    if (!title.trim()) {
+      setError('请先写下要做的事。');
+      return;
+    }
+    if (date && !isDate(date)) {
+      setError('请使用 YYYY-MM-DD 格式填写有效日期，或留空。');
+      return;
+    }
+    const remindAt = alarm ? parseReminder(reminderDate, time) : null;
+    if (alarm && remindAt === null) {
+      setError('请选择有效的提醒日期和时间，例如 08:30。');
+      return;
+    }
+    if (remindAt !== null && remindAt <= clock.now() && remindAt !== task?.remindAt) {
+      setError('提醒时间已经过去，请重新选择。');
+      return;
+    }
+    if (task?.remindAt && date !== (task.date || '') && remindAt === task.remindAt) {
+      setError('计划已改期，请另选提醒时间或关闭提醒。');
+      return;
+    }
+    const fields = { title: title.trim(), date: date || null, remindAt };
+    guard.current = true;
+    setSaving(true);
+    setError('');
+    try {
+      const next = await commit(
+        task
+          ? { type: 'edit', id: task.id, ...fields }
+          : {
+              type: 'add',
+              task: {
+                ...fields,
+                origin: origin || null,
+                sourceTitle: origin ? entryTitle(seed, origin) : null,
+              },
+            },
+      );
+      if (!next) return;
+      const saved = task ? next.tasks.find((t) => t.id === task.id) : next.tasks[0];
+      nav.goBack();
+      const label = saved && saved.remindAt !== null ? reminderLabel(saved) : '个人计划已保存';
+      requestAnimationFrame(() => notify(label));
+    } finally {
+      guard.current = false;
+      setSaving(false);
+    }
+  }
+  if (!task && route.params.taskId)
+    return (
+      <Page title="计划已删除">
+        <Message>这项计划已删除。你可以返回日历或通过原条目重新添加。</Message>
+      </Page>
+    );
+  return (
+    <Page
+      title={task ? '计划详情' : '新建计划'}
+      footer={
+        <Stack gap={7}>
+          {error ? <Message warn>{error}</Message> : null}
+          <Button
+            label={task ? '保存修改' : '保存计划'}
+            disabled={saving}
+            onPress={() => void save()}
+          />
+        </Stack>
+      }
+    >
+      {task && (
+        <Panel>
+          <Row wrap>
+            <Tag kind={task.done ? 'accent' : task.date && task.date < today ? 'warn' : 'blue'}>
+              {task.done ? '已完成' : task.date && task.date < today ? '已逾期' : '待办'}
+            </Tag>
+            <Txt weight="600">个人进度</Txt>
+          </Row>
+          <Sub>办理请看原文，勾选只记录本人进度。</Sub>
+          {task.remindAt !== null && (
+            <Sub warn={['denied', 'unavailable', 'failed'].includes(task.reminderStatus)}>
+              {reminderLabel(task)}
+            </Sub>
+          )}
+          <Button
+            kind="soft"
+            disabled={saving}
+            label={task.done ? '撤销完成' : '标为完成'}
+            icon={task.done ? Undo2 : Check}
+            onPress={() => void commit({ type: 'done', id: task.id, done: !task.done })}
+          />
+        </Panel>
+      )}
+      {origin && (
+        <Section title="来自">
+          <Panel>
+            <Txt weight="600">{task?.sourceTitle || entryTitle(seed, origin) || '原条目已撤下'}</Txt>
+            {task?.originalTitle && task.originalTitle !== task.title && (
+              <Sub>最初事项　{task.originalTitle}</Sub>
+            )}
+            {original && <Sub>原截止日期 {original} · 北京时间</Sub>}
+            {task?.sourceDate && original !== task.sourceDate && (
+              <Sub>最近确认的日期 {task.sourceDate}</Sub>
+            )}
+            {info?.hint ? <Message warn>{info.hint}</Message> : null}
+            {info?.changed && task && info.deadline && (
+              <Stack gap={8}>
+                <Sub warn>新截止日期 {info.deadline.deadlineDate}。未确认前，个人安排保持不变。</Sub>
+                {info.scope?.eligible && !info.missing ? (
+                  <Button
+                    label={'确认采用 ' + info.deadline.deadlineDate + '，取消旧提醒'}
+                    kind="soft"
+                    disabled={saving}
+                    onPress={() => void acceptSourceDate()}
+                  />
+                ) : (
+                  <Sub warn>{info.scope?.label || '请先核对适用范围。'}</Sub>
+                )}
+              </Stack>
+            )}
+            <Button
+              label="返回来源详情"
+              disabled={!validOrigin}
+              icon={FileText}
+              kind="border"
+              onPress={() => origin && nav.push('Entry', { entry: origin })}
+            />
+          </Panel>
+        </Section>
+      )}
+      <Stack>
+        <Field
+          label="计划名称"
+          multiline
+          scrollEnabled={false}
+          maxLength={100}
+          value={title}
+          onChangeText={(v) => {
+            setError('');
+            setTitle(v);
+          }}
+          placeholder="写下下一步要做什么"
+        />
+        <Row style={{ alignItems: 'flex-end' }}>
+          <View style={{ flex: 1 }}>
+            <Field
+              label="个人日期（选填）"
+              placeholder="YYYY-MM-DD"
+              keyboardType="number-pad"
+              maxLength={10}
+              value={date}
+              onChangeText={(v) => chooseDate(calendarDateValue(v))}
+            />
+          </View>
+          <Button
+            label={month ? '收起' : '选日期'}
+            kind="soft"
+            icon={CalendarDays}
+            onPress={() => setMonth(!month)}
+          />
+        </Row>
+        {month && <MonthGrid plain date={isDate(date) ? date : today} select={chooseDate} />}
+        <Row wrap>
+          {[
+            ['今天', today],
+            ['明天', addDays(today, 1)],
+            ['一周后', addDays(today, 7)],
+            ['不设日期', ''],
+          ].map(([name, value]) => (
+            <Chip key={name} label={name} active={date === value} onPress={() => chooseDate(value)} />
+          ))}
+        </Row>
+        {date && isDate(date) ? <Sub>{calendarAt(seed, date).label} · 只修改个人安排。</Sub> : null}
+      </Stack>
+      <Panel>
+        <Row gap={9}>
+          <Bell size={20} color={c.accent} strokeWidth={1.65} />
+          <Txt style={{ flex: 1 }} weight="600">
+            一次本地提醒
+          </Txt>
+          <Switch
+            accessibilityLabel="一次本地提醒"
+            testID="reminder-toggle"
+            value={alarm}
+            disabled={!!task?.done}
+            onValueChange={(v) => {
+              setAlarm(v);
+              setError('');
+              setChangedAlarm(true);
+            }}
+            trackColor={{ true: c.accent, false: c.border }}
+          />
+        </Row>
+        {task?.done ? (
+          <Sub>完成后不再提醒。撤销后，只恢复仍在未来且权限允许的提醒。</Sub>
+        ) : (
+          <>
+            {task?.remindAt && date !== (task.date || '') && (
+              <Message warn>改期将取消旧提醒。如有需要，请重新选择时间。</Message>
+            )}
+            {alarm && (
+              <Stack gap={12}>
+                <Field
+                  style={{ backgroundColor: c.tint }}
+                  label="提醒日期（北京时间）"
+                  testID="reminder-date"
+                  keyboardType="number-pad"
+                  value={reminderDate}
+                  maxLength={10}
+                  placeholder="YYYY-MM-DD"
+                  onChangeText={(v) => {
+                    setReminderDate(calendarDateValue(v));
+                    setChangedAlarm(true);
+                    setError('');
+                  }}
+                />
+                <Field
+                  style={{ backgroundColor: c.tint }}
+                  label="提醒时刻（24 小时制）"
+                  testID="reminder-time"
+                  maxLength={5}
+                  keyboardType="number-pad"
+                  placeholder="HH:MM"
+                  value={time}
+                  onChangeText={(v) => {
+                    setTime(calendarTimeValue(v));
+                    setChangedAlarm(true);
+                    setError('');
+                  }}
+                />
+                <Row wrap>
+                  {[5, 30, 60].map((n) => (
+                    <Button
+                      key={n}
+                      label={n + ' 分钟后'}
+                      kind="soft"
+                      onPress={() => pickTime(Math.ceil(clock.now() / 60000) * 60000 + n * 60000)}
+                    />
+                  ))}
+                </Row>
+                <Sub>自选时间与官方截止时间无关。系统节电策略可能让提醒稍晚送达。</Sub>
+              </Stack>
+            )}
+            <Sub>只在开启提醒并保存时申请通知权限。拒绝后待办照常保存。</Sub>
+          </>
+        )}
+      </Panel>
+      {task &&
+        (confirm ? (
+          <Panel>
+            <Txt weight="600">确认删除这项计划？</Txt>
+            <Sub>同时取消对应提醒，保留收藏与其他计划。</Sub>
+            <Row>
+              <Button grow kind="border" label="取消" onPress={() => setConfirm(false)} />
+              <Button
+                grow
+                kind="danger"
+                disabled={saving}
+                label="确认删除"
+                onPress={async () => {
+                  if (await commit({ type: 'delete', id: task.id }, '计划已删除')) nav.goBack();
+                }}
+              />
+            </Row>
+          </Panel>
+        ) : (
+          <Button kind="danger" icon={Trash2} label="删除计划" onPress={() => setConfirm(true)} />
+        ))}
+    </Page>
+  );
+}

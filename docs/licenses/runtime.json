@@ -1,0 +1,310 @@
+{
+  "kind": "Android release 应用入口",
+  "packages": [
+    {
+      "path": "node_modules/@babel/runtime",
+      "name": "@babel/runtime",
+      "version": "7.29.20"
+    },
+    {
+      "path": "node_modules/@expo/cli",
+      "name": "@expo/cli",
+      "version": "58.1.27"
+    },
+    {
+      "path": "node_modules/@expo/devtools",
+      "name": "@expo/devtools",
+      "version": "58.0.2"
+    },
+    {
+      "path": "node_modules/@react-native/asset-utils",
+      "name": "@react-native/asset-utils",
+      "version": "0.88.2"
+    },
+    {
+      "path": "node_modules/@react-native/js-polyfills",
+      "name": "@react-native/js-polyfills",
+      "version": "0.88.2"
+    },
+    {
+      "path": "node_modules/@react-native/normalize-colors",
+      "name": "@react-native/normalize-colors",
+      "version": "0.88.2"
+    },
+    {
+      "path": "node_modules/@react-native/virtualized-lists",
+      "name": "@react-native/virtualized-lists",
+      "version": "0.88.2"
+    },
+    {
+      "path": "node_modules/@react-navigation/bottom-tabs",
+      "name": "@react-navigation/bottom-tabs",
+      "version": "7.24.0"
+    },
+    {
+      "path": "node_modules/@react-navigation/core",
+      "name": "@react-navigation/core",
+      "version": "7.25.3"
+    },
+    {
+      "path": "node_modules/@react-navigation/core/node_modules/react-is",
+      "name": "react-is",
+      "version": "19.3.1"
+    },
+    {
+      "path": "node_modules/@react-navigation/elements",
+      "name": "@react-navigation/elements",
+      "version": "2.9.49"
+    },
+    {
+      "path": "node_modules/@react-navigation/native",
+      "name": "@react-navigation/native",
+      "version": "7.5.5"
+    },
+    {
+      "path": "node_modules/@react-navigation/native-stack",
+      "name": "@react-navigation/native-stack",
+      "version": "7.22.0"
+    },
+    {
+      "path": "node_modules/@react-navigation/routers",
+      "name": "@react-navigation/routers",
+      "version": "7.6.6"
+    },
+    {
+      "path": "node_modules/@ungap/structured-clone",
+      "name": "@ungap/structured-clone",
+      "version": "1.4.1"
+    },
+    {
+      "path": "node_modules/abort-controller",
+      "name": "abort-controller",
+      "version": "3.0.0"
+    },
+    {
+      "path": "node_modules/await-lock",
+      "name": "await-lock",
+      "version": "2.2.2"
+    },
+    {
+      "path": "node_modules/base64-js",
+      "name": "base64-js",
+      "version": "1.5.1"
+    },
+    {
+      "path": "node_modules/color",
+      "name": "color",
+      "version": "4.2.3"
+    },
+    {
+      "path": "node_modules/color-convert",
+      "name": "color-convert",
+      "version": "2.0.1"
+    },
+    {
+      "path": "node_modules/color-name",
+      "name": "color-name",
+      "version": "1.1.4"
+    },
+    {
+      "path": "node_modules/color-string",
+      "name": "color-string",
+      "version": "1.9.1"
+    },
+    {
+      "path": "node_modules/escape-string-regexp",
+      "name": "escape-string-regexp",
+      "version": "4.0.0"
+    },
+    {
+      "path": "node_modules/event-target-shim",
+      "name": "event-target-shim",
+      "version": "5.0.1"
+    },
+    {
+      "path": "node_modules/expo",
+      "name": "expo",
+      "version": "58.1.5"
+    },
+    {
+      "path": "node_modules/expo-application",
+      "name": "expo-application",
+      "version": "58.1.2"
+    },
+    {
+      "path": "node_modules/expo-asset",
+      "name": "expo-asset",
+      "version": "58.0.21"
+    },
+    {
+      "path": "node_modules/expo-clipboard",
+      "name": "expo-clipboard",
+      "version": "58.0.4"
+    },
+    {
+      "path": "node_modules/expo-constants",
+      "name": "expo-constants",
+      "version": "58.0.16"
+    },
+    {
+      "path": "node_modules/expo-file-system",
+      "name": "expo-file-system",
+      "version": "58.0.18"
+    },
+    {
+      "path": "node_modules/expo-modules-core",
+      "name": "expo-modules-core",
+      "version": "58.2.4"
+    },
+    {
+      "path": "node_modules/expo-network",
+      "name": "expo-network",
+      "version": "58.0.6"
+    },
+    {
+      "path": "node_modules/expo-notifications",
+      "name": "expo-notifications",
+      "version": "58.1.12"
+    },
+    {
+      "path": "node_modules/expo-sharing",
+      "name": "expo-sharing",
+      "version": "58.0.25"
+    },
+    {
+      "path": "node_modules/expo-sqlite",
+      "name": "expo-sqlite",
+      "version": "58.0.20"
+    },
+    {
+      "path": "node_modules/expo-status-bar",
+      "name": "expo-status-bar",
+      "version": "58.0.6"
+    },
+    {
+      "path": "node_modules/expo-web-browser",
+      "name": "expo-web-browser",
+      "version": "58.1.0"
+    },
+    {
+      "path": "node_modules/fast-deep-equal",
+      "name": "fast-deep-equal",
+      "version": "3.1.5"
+    },
+    {
+      "path": "node_modules/flow-enums-runtime",
+      "name": "flow-enums-runtime",
+      "version": "0.0.6"
+    },
+    {
+      "path": "node_modules/invariant",
+      "name": "invariant",
+      "version": "2.2.4"
+    },
+    {
+      "path": "node_modules/is-arrayish",
+      "name": "is-arrayish",
+      "version": "0.3.4"
+    },
+    {
+      "path": "node_modules/lucide-react-native",
+      "name": "lucide-react-native",
+      "version": "1.96.0"
+    },
+    {
+      "path": "node_modules/memoize-one",
+      "name": "memoize-one",
+      "version": "5.2.1"
+    },
+    {
+      "path": "node_modules/nanoid",
+      "name": "nanoid",
+      "version": "3.3.20"
+    },
+    {
+      "path": "node_modules/nullthrows",
+      "name": "nullthrows",
+      "version": "1.1.1"
+    },
+    {
+      "path": "node_modules/promise",
+      "name": "promise",
+      "version": "8.3.0"
+    },
+    {
+      "path": "node_modules/react",
+      "name": "react",
+      "version": "19.3.0"
+    },
+    {
+      "path": "node_modules/react-freeze",
+      "name": "react-freeze",
+      "version": "1.0.4"
+    },
+    {
+      "path": "node_modules/react-native",
+      "name": "react-native",
+      "version": "0.88.2"
+    },
+    {
+      "path": "node_modules/react-native-safe-area-context",
+      "name": "react-native-safe-area-context",
+      "version": "5.11.1"
+    },
+    {
+      "path": "node_modules/react-native-screens",
+      "name": "react-native-screens",
+      "version": "4.31.0"
+    },
+    {
+      "path": "node_modules/react-native-svg",
+      "name": "react-native-svg",
+      "version": "15.16.0"
+    },
+    {
+      "path": "node_modules/regenerator-runtime",
+      "name": "regenerator-runtime",
+      "version": "0.13.11"
+    },
+    {
+      "path": "node_modules/scheduler",
+      "name": "scheduler",
+      "version": "0.28.0"
+    },
+    {
+      "path": "node_modules/simple-swizzle",
+      "name": "simple-swizzle",
+      "version": "0.2.4"
+    },
+    {
+      "path": "node_modules/stacktrace-parser",
+      "name": "stacktrace-parser",
+      "version": "0.1.11"
+    },
+    {
+      "path": "node_modules/use-latest-callback",
+      "name": "use-latest-callback",
+      "version": "0.2.6"
+    },
+    {
+      "path": "node_modules/warn-once",
+      "name": "warn-once",
+      "version": "0.1.1"
+    },
+    {
+      "path": "node_modules/whatwg-fetch",
+      "name": "whatwg-fetch",
+      "version": "3.6.20"
+    },
+    {
+      "path": "node_modules/whatwg-url-minimum",
+      "name": "whatwg-url-minimum",
+      "version": "0.2.0"
+    },
+    {
+      "path": "node_modules/zod",
+      "name": "zod",
+      "version": "4.6.7"
+    }
+  ]
+}

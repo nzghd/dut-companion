@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.webm binary
+# Preserve byte-for-byte upstream notices and the reviewed input.
+third_party/** -text
+docs/licenses/text/** -text
+packages/content/dut-campus.seed.json -text

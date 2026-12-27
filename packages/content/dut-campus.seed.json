@@ -1,0 +1,942 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-27",
+  "locale": "zh-CN",
+  "timeZone": "Asia/Shanghai",
+  "campusLabels": {
+    "lingshui": "凌水",
+    "kaifaqu": "开发区",
+    "panjin": "盘锦",
+    "unknown": "未选或其他"
+  },
+  "usage": "供学生项目开发和测试。原文链接与编辑摘要分开，来源仅作指引，未验证登录后状态。过期事项按实际日期处理，不把样例作为实时订阅。",
+  "sources": [
+    {
+      "id": "welcome",
+      "title": "大工迎新网",
+      "publisher": "大连理工大学",
+      "url": "https://yx.dlut.edu.cn/",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "guide",
+      "keywords": [
+        "新生",
+        "入学",
+        "报到",
+        "报道",
+        "迎新"
+      ],
+      "note": "先选校区、入学年份与培养层次，再看对应新生通知。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "arrival26",
+      "title": "2026 年普通类新生报到须知",
+      "publisher": "大工迎新网",
+      "url": "https://yx.dlut.edu.cn/info/9990/90637.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "guide",
+      "keywords": [
+        "入学",
+        "证件",
+        "报到",
+        "行李"
+      ],
+      "note": "往年办理示例。请从迎新网找当年须知，不沿用旧的报到日。",
+      "scopeNote": "2026 年普通类新生，主校区含开发区，具体类别见原文",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "cohort": 2026,
+      "campuses": [
+        "lingshui",
+        "kaifaqu"
+      ],
+      "historicalExample": true
+    },
+    {
+      "id": "network26",
+      "title": "2026 级新生入网说明",
+      "publisher": "大工迎新网",
+      "url": "https://yx.dlut.edu.cn/info/10037/89166.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "guide",
+      "keywords": [
+        "校园网",
+        "联网",
+        "宽带",
+        "上网",
+        "WiFi",
+        "无线网",
+        "网费"
+      ],
+      "note": "先确认所在校区，再按校方最新说明使用网络自助。缴费前核对校区。",
+      "scopeNote": "2026 级资料，页面位于盘锦研究生报到栏目，文中涉及多校区",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "cohort": 2026,
+      "historicalExample": true
+    },
+    {
+      "id": "idut",
+      "title": "i大工官方介绍",
+      "publisher": "网络与信息化中心",
+      "url": "https://its.dlut.edu.cn/app/index.html",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "i大工",
+        "大工app",
+        "成绩",
+        "查分",
+        "校园卡",
+        "网络自助"
+      ],
+      "note": "这是官方应用的介绍页面。正式查询请自行打开 i大工或校园门户，不代表可以直接唤起 App。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "portal",
+      "title": "校园门户",
+      "publisher": "大连理工大学",
+      "url": "https://portal.dlut.edu.cn/",
+      "kind": "official",
+      "openMode": "systemBrowser",
+      "category": "service",
+      "keywords": [
+        "门户",
+        "教务",
+        "成绩",
+        "查分",
+        "事务中心",
+        "校园网",
+        "办事"
+      ],
+      "note": "由系统浏览器打开。具体办理入口和权限以校方页面为准。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "officialReference",
+      "referenceUrl": "https://its.dlut.edu.cn/info/1011/337068.htm"
+    },
+    {
+      "id": "webvpn",
+      "title": "WebVPN",
+      "publisher": "大连理工大学",
+      "url": "https://webvpn.dlut.edu.cn/",
+      "kind": "official",
+      "openMode": "systemBrowser",
+      "category": "service",
+      "keywords": [
+        "校外",
+        "远程访问",
+        "VPN",
+        "校园网"
+      ],
+      "note": "在校方页面认证。具体业务是否支持校外访问，以对应通知为准。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "officialReference",
+      "referenceUrl": "https://its.dlut.edu.cn/info/1011/337068.htm"
+    },
+    {
+      "id": "teach",
+      "title": "本科教务与资料下载",
+      "publisher": "教务处",
+      "url": "https://teach.dlut.edu.cn/",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "教务",
+        "课表",
+        "成绩",
+        "选课",
+        "考试",
+        "资料下载",
+        "办事指南"
+      ],
+      "note": "按当前学期核对教学通知，在校方系统办理选课等业务。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "calendar",
+      "title": "学期校历与节次表",
+      "publisher": "大连理工大学",
+      "url": "https://www.dlut.edu.cn/ggfw/xqxl.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "calendar",
+      "keywords": [
+        "校历",
+        "周次",
+        "第几周",
+        "上课时间",
+        "课程表",
+        "假期"
+      ],
+      "note": "选择学年度和学期，再按所在校区读节次。调休、实际开课及变更以最新通知为准。",
+      "scopeNote": "所附日期样例仅用于 2026–2027 学年",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "library",
+      "title": "大工图书馆",
+      "publisher": "图书馆",
+      "url": "https://lib.dlut.edu.cn/",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "图书馆",
+        "文献",
+        "论文",
+        "数据库",
+        "座位",
+        "研修间"
+      ],
+      "note": "从馆方页面查找数据库、学习支持和空间服务。部分资源有访问限制。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "writing",
+      "title": "论文写作与文献检索培训",
+      "publisher": "图书馆",
+      "url": "https://lib.dlut.edu.cn/index/xszl/xxzc.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "resource",
+      "keywords": [
+        "文献",
+        "检索",
+        "论文",
+        "写作",
+        "参考文献",
+        "排版",
+        "毕业论文"
+      ],
+      "note": "用于查找培训和检索支持。提交格式以本届、本学院的正式要求为准。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "noteexpress",
+      "title": "NoteExpress 文献管理工具说明",
+      "publisher": "图书馆",
+      "url": "https://lib.dlut.edu.cn/jb/info/1975/1621.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "resource",
+      "keywords": [
+        "文献管理",
+        "论文软件",
+        "引用",
+        "参考文献",
+        "NoteExpress"
+      ],
+      "note": "馆方说明涉及 IP 访问限制。当前授权和可用版本以馆方为准，不分发安装包。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "software",
+      "title": "学校正版软件使用说明",
+      "publisher": "网络与信息化中心",
+      "url": "https://its.dlut.edu.cn/index/jsfw/fwzn/sysm.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "resource",
+      "keywords": [
+        "正版软件",
+        "MATLAB",
+        "Office",
+        "WPS",
+        "Windows",
+        "Adobe",
+        "下载"
+      ],
+      "note": "说明页公开，实际软件平台需要校园网环境。仅引导访问校方说明，不代为激活。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "faculty",
+      "title": "未来技术学院教学信息",
+      "publisher": "未来技术学院",
+      "url": "https://futureschool.dlut.edu.cn/rcpy/jxxx.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "未来技术学院",
+        "人工智能学院",
+        "推免",
+        "保研",
+        "学院通知"
+      ],
+      "note": "按入学年级、专业班型与更新日期核对附件。页面未收录的年级需向学院确认。",
+      "scopeNote": "未来技术学院",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "facultyScope": "future-ai"
+    },
+    {
+      "id": "recommend23",
+      "title": "2023 级本科生推免排序方案与细则",
+      "publisher": "未来技术学院 / 人工智能学院",
+      "url": "https://futureschool.dlut.edu.cn/info/1035/7182.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "policy",
+      "keywords": [
+        "保研",
+        "推免",
+        "推荐资格",
+        "排名",
+        "未来技术学院",
+        "人工智能",
+        "创新班"
+      ],
+      "note": "用于演示查找推荐端文件。先核对年级和班型，再读对应附件及后续修订。不能据此推断其他年级的资格。",
+      "scopeNote": "仅该通知所列学院及 2023 级对应专业、班型",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "cohort": 2023,
+      "facultyScope": "future-ai",
+      "publishedOn": "2024-07-01",
+      "historicalExample": true
+    },
+    {
+      "id": "graduate",
+      "title": "研究生招生信息",
+      "publisher": "研究生院",
+      "url": "https://gs.dlut.edu.cn/yjszs.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "考研",
+        "硕士",
+        "研究生",
+        "招生",
+        "复试",
+        "接收",
+        "推免"
+      ],
+      "note": "查询目标招生年度的章程与专业要求，区分统考和接收推免。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "exam27",
+      "title": "2027 年硕士研究生招生章程",
+      "publisher": "大连理工大学信息公开网",
+      "url": "https://info.dlut.edu.cn/info/1163/14336.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "policy",
+      "keywords": [
+        "考研",
+        "统考",
+        "硕士",
+        "报考",
+        "招生章程"
+      ],
+      "note": "用于核对招生年度与报考条件。报考日期与流程应查当年有效公告。",
+      "scopeNote": "报考大连理工大学 2027 年硕士研究生",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "admissionYear": 2027
+    },
+    {
+      "id": "receive27",
+      "title": "2027 年接收推免生预报名通知",
+      "publisher": "研究生院",
+      "url": "https://gs.dlut.edu.cn/info/1173/51492.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "policy",
+      "keywords": [
+        "保研",
+        "推免",
+        "预报名",
+        "接收",
+        "夏令营"
+      ],
+      "note": "接收端的往期预报名示例，各院系时间不同。不要用它判断本校的推荐资格。",
+      "scopeNote": "2027 招生年度，具体院系见原文",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "admissionYear": 2027,
+      "historicalExample": true,
+      "publishedOn": "2026-07-14"
+    },
+    {
+      "id": "competitions",
+      "title": "创新创业学院竞赛专栏",
+      "publisher": "创新创业学院",
+      "url": "https://chuangxin.dlut.edu.cn/jszl/jszl.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "比赛",
+        "竞赛",
+        "报名",
+        "大创",
+        "建模",
+        "美赛",
+        "程序设计"
+      ],
+      "note": "先辨认报名、预告或获奖公示，截止日期须回到通知正文核对。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "mcm27",
+      "title": "2027 年美赛大工报名通知",
+      "publisher": "创新创业学院",
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17247.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "notice",
+      "keywords": [
+        "美赛",
+        "数模",
+        "数学建模",
+        "MCM",
+        "ICM",
+        "竞赛",
+        "报名",
+        "缴费"
+      ],
+      "note": "此条仅覆盖凌水和盘锦，开发区另行通知。报名与缴费是两项任务，均只公布日期。实际办理及变更请查原文。",
+      "scopeNote": "凌水、盘锦。开发区另行通知",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage",
+      "campuses": [
+        "lingshui",
+        "panjin"
+      ],
+      "separateNotice": [
+        "kaifaqu"
+      ],
+      "publishedOn": "2026-12-01",
+      "eventYear": 2027
+    },
+    {
+      "id": "libdlut",
+      "title": "大工课程攻略共享公益项目",
+      "publisher": "libdlut",
+      "url": "https://github.com/libdlut/libdlut",
+      "kind": "community",
+      "openMode": "browserSheet",
+      "category": "community",
+      "keywords": [
+        "课程资料",
+        "线性代数A",
+        "线代",
+        "大物",
+        "操作系统",
+        "计算机网络",
+        "算法"
+      ],
+      "note": "学生整理的历史目录，只链接。核对课程版本和使用授权，不作现行考试范围。",
+      "scopeNote": "学生社区，覆盖课程以目录为准",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "ssdut",
+      "title": "软件学院课程资源分享计划",
+      "publisher": "zhg1997 / ssdut",
+      "url": "https://github.com/zhg1997/ssdut",
+      "kind": "community",
+      "openMode": "browserSheet",
+      "category": "community",
+      "keywords": [
+        "软件学院",
+        "线代",
+        "线性代数",
+        "操作系统",
+        "计网",
+        "计算机网络",
+        "概率统计"
+      ],
+      "note": "学生项目，按目录名查找课程。不要把不同学院的同名课程当成同一门课。",
+      "scopeNote": "软件学院历史目录，不代表学院官方",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "manual",
+      "title": "大工生存手册",
+      "publisher": "NAOSI",
+      "url": "https://man.naosi.org/",
+      "kind": "community",
+      "openMode": "browserSheet",
+      "category": "community",
+      "keywords": [
+        "生存手册",
+        "校园生活",
+        "新生",
+        "攻略"
+      ],
+      "note": "学生社团编写的生活经验，办事规则请回到学校原文确认。",
+      "scopeNote": "学生社团资料",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    },
+    {
+      "id": "services",
+      "title": "学校公共服务目录",
+      "publisher": "大连理工大学",
+      "url": "https://www.dlut.edu.cn/ggfw.htm",
+      "kind": "official",
+      "openMode": "browserSheet",
+      "category": "entry",
+      "keywords": [
+        "校园地图",
+        "校历",
+        "公共服务",
+        "校园导航",
+        "校园信息化"
+      ],
+      "note": "优先查找学校维护的入口。某个链接失效时可回到这里查找新入口。",
+      "scopeNote": "按原文核对",
+      "checkedAt": "2026-12-27",
+      "evidence": "publicPage"
+    }
+  ],
+  "guides": [
+    {
+      "id": "start",
+      "title": "入学前后，先办好三件事",
+      "keywords": [
+        "新生",
+        "指南",
+        "入学",
+        "报到",
+        "校园网"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "start-1",
+          "task": "找对应报到须知",
+          "hint": "先选校区、本科或研究生、入学年份。留意证件、报到地点和变更通知。",
+          "sourceIds": [
+            "welcome",
+            "arrival26"
+          ]
+        },
+        {
+          "id": "start-2",
+          "task": "在官方渠道核对账号与网络",
+          "hint": "从 i大工查看网络自助，充值前确认校区。这里不收集学号密码。",
+          "sourceIds": [
+            "idut",
+            "network26"
+          ]
+        },
+        {
+          "id": "start-3",
+          "task": "收藏第一周用到的入口",
+          "hint": "把学期校历和教学通知加入收藏。个人首次上课日按自己的课表确认。",
+          "sourceIds": [
+            "calendar",
+            "teach",
+            "manual"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "papers",
+      "title": "从找到第一篇论文到插入引用",
+      "keywords": [
+        "科研",
+        "论文软件",
+        "写作",
+        "查论文",
+        "参考文献"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "papers-1",
+          "task": "记录检索词和文献出处",
+          "hint": "从图书馆找数据库，记下论文题名、作者、年份和 DOI。",
+          "sourceIds": [
+            "library",
+            "writing"
+          ]
+        },
+        {
+          "id": "papers-2",
+          "task": "建立第一条引用",
+          "hint": "查看文献管理工具的校内使用条件，导入一条文献并校对字段。",
+          "sourceIds": [
+            "noteexpress"
+          ]
+        },
+        {
+          "id": "papers-3",
+          "task": "核对排版和工具授权",
+          "hint": "对照本次提交要求检查引用格式。需要办公软件时从校方说明进入。",
+          "sourceIds": [
+            "writing",
+            "software"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recommend",
+      "title": "保研要分别查哪两类文件",
+      "keywords": [
+        "保研",
+        "推免",
+        "推荐",
+        "接收",
+        "细则"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "recommend-1",
+          "task": "查本院推荐资格文件",
+          "hint": "核对入学年级、学院、班型及是否有修订，记录适用的原文和附件名称。",
+          "sourceIds": [
+            "faculty",
+            "recommend23"
+          ]
+        },
+        {
+          "id": "recommend-2",
+          "task": "查目标院系接收要求",
+          "hint": "按招生年度和院系筛选，区分预报名和正式系统。此处用大工接收端作例子。",
+          "sourceIds": [
+            "graduate",
+            "receive27"
+          ]
+        },
+        {
+          "id": "recommend-3",
+          "task": "建立自己的材料清单",
+          "hint": "分别记下两端的证明材料和截止日，缺失信息先问对应院系。不要沿用示例日期。",
+          "sourceIds": [
+            "faculty",
+            "graduate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "title": "考研先核对招生年度和报考要求",
+      "keywords": [
+        "考研",
+        "统考",
+        "招生",
+        "复试"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "exam-1",
+          "task": "选目标招生年度",
+          "hint": "普通统考与接收推免分开查，先找当年硕士招生章程。",
+          "sourceIds": [
+            "graduate",
+            "exam27"
+          ]
+        },
+        {
+          "id": "exam-2",
+          "task": "核对专业与科目",
+          "hint": "对照当年专业目录核对院系、专业代码、方向和考试科目。",
+          "sourceIds": [
+            "graduate"
+          ]
+        },
+        {
+          "id": "exam-3",
+          "task": "设置个人复核日",
+          "hint": "将报名、确认和复试分别记到计划中。未公布的时间只设置个人查阅提醒。",
+          "sourceIds": [
+            "graduate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contest",
+      "title": "第一次参加竞赛",
+      "keywords": [
+        "竞赛",
+        "数模",
+        "美赛",
+        "组队"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "contest-1",
+          "task": "筛选仍适用的报名通知",
+          "hint": "区分预告、报名和结果，核对校区、组别与修订通知。",
+          "sourceIds": [
+            "competitions"
+          ]
+        },
+        {
+          "id": "contest-2",
+          "task": "分开确认报名、缴费",
+          "hint": "在通知原文办理，分别记录每件事。勾选仅表示自己已核对。",
+          "sourceIds": [
+            "mcm27",
+            "competitions"
+          ]
+        },
+        {
+          "id": "contest-3",
+          "task": "复查重要变更",
+          "hint": "比赛前重新打开通知或主办方页面，确认时间与材料要求。",
+          "sourceIds": [
+            "competitions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "title": "给一门课建复习资料夹",
+      "keywords": [
+        "课程",
+        "学习",
+        "复习",
+        "线代",
+        "资料"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "study-1",
+          "task": "确定学期与课程版本",
+          "hint": "按本学期教学安排核对课程全称、教材和教师要求。",
+          "sourceIds": [
+            "teach"
+          ]
+        },
+        {
+          "id": "study-2",
+          "task": "逐项检查资料来源",
+          "hint": "优先用有明确授权的资料。社区笔记按目录和年份复核，再收藏。",
+          "sourceIds": [
+            "libdlut",
+            "ssdut"
+          ]
+        },
+        {
+          "id": "study-3",
+          "task": "把弱项变成具体任务",
+          "hint": "从一条笔记写下要练习的问题，安排一次复习。不要复制未授权的课件。",
+          "sourceIds": [
+            "library"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "software-use",
+      "title": "找到学校提供的正版软件",
+      "keywords": [
+        "软件",
+        "安装",
+        "MATLAB",
+        "Office",
+        "WPS"
+      ],
+      "kind": "editorial",
+      "steps": [
+        {
+          "id": "software-use-1",
+          "task": "核对软件和适用身份",
+          "hint": "从网信中心说明核对产品、版本和访问环境。",
+          "sourceIds": [
+            "software"
+          ]
+        },
+        {
+          "id": "software-use-2",
+          "task": "在校方平台获取",
+          "hint": "按说明在可用的校园网环境下访问，由本人在官方页面操作。",
+          "sourceIds": [
+            "software",
+            "idut"
+          ]
+        },
+        {
+          "id": "software-use-3",
+          "task": "记录使用条件",
+          "hint": "把后续需要复查的授权信息记在个人待办里，不保存密钥。",
+          "sourceIds": [
+            "software"
+          ]
+        }
+      ]
+    }
+  ],
+  "courses": [
+    {
+      "id": "linear",
+      "title": "线性代数",
+      "aliases": [
+        "线代",
+        "线性代数A"
+      ],
+      "sourceFolders": [
+        {
+          "sourceId": "libdlut",
+          "folder": "线性代数A"
+        },
+        {
+          "sourceId": "ssdut",
+          "folder": "线性代数"
+        }
+      ],
+      "exercise": "拿同一组方程，分别用消元法和秩判断解的个数。把遇到的条件记在错题页。"
+    },
+    {
+      "id": "os",
+      "title": "操作系统",
+      "aliases": [
+        "OS",
+        "操统"
+      ],
+      "sourceFolders": [
+        {
+          "sourceId": "libdlut",
+          "folder": "操作系统"
+        },
+        {
+          "sourceId": "ssdut",
+          "folder": "操作系统"
+        }
+      ],
+      "exercise": "画一条进程就绪、运行、阻塞的时间线，为每次转换写出触发条件。"
+    },
+    {
+      "id": "net",
+      "title": "计算机网络",
+      "aliases": [
+        "计网",
+        "网络原理"
+      ],
+      "sourceFolders": [
+        {
+          "sourceId": "libdlut",
+          "folder": "计算机网络"
+        },
+        {
+          "sourceId": "ssdut",
+          "folder": "计算机网络"
+        }
+      ],
+      "exercise": "从输入网址到收到响应，列出每一步涉及的协议，区分域名解析和连接建立。"
+    },
+    {
+      "id": "physics",
+      "title": "大学物理 A1",
+      "aliases": [
+        "大物",
+        "大物A1",
+        "大学物理"
+      ],
+      "sourceFolders": [
+        {
+          "sourceId": "libdlut",
+          "folder": "大学物理A1"
+        }
+      ],
+      "exercise": "选一道力学题，先画受力图，再用量纲和极限情况检查结果。"
+    }
+  ],
+  "deadlines": [
+    {
+      "id": "mcm27-register",
+      "sourceId": "mcm27",
+      "title": "2027 美赛 · 报名",
+      "deadlineDate": "2026-12-31",
+      "precision": "date",
+      "timeZone": "Asia/Shanghai"
+    },
+    {
+      "id": "mcm27-pay",
+      "sourceId": "mcm27",
+      "title": "2027 美赛 · 缴费",
+      "deadlineDate": "2026-12-31",
+      "precision": "date",
+      "timeZone": "Asia/Shanghai"
+    }
+  ],
+  "calendar": {
+    "sourceId": "calendar",
+    "academicYear": "2026-2027",
+    "timeZone": "Asia/Shanghai",
+    "note": "只给已核对的计算区间与第 7 节样例。区间外回到官方校历，不外推。周次不等于个人实际开课周。按自然日计算。",
+    "windows": [
+      {
+        "term": 1,
+        "week1Monday": "2026-08-31",
+        "through": "2027-01-10"
+      },
+      {
+        "term": 2,
+        "week1Monday": "2027-02-22",
+        "through": "2027-06-20"
+      },
+      {
+        "term": 3,
+        "week1Monday": "2027-06-21",
+        "through": "2027-07-18"
+      }
+    ],
+    "breaks": [
+      {
+        "name": "寒假",
+        "from": "2027-01-11",
+        "through": "2027-02-21"
+      }
+    ],
+    "period7Example": {
+      "lingshui": [
+        "15:35",
+        "16:20"
+      ],
+      "kaifaqu": [
+        "15:10",
+        "15:55"
+      ],
+      "panjin": [
+        "15:20",
+        "16:05"
+      ]
+    }
+  }
+}

@@ -1,0 +1,303 @@
+import React, { useRef, useState } from 'react';
+import { View, ScrollView } from 'react-native';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import Compass from 'lucide-react-native/icons/compass';
+import GraduationCap from 'lucide-react-native/icons/graduation-cap';
+import FilePenLine from 'lucide-react-native/icons/file-pen-line';
+import Trophy from 'lucide-react-native/icons/trophy';
+import MonitorDown from 'lucide-react-native/icons/monitor-down';
+import Flag from 'lucide-react-native/icons/flag';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import ChevronDown from 'lucide-react-native/icons/chevron-down';
+import ChevronUp from 'lucide-react-native/icons/chevron-up';
+import Check from 'lucide-react-native/icons/check';
+import Plus from 'lucide-react-native/icons/plus';
+import ExternalLink from 'lucide-react-native/icons/external-link';
+import { type Guide } from '@dut/domain';
+import { useApp, useNav } from '../runtime';
+import {
+  Favorite,
+  CatalogItem,
+  Panel,
+  Page,
+  Row,
+  Stack,
+  Sub,
+  Line,
+  Button,
+  Tag,
+  Tap,
+  Tick,
+  Txt,
+  Message,
+  useColors,
+} from '../ui';
+
+const kinds = {
+  start: ['新生入学', Compass],
+  recommend: ['保研', GraduationCap],
+  exam: ['考研', Flag],
+  contest: ['竞赛', Trophy],
+  papers: ['科研写作', FilePenLine],
+  study: ['课程学习', BookOpen],
+  'software-use': ['正版软件', MonitorDown],
+} as const;
+export function Guides() {
+  const { seed, state } = useApp();
+  const nav = useNav();
+  const c = useColors();
+  const guides = [...seed.guides].sort(
+    (a, b) => Object.keys(kinds).indexOf(a.id) - Object.keys(kinds).indexOf(b.id),
+  );
+  const total = guides.flatMap((g) => g.steps);
+  const finished = total.filter((step) => state.steps.includes(step.id)).length;
+  return (
+    <Page
+      root
+      title="成长指南"
+      testID="guides-scroll"
+      subtitle="勾选步骤，记录自己的进度。"
+      right={
+        <Txt tone="accent" size={15} weight="600">
+          {finished} / {total.length} 步
+        </Txt>
+      }
+    >
+      <Panel flat>
+        {guides.map((g, i) => {
+          const [tag, Icon] = kinds[g.id as keyof typeof kinds] ?? ['指南', Compass];
+          const done = g.steps.filter((s) => state.steps.includes(s.id)).length;
+          const step = g.steps.find((s) => s.id === state.cursors[g.id]);
+          const all = done === g.steps.length;
+          return (
+            <React.Fragment key={g.id}>
+              {i > 0 && (
+                <View style={{ marginLeft: 51 }}>
+                  <Line />
+                </View>
+              )}
+              <Tap
+                label={tag + '，' + g.title + '，已完成 ' + done + ' / ' + g.steps.length}
+                onPress={() => nav.push('Entry', { entry: 'guide:' + g.id })}
+                testID={'guide-' + g.id}
+                style={{ paddingHorizontal: 15, paddingVertical: 12, borderRadius: 16 }}
+              >
+                <CatalogItem
+                  title={tag}
+                  icon={Icon}
+                  description={step && !all ? '继续 · ' + step.task : g.title}
+                  detail={
+                    <Row gap={7}>
+                      <Row gap={3}>
+                        {g.steps.map((s) => (
+                          <View
+                            key={s.id}
+                            style={{
+                              width: 8,
+                              height: 8,
+                              borderRadius: 4,
+                              backgroundColor: state.steps.includes(s.id) ? c.teal : c.border,
+                            }}
+                          />
+                        ))}
+                      </Row>
+                      <Txt size={14} tone={done ? 'teal' : 'muted'} weight="500">
+                        {all ? '已完成' : done + ' / ' + g.steps.length}
+                      </Txt>
+                    </Row>
+                  }
+                />
+              </Tap>
+            </React.Fragment>
+          );
+        })}
+      </Panel>
+    </Page>
+  );
+}
+export function GuidePage({ guide: g }: { guide: Guide }) {
+  const { state, commit, seed } = useApp();
+  const nav = useNav();
+  const c = useColors();
+  const pos = useRef<Record<string, number>>({});
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const [current, setCurrent] = useState(
+    g.steps.find((s) => s.id === state.cursors[g.id])?.id ??
+      g.steps.find((s) => !state.steps.includes(s.id))?.id ??
+      g.steps[0].id,
+  );
+  const entry = 'guide:' + g.id;
+  const selected = g.steps.find((s) => s.id === current) ?? g.steps[0];
+  const selectedIndex = g.steps.indexOf(selected);
+  const doneCount = g.steps.filter((s) => state.steps.includes(s.id)).length;
+  const existing = state.tasks.find((t) => t.actionId === 'step-' + selected.id && t.origin === entry);
+  function select(stepId: string, move = true) {
+    setCurrent(stepId);
+    void commit({ type: 'cursor', guideId: g.id, stepId });
+    if (move)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          scroll.current?.scrollTo({ y: Math.max(0, (pos.current[stepId] || 0) - 12), animated: true }),
+        ),
+      );
+  }
+  async function add() {
+    if (existing) {
+      nav.push('Editor', { taskId: existing.id });
+      return;
+    }
+    const source = seed.sources.find((s) => s.id === selected.sourceIds[0])!;
+    await commit(
+      {
+        type: 'add',
+        task: {
+          origin: entry,
+          title: selected.task,
+          sourceTitle: source.title,
+          sourceId: source.id,
+          actionId: 'step-' + selected.id,
+        },
+      },
+      '已加入个人计划，日期可在日历中设置',
+    );
+  }
+  return (
+    <Page
+      title="成长指南"
+      scrollRef={scroll}
+      right={<Favorite entry={entry} />}
+      footer={
+        <Row>
+          <Button
+            grow
+            icon={ExternalLink}
+            label="查看原文"
+            kind="border"
+            onPress={() => nav.push('Entry', { entry: 'source:' + selected.sourceIds[0] })}
+          />
+          <Button
+            grow
+            icon={existing ? Check : Plus}
+            label={existing ? '查看计划' : '加入计划'}
+            onPress={() => void add()}
+          />
+        </Row>
+      }
+    >
+      <Stack gap={10}>
+        <Row wrap>
+          <Tag>学生经验</Tag>
+          <Sub>
+            个人自查 · 已完成 {doneCount} / {g.steps.length}
+          </Sub>
+        </Row>
+        <Txt size={25} heading weight="700">
+          {g.title}
+        </Txt>
+        <View style={{ height: 5, borderRadius: 5, backgroundColor: c.border }}>
+          <View
+            style={{
+              width: ((100 * doneCount) / g.steps.length + '%') as `${number}%`,
+              borderRadius: 5,
+              backgroundColor: c.accent,
+              height: 5,
+            }}
+          />
+        </View>
+        <Sub>当前第 {selectedIndex + 1} 步 · 勾选不代表校方确认，也不影响已建计划。</Sub>
+      </Stack>
+      {g.id === 'recommend' && (
+        <Message>本院推荐看入学年级，目标院校接收看招生年度。历史示例只用于查找出处。</Message>
+      )}
+      {g.steps.map((step, i) => {
+        const active = step.id === current;
+        const done = state.steps.includes(step.id);
+        return (
+          <View
+            key={step.id}
+            onLayout={(e) => {
+              pos.current[step.id] = e.nativeEvent.layout.y;
+            }}
+          >
+            <Panel flat testID={'step-' + step.id}>
+              <Row gap={2} style={{ paddingHorizontal: 7, paddingVertical: 6 }}>
+                <Tick
+                  title={step.task}
+                  done={done}
+                  onPress={() => {
+                    setCurrent(step.id);
+                    void commit({ type: 'step', stepId: step.id, guideId: g.id, done: !done });
+                  }}
+                />
+                <Tap
+                  label={'第 ' + (i + 1) + ' 步，' + step.task}
+                  selected={active}
+                  onPress={() => select(step.id, false)}
+                  style={{ flex: 1, paddingRight: 6, paddingVertical: 9 }}
+                >
+                  <Row>
+                    <Stack gap={2} style={{ flex: 1 }}>
+                      <Txt size={13} weight="500" tone={active ? 'accent' : 'muted'}>
+                        第 {i + 1} 步{done ? ' · 已完成' : ''}
+                        {active ? ' · 当前' : ''}
+                      </Txt>
+                      <Txt size={17} weight="600">
+                        {step.task}
+                      </Txt>
+                    </Stack>
+                    {active ? (
+                      <ChevronUp color={c.off} size={18} />
+                    ) : (
+                      <ChevronDown color={c.off} size={18} />
+                    )}
+                  </Row>
+                </Tap>
+              </Row>
+              {active && (
+                <Stack gap={13} style={{ paddingHorizontal: 16, paddingBottom: 15 }}>
+                  <Line />
+                  <Txt>{step.hint}</Txt>
+                  <Txt weight="600" size={15}>
+                    核对出处
+                  </Txt>
+                  {step.sourceIds.map((sid) => {
+                    const source = seed.sources.find((s) => s.id === sid)!;
+                    return (
+                      <Tap
+                        key={sid}
+                        label={'查看出处，' + source.title}
+                        testID={'step-source-' + sid}
+                        onPress={() => nav.push('Entry', { entry: 'source:' + sid })}
+                        style={{ padding: 12, backgroundColor: c.tint, borderRadius: 12 }}
+                      >
+                        <Row>
+                          <Stack gap={3} style={{ flex: 1 }}>
+                            <Sub warn={source.historicalExample}>
+                              {source.kind === 'official' ? '校方' : '社区'} · {source.publisher}
+                              {source.historicalExample ? ' · 历史示例' : ''}
+                            </Sub>
+                            <Txt tone="accent" weight="500">
+                              {source.title}
+                            </Txt>
+                          </Stack>
+                          <ChevronRight size={17} color={c.off} />
+                        </Row>
+                      </Tap>
+                    );
+                  })}
+                  {i + 1 < g.steps.length && (
+                    <Button label="继续下一步" kind="soft" onPress={() => select(g.steps[i + 1].id)} />
+                  )}
+                </Stack>
+              )}
+            </Panel>
+          </View>
+        );
+      })}
+      {doneCount === g.steps.length && (
+        <Message>这份指南已全部自查。需要重新核对时，点选对应步骤即可撤销。</Message>
+      )}
+      <Button kind="link" label="反馈这份指南的问题" onPress={() => nav.push('Correct', { entry })} />
+    </Page>
+  );
+}

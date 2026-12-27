@@ -1,0 +1,117 @@
+{
+  "release": "1.0.1",
+  "replacements": [
+    {
+      "local": "packages/domain/src/search.ts",
+      "localSha256": "898f660fc4af40faeeb85769f91e94670e835b673addee2084ff9d32aafd2dc8",
+      "upstreamSha256": "aeb9db78f2c4284c26ca6807ac3bfc7807940e830fdfa664ec01ebe78de2562b",
+      "replacedBy": [
+        "packages/domain/src/catalog.ts"
+      ]
+    },
+    {
+      "local": "packages/domain/src/learnx/query.ts",
+      "localSha256": "9723157b1f440ee631005495dd365718c2edfb751cfe0c54fec0cfede850a30f",
+      "upstreamSha256": "aeb9db78f2c4284c26ca6807ac3bfc7807940e830fdfa664ec01ebe78de2562b",
+      "replacedBy": [
+        "packages/domain/src/terms.ts"
+      ]
+    },
+    {
+      "local": "packages/domain/src/learnx/highlight.ts",
+      "localSha256": "9be94c0b37811c2cfffd21dee29b2311d8ac8d2ddc31a5bdd3ce0a6ba3ceaeb4",
+      "upstreamSha256": "aeb9db78f2c4284c26ca6807ac3bfc7807940e830fdfa664ec01ebe78de2562b",
+      "replacedBy": [
+        "packages/domain/src/mark.ts"
+      ]
+    },
+    {
+      "local": "packages/domain/src/learnx/text.ts",
+      "localSha256": "49bc0503e5fe0c59f9bf6c8c2b33394b7ceca018dd12da115815f522abaadff2",
+      "upstreamSha256": "ff0c44e17aaf304198efa5e57dad7c39b8100510393096b2b9efc99eda7199a8",
+      "replacedBy": [
+        "packages/domain/src/mark.ts"
+      ]
+    },
+    {
+      "local": "packages/content/src/diff.ts",
+      "localSha256": "61801e8fec548bb90a49bbc9c511e67f0bef064181f7a9841305a8a64c7aced2",
+      "upstreamSha256": "929605231827146a943aa6df753f7bd31192d1401eb427c0ac63453a801ea8cf",
+      "replacedBy": [
+        "packages/content/src/changes.ts"
+      ]
+    },
+    {
+      "local": "apps/mobile/src/beijing.ts",
+      "localSha256": "a700ac7c7732f138b3ec7c5d1d43515a5ef26c18acee0b4901154a20afd93d1c",
+      "upstreamSha256": "95bce70a851da03dcd462eabef68eeac98fff71c83cfd5f84ed57f85462372b5",
+      "replacedBy": [
+        "packages/domain/src/reminderTime.ts"
+      ]
+    },
+    {
+      "local": "apps/mobile/src/materials/filename.ts",
+      "localSha256": "785faef14427b8e0aa52264eb5ba092c665c522969cd61b3e4ade10b2efedd4d",
+      "upstreamSha256": "1198399fdfa31178e1230cda62ef7d76a94fec9adc1a42ee53480e69cc61575e",
+      "replacedBy": [
+        "apps/mobile/src/materials/fileLabel.ts"
+      ]
+    },
+    {
+      "local": "apps/mobile/src/materials/NativePdf.ios.tsx",
+      "localSha256": "57f4e120f7eeb82f5752c885b03200633a7a3f066a9621acf638f70482129921",
+      "upstreamSha256": "06e679d035c4e49a348f97535fbd7aa80cee5788853206cf56cd2ef1bd38a283",
+      "replacedBy": [
+        "apps/mobile/src/materials/StudyPage.ios.tsx",
+        "apps/mobile/src/materials/StudyPage.tsx",
+        "apps/mobile/src/materials/pageProps.ts"
+      ]
+    },
+    {
+      "local": "apps/mobile/modules/card-preview/ios/DutPdfModule.swift",
+      "localSha256": "30d91779645b8a61fafba4ef2f83500aa288df684fc00a21631171bd512a2be6",
+      "upstreamSha256": "49752db7b2607d14725a0111684b4efa65bd6be2d724fb8d4c2ff5e501d2019c",
+      "replacedBy": [
+        "apps/mobile/modules/card-preview/ios/StudyPageModule.swift",
+        "apps/mobile/modules/card-preview/ios/StudyPage.podspec",
+        "apps/mobile/modules/card-preview/expo-module.config.json"
+      ]
+    }
+  ],
+  "implemented": {
+    "apps/mobile/modules/card-preview/expo-module.config.json": "ce75ee30ee5f7e6aaa40ac47e4f5624eaf13090c5f9f020261947aacc4331a05",
+    "apps/mobile/modules/card-preview/ios/StudyPage.podspec": "5ee5ae5b46fba6c91ec06d9113dfbef57820aa086a1e5933c80f383bebe52d26",
+    "apps/mobile/modules/card-preview/ios/StudyPageModule.swift": "c3e3384e0db8d579dbe2de3fad99cc356132785531ef9f5b06e4e784111cdcba",
+    "apps/mobile/src/materials/StudyPage.ios.tsx": "308cd417250f568cd6c21b1a0208cb78747749d8e5014a25ff5b36ab7ccb9616",
+    "apps/mobile/src/materials/StudyPage.tsx": "a069b4c3b326ab9fffc9f1257bb241515df0252facf407fe311f4a84100ab12f",
+    "apps/mobile/src/materials/fileLabel.ts": "c6f1e0810b3e3d029060d6bdbbd9e8e3fd20bb6b31392c6e3693a358a7789aa4",
+    "apps/mobile/src/materials/pageProps.ts": "7ac51641502caf7cd212eaebda627494c1007d6fc5545415f3511e1005a34140",
+    "packages/content/src/changes.ts": "ce8aa904bcef2c90a2e2af0d38bffdeca352dddc81ef87032f6a3dcf2af91c7a",
+    "packages/domain/src/catalog.ts": "3cad428b67b679039d5de5b185dc07c475765dee9cc315d7b57fa3f6e6268e18",
+    "packages/domain/src/mark.ts": "6502684332404874994003421053d91b9be2ce5a4b20fd327c4d96c7755ebe33",
+    "packages/domain/src/reminderTime.ts": "0e1bc7062a2763f93a38a16cb6fa674f9f85153036b11db68e52fd27679e49ff",
+    "packages/domain/src/terms.ts": "936b86e6c9d53c84f5efece7ae773bc5e33b807ace0e591d1b1e15c064c0ebf7"
+  },
+  "comparison": {
+    "tokensPerWindow": 32,
+    "sameWindows": 10,
+    "startsByFile": {
+      "packages/domain/src/catalog.ts": [
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ]
+    }
+  },
+  "appFiles": 68,
+  "applicationNotices": 69,
+  "contractSha256": "88fdf9ab4ed745a58381cc18dcdb746159c30696013f6a8901c4730a7304c6aa",
+  "checkedDigests": 16
+}

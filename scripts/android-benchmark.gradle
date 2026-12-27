@@ -1,0 +1,16 @@
+// Opt in from apps/mobile/android with --init-script ../../../scripts/android-benchmark.gradle.
+// Leave namespace unchanged, so the generated native entry points still resolve.
+gradle.beforeProject { project ->
+  if (project.path == ':app' && project.rootDir.parentFile.name == 'mobile') {
+    project.pluginManager.withPlugin('com.android.application') {
+      project.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+        def variant = project.hasProperty('dutClock') ? 'clock' : 'benchmark'
+        dsl.defaultConfig.applicationId = 'org.studenttrail.dutcompanion.' + variant
+        def entry = project.file('../../test/' + variant + '.tsx')
+        if (!entry.isFile()) throw new GradleException("Missing test entry")
+        project.extensions.getByName('react').entryFile.set(entry)
+        project.logger.lifecycle('DUT isolated test application: ' + variant)
+      }
+    }
+  }
+}

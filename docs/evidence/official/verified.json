@@ -1,0 +1,499 @@
+{
+  "version": 1,
+  "began": "2026-12-27T12:35:35.791Z",
+  "finished": "2026-12-27T12:35:58.700Z",
+  "seedSha256": "232ea30ac322117eb8a6db930be17c001beff27c61ef8d459c9b1bb3258adf06",
+  "scope": "仅核对已登记的公开网页、标题或指定字段。门户和 WebVPN 只检查校方出处。未读取个人数据，未更新内容包。",
+  "calendarScope": "只核对学年和两组学期标题。具体周次、节次和调休须人工对照图表。",
+  "checked": 19,
+  "returnedHtml": 19,
+  "markerMatches": 19,
+  "records": [
+    {
+      "id": "welcome",
+      "url": "https://yx.dlut.edu.cn/",
+      "status": 200,
+      "sha256": "be8b2f958ad487a0cab796f8376f20c9789f5769c12a964aad60a9557cafbe29",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "arrival26",
+      "url": "https://yx.dlut.edu.cn/info/9990/90637.htm",
+      "status": 200,
+      "sha256": "848a48a417f1347978307ac3799e1943887d75d6c2ebddfdbe06443e1a02fafe",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "network26",
+      "url": "https://yx.dlut.edu.cn/info/10037/89166.htm",
+      "status": 200,
+      "sha256": "c3bd06b23ef9baeac41a68fe1b458b65b8507885c739676eab8dbccb9a786621",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "idut",
+      "url": "https://its.dlut.edu.cn/app/index.html",
+      "status": 200,
+      "sha256": "1a5140bdf284b6b01cabf34d51b8dc031926634fabcf7369c4443c8652aba1a4",
+      "checks": {
+        "title": true,
+        "timetableIntroduction": true
+      },
+      "review": []
+    },
+    {
+      "id": "teach",
+      "url": "https://teach.dlut.edu.cn/",
+      "status": 200,
+      "sha256": "24b5ce55d8425972a122787d08db7cb72f36c7db77e7393140702fabbfd63814",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "calendar",
+      "url": "https://www.dlut.edu.cn/ggfw/xqxl.htm",
+      "status": 200,
+      "sha256": "60dc4a5d5604f188e4f59c7da7d4ecb0c3e17e169659ae9947c3f20f39c2a4ea",
+      "checks": {
+        "title": true,
+        "term1": true,
+        "term23": true
+      },
+      "review": []
+    },
+    {
+      "id": "library",
+      "url": "https://lib.dlut.edu.cn/",
+      "status": 200,
+      "sha256": "7453ef13d83695ece47ba37ce61e25cccf5f8d15d6377cacf1fb164b8fff3340",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "writing",
+      "url": "https://lib.dlut.edu.cn/index/xszl/xxzc.htm",
+      "status": 200,
+      "sha256": "539cbba53c772d11826c9f706860f0ce3da62b8e88d964063b89541b3f00c0c1",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "noteexpress",
+      "url": "https://lib.dlut.edu.cn/jb/info/1975/1621.htm",
+      "status": 200,
+      "sha256": "03ec3dc61129d479a097ae7127e5369d80e1da59236d363748e5bb5056dab46b",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "software",
+      "url": "https://its.dlut.edu.cn/index/jsfw/fwzn/sysm.htm",
+      "status": 200,
+      "sha256": "fee4dbdc70607376b25b76fe68f88db32a8639aa40e15ca85b3ddadc97fbe1e4",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "faculty",
+      "url": "https://futureschool.dlut.edu.cn/rcpy/jxxx.htm",
+      "status": 200,
+      "sha256": "5dbc30e63461eea128ab3082a2d60efa32fc5755c33f0055379fd5fb7bf9739e",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "recommend23",
+      "url": "https://futureschool.dlut.edu.cn/info/1035/7182.htm",
+      "status": 200,
+      "sha256": "f6f0d98bad24b4552f49149ccfaefc07c3dd3b4e1dc654c801028691e4fc77ed",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "graduate",
+      "url": "https://gs.dlut.edu.cn/yjszs.htm",
+      "status": 200,
+      "sha256": "801c0374d193fccb750ea9f37889e7b59afca01437f2eb92dce48949afc5fb80",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "exam27",
+      "url": "https://info.dlut.edu.cn/info/1163/14336.htm",
+      "status": 200,
+      "sha256": "545d0a61a5d6b4f6af2b45aea66c665ca5c3b3224c3025209301fa9d9d8d2242",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "receive27",
+      "url": "https://gs.dlut.edu.cn/info/1173/51492.htm",
+      "status": 200,
+      "sha256": "6305bad22f04f51c0ecd537578dafe8867dea5420da9e0777c9301eba3b39569",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "competitions",
+      "url": "https://chuangxin.dlut.edu.cn/jszl/jszl.htm",
+      "status": 200,
+      "sha256": "4627f77e2fdc6ce56498f4c498a97b4cad7672f89138f3bd8b185bff31831acb",
+      "checks": {
+        "title": true,
+        "noticeLinked": true
+      },
+      "review": []
+    },
+    {
+      "id": "mcm27",
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17247.htm",
+      "status": 200,
+      "sha256": "b1db85769fa3f9e2ff86f588bb75cdc6bd38c483af6f0752e875b2efee97db0e",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "services",
+      "url": "https://www.dlut.edu.cn/ggfw.htm",
+      "status": 200,
+      "sha256": "568b3c30e208d4d3a928309de037e863e3afec96818c628b803da9fa2308b911",
+      "checks": {
+        "title": true
+      },
+      "review": []
+    },
+    {
+      "id": "serviceReference",
+      "url": "https://its.dlut.edu.cn/info/1011/337068.htm",
+      "status": 200,
+      "sha256": "f28775c040d1072e52bb122602493a2d8bf62228493f66b3c93c5b3290e3d5c1",
+      "checks": {
+        "title": true,
+        "portal.dlut.edu.cn": true,
+        "webvpn.dlut.edu.cn": true
+      },
+      "review": []
+    }
+  ],
+  "referencesOnly": [
+    "portal",
+    "webvpn"
+  ],
+  "communityNotRequested": [
+    "libdlut",
+    "ssdut",
+    "manual"
+  ],
+  "listing": [
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/7428.htm",
+      "listedOn": "2019-11-08",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17327.htm",
+      "listedOn": "2026-12-17",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17307.htm",
+      "listedOn": "2026-12-14",
+      "category": "预告"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17297.htm",
+      "listedOn": "2026-12-14",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17287.htm",
+      "listedOn": "2026-12-11",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17267.htm",
+      "listedOn": "2026-12-09",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17247.htm",
+      "listedOn": "2026-12-01",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17217.htm",
+      "listedOn": "2026-11-16",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17207.htm",
+      "listedOn": "2026-11-11",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17197.htm",
+      "listedOn": "2026-11-10",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17177.htm",
+      "listedOn": "2026-11-04",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17137.htm",
+      "listedOn": "2026-10-27",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17067.htm",
+      "listedOn": "2026-10-21",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17037.htm",
+      "listedOn": "2026-10-16",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/17017.htm",
+      "listedOn": "2026-10-15",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16987.htm",
+      "listedOn": "2026-10-09",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16977.htm",
+      "listedOn": "2026-10-08",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16957.htm",
+      "listedOn": "2026-09-30",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16947.htm",
+      "listedOn": "2026-09-28",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16867.htm",
+      "listedOn": "2026-09-11",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16827.htm",
+      "listedOn": "2026-09-01",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16807.htm",
+      "listedOn": "2026-09-01",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16777.htm",
+      "listedOn": "2026-08-30",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16767.htm",
+      "listedOn": "2026-08-30",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16737.htm",
+      "listedOn": "2026-08-26",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16657.htm",
+      "listedOn": "2026-08-14",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16647.htm",
+      "listedOn": "2026-08-07",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16627.htm",
+      "listedOn": "2026-07-30",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16607.htm",
+      "listedOn": "2026-07-23",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16587.htm",
+      "listedOn": "2026-07-21",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16577.htm",
+      "listedOn": "2026-07-21",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16567.htm",
+      "listedOn": "2026-07-15",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16527.htm",
+      "listedOn": "2026-07-02",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16497.htm",
+      "listedOn": "2026-06-18",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16447.htm",
+      "listedOn": "2026-06-11",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16407.htm",
+      "listedOn": "2026-06-05",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16397.htm",
+      "listedOn": "2026-06-05",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16367.htm",
+      "listedOn": "2026-06-02",
+      "category": "其他"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16327.htm",
+      "listedOn": "2026-05-28",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16297.htm",
+      "listedOn": "2026-05-21",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16287.htm",
+      "listedOn": "2026-05-21",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16277.htm",
+      "listedOn": "2026-05-19",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16257.htm",
+      "listedOn": "2026-05-19",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16227.htm",
+      "listedOn": "2026-05-11",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16167.htm",
+      "listedOn": "2026-05-11",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16157.htm",
+      "listedOn": "2026-05-09",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16147.htm",
+      "listedOn": "2026-05-09",
+      "category": "结果或报道"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16097.htm",
+      "listedOn": "2026-04-30",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16077.htm",
+      "listedOn": "2026-04-29",
+      "category": "参赛线索"
+    },
+    {
+      "url": "https://chuangxin.dlut.edu.cn/info/1020/16067.htm",
+      "listedOn": "2026-04-29",
+      "category": "参赛线索"
+    }
+  ],
+  "newListingLinks": 49,
+  "listingScope": "竞赛专栏当前首屏列表中的公开链接，分类为初筛。列表日期不是报名截止日。未打开其他候选文章，不自动发布。",
+  "facts": {
+    "publishedOn": "2026-12-01",
+    "registerStart": "2026-12-01",
+    "registerEnd": "2026-12-31",
+    "paymentEnd": "2026-12-31",
+    "campuses": [
+      "lingshui",
+      "panjin"
+    ],
+    "separateNotice": [
+      "kaifaqu"
+    ],
+    "publisherMatches": true,
+    "eventYear": 2027
+  },
+  "compare": {
+    "listedOn": true,
+    "publishedOn": true,
+    "publisher": true,
+    "eventYear": true,
+    "campuses": true,
+    "separateNotice": true,
+    "dateRange": true,
+    "register": true,
+    "pay": true,
+    "distinct": true
+  }
+}

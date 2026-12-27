@@ -1,0 +1,34 @@
+{
+  "linear": {
+    "fonts": [
+      "Noto-Sans-SC-Bold",
+      "Noto-Sans-SC"
+    ],
+    "bytes": 239339,
+    "sha256": "79ac233f8f9aebc1d674d8ca0dc3a2a1d70c971d8662836f56246a618c15c912"
+  },
+  "net": {
+    "fonts": [
+      "Noto-Sans-SC-Bold",
+      "Noto-Sans-SC"
+    ],
+    "bytes": 321879,
+    "sha256": "4a46ee92fb764cb337147598b6fb84692363ac9f926a50b379b6de337648125e"
+  },
+  "os": {
+    "fonts": [
+      "Noto-Sans-SC-Bold",
+      "Noto-Sans-SC"
+    ],
+    "bytes": 287704,
+    "sha256": "a7a844a04e09ef293f6f13ae7c307692b57de8717ed1daf8ecdda6effc804730"
+  },
+  "physics": {
+    "fonts": [
+      "Noto-Sans-SC-Bold",
+      "Noto-Sans-SC"
+    ],
+    "bytes": 268528,
+    "sha256": "c1cc76d8a0cdc348a80fa108e8f870452acc7af059ddba63f4203f0d7ee49146"
+  }
+}

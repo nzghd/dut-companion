@@ -1,0 +1,986 @@
+{
+  "metadata": {
+    "scope": "PC Node 纯查询与首 10 项切片。未计入设备输入、防抖、UI 渲染、系统调度与进程启动，不能判定 A15 移动端指标。",
+    "command": "node --import tsx packages/domain/test/search-benchmark.ts",
+    "percentile": "100 次升序排列的第 95 个观测值。预热结果单列。",
+    "measuredAt": "2026-12-27T09:24:45.224Z",
+    "node": "v22.23.1",
+    "v8": "12.4.254.21-node.56",
+    "os": "win32 10.0.26300 x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "version": "2026-12-27",
+    "indexEntries": 1000,
+    "visibleResultLimit": 10,
+    "searchSha256": "91112ac1035b28eaa509859260c41b000903a32bec4a59412e436f7a3b9693d6",
+    "fixtureSha256": "7fade1e5b6dca81768e641a98cbcf942a992b91c4d0d841da5758336ffcda42a"
+  },
+  "summary": {
+    "medianMs": 0.6601,
+    "p95Ms": 10.2429,
+    "maximumMs": 19.0936
+  },
+  "warmup": [
+    {
+      "query": "操作系统",
+      "elapsedNs": 169147400,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "os",
+      "firstTitle": "操作系统 · 样本0032"
+    },
+    {
+      "query": "论文软件",
+      "elapsedNs": 10003300,
+      "matches": 89,
+      "visible": 10,
+      "firstId": "papers",
+      "firstTitle": "从找到第一篇论文到插入引用 · 样本0025"
+    },
+    {
+      "query": "美赛",
+      "elapsedNs": 1562500,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "查分",
+      "elapsedNs": 8443100,
+      "matches": 60,
+      "visible": 10,
+      "firstId": "idut",
+      "firstTitle": "i大工官方介绍 · 样本0004"
+    },
+    {
+      "query": "线代",
+      "elapsedNs": 1085500,
+      "matches": 116,
+      "visible": 10,
+      "firstId": "linear",
+      "firstTitle": "线性代数 · 样本0031"
+    },
+    {
+      "query": "保研",
+      "elapsedNs": 9709500,
+      "matches": 118,
+      "visible": 10,
+      "firstId": "recommend",
+      "firstTitle": "保研要分别查哪两类文件 · 样本0026"
+    },
+    {
+      "query": "计网",
+      "elapsedNs": 793500,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "net",
+      "firstTitle": "计算机网络 · 样本0033"
+    },
+    {
+      "query": "复试",
+      "elapsedNs": 5477500,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "exam",
+      "firstTitle": "考研先核对招生年度和报考要求 · 样本0027"
+    },
+    {
+      "query": "大物",
+      "elapsedNs": 4209100,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "physics",
+      "firstTitle": "大学物理 A1 · 样本0034"
+    },
+    {
+      "query": "教学通知",
+      "elapsedNs": 606500,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "start",
+      "firstTitle": "入学前后，先办好三件事 · 样本0024"
+    },
+    {
+      "query": "MATLAB",
+      "elapsedNs": 5735800,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0030"
+    },
+    {
+      "query": "本院推荐",
+      "elapsedNs": 450200,
+      "matches": 89,
+      "visible": 10,
+      "firstId": "recommend",
+      "firstTitle": "保研要分别查哪两类文件 · 样本0026"
+    },
+    {
+      "query": "课程表",
+      "elapsedNs": 368200,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "calendar",
+      "firstTitle": "学期校历与节次表 · 样本0008"
+    },
+    {
+      "query": "新生",
+      "elapsedNs": 485900,
+      "matches": 148,
+      "visible": 10,
+      "firstId": "arrival26",
+      "firstTitle": "2026 年普通类新生报到须知 · 样本0002"
+    },
+    {
+      "query": "图书馆",
+      "elapsedNs": 383800,
+      "matches": 119,
+      "visible": 10,
+      "firstId": "library",
+      "firstTitle": "大工图书馆 · 样本0009"
+    },
+    {
+      "query": "组队",
+      "elapsedNs": 461400,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "contest",
+      "firstTitle": "第一次参加竞赛 · 样本0028"
+    },
+    {
+      "query": "文献管理",
+      "elapsedNs": 360300,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "noteexpress",
+      "firstTitle": "NoteExpress 文献管理工具说明 · 样本0011"
+    },
+    {
+      "query": "校园网",
+      "elapsedNs": 20902600,
+      "matches": 178,
+      "visible": 10,
+      "firstId": "start",
+      "firstTitle": "入学前后，先办好三件事 · 样本0024"
+    },
+    {
+      "query": "考研",
+      "elapsedNs": 1288100,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "exam",
+      "firstTitle": "考研先核对招生年度和报考要求 · 样本0027"
+    },
+    {
+      "query": "竞赛",
+      "elapsedNs": 657300,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "contest",
+      "firstTitle": "第一次参加竞赛 · 样本0028"
+    }
+  ],
+  "cases": [
+    {
+      "query": "线代",
+      "elapsedNs": 578900,
+      "matches": 116,
+      "visible": 10,
+      "firstId": "linear",
+      "firstTitle": "线性代数 · 样本0031"
+    },
+    {
+      "query": "保研",
+      "elapsedNs": 4241700,
+      "matches": 118,
+      "visible": 10,
+      "firstId": "recommend",
+      "firstTitle": "保研要分别查哪两类文件 · 样本0026"
+    },
+    {
+      "query": "MCM",
+      "elapsedNs": 526200,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "查分",
+      "elapsedNs": 690600,
+      "matches": 60,
+      "visible": 10,
+      "firstId": "idut",
+      "firstTitle": "i大工官方介绍 · 样本0004"
+    },
+    {
+      "query": "样本0050",
+      "elapsedNs": 6525100,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-1-exam27",
+      "firstTitle": "2027 年硕士研究生招生章程 · 样本0050"
+    },
+    {
+      "query": "大物",
+      "elapsedNs": 807200,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "physics",
+      "firstTitle": "大学物理 A1 · 样本0034"
+    },
+    {
+      "query": "论文软件",
+      "elapsedNs": 470500,
+      "matches": 89,
+      "visible": 10,
+      "firstId": "papers",
+      "firstTitle": "从找到第一篇论文到插入引用 · 样本0025"
+    },
+    {
+      "query": "WebVPN",
+      "elapsedNs": 420200,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "webvpn",
+      "firstTitle": "WebVPN · 样本0006"
+    },
+    {
+      "query": "计网",
+      "elapsedNs": 643900,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "net",
+      "firstTitle": "计算机网络 · 样本0033"
+    },
+    {
+      "query": "样本0920",
+      "elapsedNs": 6354500,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-27-arrival26",
+      "firstTitle": "2026 年普通类新生报到须知 · 样本0920"
+    },
+    {
+      "query": "MATLAB",
+      "elapsedNs": 1061400,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0030"
+    },
+    {
+      "query": "迎新",
+      "elapsedNs": 708100,
+      "matches": 90,
+      "visible": 10,
+      "firstId": "welcome",
+      "firstTitle": "大工迎新网 · 样本0001"
+    },
+    {
+      "query": "计算机网络",
+      "elapsedNs": 535000,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "net",
+      "firstTitle": "计算机网络 · 样本0033"
+    },
+    {
+      "query": "竞赛",
+      "elapsedNs": 13616700,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "contest",
+      "firstTitle": "第一次参加竞赛 · 样本0028"
+    },
+    {
+      "query": "样本0300",
+      "elapsedNs": 622800,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-8-contest",
+      "firstTitle": "第一次参加竞赛 · 样本0300"
+    },
+    {
+      "query": "学习支持",
+      "elapsedNs": 571100,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "library",
+      "firstTitle": "大工图书馆 · 样本0009"
+    },
+    {
+      "query": "推免",
+      "elapsedNs": 721100,
+      "matches": 176,
+      "visible": 10,
+      "firstId": "recommend23",
+      "firstTitle": "2023 级本科生推免排序方案与细则 · 样本0014"
+    },
+    {
+      "query": "大物A1",
+      "elapsedNs": 5019500,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "physics",
+      "firstTitle": "大学物理 A1 · 样本0034"
+    },
+    {
+      "query": "入网",
+      "elapsedNs": 1121400,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "network26",
+      "firstTitle": "2026 级新生入网说明 · 样本0003"
+    },
+    {
+      "query": "样本0100",
+      "elapsedNs": 593700,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-2-os",
+      "firstTitle": "操作系统 · 样本0100"
+    },
+    {
+      "query": "线性代数 A",
+      "elapsedNs": 8335400,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "linear",
+      "firstTitle": "线性代数 · 样本0031"
+    },
+    {
+      "query": "美赛 缴费",
+      "elapsedNs": 7465300,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "复习资料夹",
+      "elapsedNs": 1755300,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "study",
+      "firstTitle": "给一门课建复习资料夹 · 样本0029"
+    },
+    {
+      "query": "ＯＳ",
+      "elapsedNs": 726000,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "os",
+      "firstTitle": "操作系统 · 样本0032"
+    },
+    {
+      "query": "样本0042",
+      "elapsedNs": 496000,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-1-calendar",
+      "firstTitle": "学期校历与节次表 · 样本0042"
+    },
+    {
+      "query": "文献检索",
+      "elapsedNs": 444000,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "writing",
+      "firstTitle": "论文写作与文献检索培训 · 样本0010"
+    },
+    {
+      "query": "软件",
+      "elapsedNs": 4190300,
+      "matches": 177,
+      "visible": 10,
+      "firstId": "software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0030"
+    },
+    {
+      "query": "招生",
+      "elapsedNs": 1436700,
+      "matches": 145,
+      "visible": 10,
+      "firstId": "exam",
+      "firstTitle": "考研先核对招生年度和报考要求 · 样本0027"
+    },
+    {
+      "query": "校园门户",
+      "elapsedNs": 5611900,
+      "matches": 60,
+      "visible": 10,
+      "firstId": "portal",
+      "firstTitle": "校园门户 · 样本0005"
+    },
+    {
+      "query": "样本0777",
+      "elapsedNs": 1265700,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-22-study",
+      "firstTitle": "给一门课建复习资料夹 · 样本0777"
+    },
+    {
+      "query": "开 发 区 美赛",
+      "elapsedNs": 10242900,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "校园卡",
+      "elapsedNs": 629700,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "idut",
+      "firstTitle": "i大工官方介绍 · 样本0004"
+    },
+    {
+      "query": "考试",
+      "elapsedNs": 654500,
+      "matches": 88,
+      "visible": 10,
+      "firstId": "teach",
+      "firstTitle": "本科教务与资料下载 · 样本0007"
+    },
+    {
+      "query": "复试",
+      "elapsedNs": 6418400,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "exam",
+      "firstTitle": "考研先核对招生年度和报考要求 · 样本0027"
+    },
+    {
+      "query": "样本0333",
+      "elapsedNs": 313600,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-9-exam",
+      "firstTitle": "考研先核对招生年度和报考要求 · 样本0333"
+    },
+    {
+      "query": "线性代数",
+      "elapsedNs": 290100,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "linear",
+      "firstTitle": "线性代数 · 样本0031"
+    },
+    {
+      "query": "校园生活",
+      "elapsedNs": 354300,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "manual",
+      "firstTitle": "大工生存手册 · 样本0022"
+    },
+    {
+      "query": "图书馆",
+      "elapsedNs": 7436600,
+      "matches": 119,
+      "visible": 10,
+      "firstId": "library",
+      "firstTitle": "大工图书馆 · 样本0009"
+    },
+    {
+      "query": "课程资料",
+      "elapsedNs": 329000,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "libdlut",
+      "firstTitle": "大工课程攻略共享公益项目 · 样本0020"
+    },
+    {
+      "query": "样本0135",
+      "elapsedNs": 299900,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-3-net",
+      "firstTitle": "计算机网络 · 样本0135"
+    },
+    {
+      "query": "论文",
+      "elapsedNs": 439300,
+      "matches": 119,
+      "visible": 10,
+      "firstId": "papers",
+      "firstTitle": "从找到第一篇论文到插入引用 · 样本0025"
+    },
+    {
+      "query": "大 物",
+      "elapsedNs": 12733300,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "physics",
+      "firstTitle": "大学物理 A1 · 样本0034"
+    },
+    {
+      "query": "校园网",
+      "elapsedNs": 556100,
+      "matches": 178,
+      "visible": 10,
+      "firstId": "start",
+      "firstTitle": "入学前后，先办好三件事 · 样本0024"
+    },
+    {
+      "query": "数模",
+      "elapsedNs": 8614600,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "样本0666",
+      "elapsedNs": 628400,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-19-libdlut",
+      "firstTitle": "大工课程攻略共享公益项目 · 样本0666"
+    },
+    {
+      "query": "指南",
+      "elapsedNs": 1063300,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "start",
+      "firstTitle": "入学前后，先办好三件事 · 样本0024"
+    },
+    {
+      "query": "办事",
+      "elapsedNs": 487400,
+      "matches": 89,
+      "visible": 10,
+      "firstId": "portal",
+      "firstTitle": "校园门户 · 样本0005"
+    },
+    {
+      "query": "课程表",
+      "elapsedNs": 6352200,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "calendar",
+      "firstTitle": "学期校历与节次表 · 样本0008"
+    },
+    {
+      "query": "保研 推免",
+      "elapsedNs": 2797900,
+      "matches": 118,
+      "visible": 10,
+      "firstId": "recommend",
+      "firstTitle": "保研要分别查哪两类文件 · 样本0026"
+    },
+    {
+      "query": "样本0015",
+      "elapsedNs": 19093600,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "graduate",
+      "firstTitle": "研究生招生信息 · 样本0015"
+    },
+    {
+      "query": "操作系统",
+      "elapsedNs": 990500,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "os",
+      "firstTitle": "操作系统 · 样本0032"
+    },
+    {
+      "query": "WPS",
+      "elapsedNs": 529700,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0030"
+    },
+    {
+      "query": "研究生",
+      "elapsedNs": 520700,
+      "matches": 146,
+      "visible": 10,
+      "firstId": "graduate",
+      "firstTitle": "研究生招生信息 · 样本0015"
+    },
+    {
+      "query": "新生",
+      "elapsedNs": 7877000,
+      "matches": 148,
+      "visible": 10,
+      "firstId": "arrival26",
+      "firstTitle": "2026 年普通类新生报到须知 · 样本0002"
+    },
+    {
+      "query": "样本0008",
+      "elapsedNs": 509400,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "calendar",
+      "firstTitle": "学期校历与节次表 · 样本0008"
+    },
+    {
+      "query": "美赛",
+      "elapsedNs": 522900,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "引用",
+      "elapsedNs": 495900,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "papers",
+      "firstTitle": "从找到第一篇论文到插入引用 · 样本0025"
+    },
+    {
+      "query": "本科教务",
+      "elapsedNs": 9718800,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "teach",
+      "firstTitle": "本科教务与资料下载 · 样本0007"
+    },
+    {
+      "query": "大学物理",
+      "elapsedNs": 600300,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "physics",
+      "firstTitle": "大学物理 A1 · 样本0034"
+    },
+    {
+      "query": "样本0588",
+      "elapsedNs": 453900,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-17-writing",
+      "firstTitle": "论文写作与文献检索培训 · 样本0588"
+    },
+    {
+      "query": "算法",
+      "elapsedNs": 591200,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "libdlut",
+      "firstTitle": "大工课程攻略共享公益项目 · 样本0020"
+    },
+    {
+      "query": "查目标院系接收要求",
+      "elapsedNs": 430100,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "recommend",
+      "firstTitle": "保研要分别查哪两类文件 · 样本0026"
+    },
+    {
+      "query": "考试范围",
+      "elapsedNs": 11173300,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "libdlut",
+      "firstTitle": "大工课程攻略共享公益项目 · 样本0020"
+    },
+    {
+      "query": "组队",
+      "elapsedNs": 653200,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "contest",
+      "firstTitle": "第一次参加竞赛 · 样本0028"
+    },
+    {
+      "query": "样本0800",
+      "elapsedNs": 372000,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-23-competitions",
+      "firstTitle": "创新创业学院竞赛专栏 · 样本0800"
+    },
+    {
+      "query": "操统",
+      "elapsedNs": 475100,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "os",
+      "firstTitle": "操作系统 · 样本0032"
+    },
+    {
+      "query": "考研",
+      "elapsedNs": 452600,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "exam",
+      "firstTitle": "考研先核对招生年度和报考要求 · 样本0027"
+    },
+    {
+      "query": "文献管理",
+      "elapsedNs": 376800,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "noteexpress",
+      "firstTitle": "NoteExpress 文献管理工具说明 · 样本0011"
+    },
+    {
+      "query": "校园地图",
+      "elapsedNs": 400500,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "services",
+      "firstTitle": "学校公共服务目录 · 样本0023"
+    },
+    {
+      "query": "样本0690",
+      "elapsedNs": 8079100,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-20-writing",
+      "firstTitle": "论文写作与文献检索培训 · 样本0690"
+    },
+    {
+      "query": "检索",
+      "elapsedNs": 1183300,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "writing",
+      "firstTitle": "论文写作与文献检索培训 · 样本0010"
+    },
+    {
+      "query": "竞赛专栏",
+      "elapsedNs": 445100,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "competitions",
+      "firstTitle": "创新创业学院竞赛专栏 · 样本0018"
+    },
+    {
+      "query": "网络原理",
+      "elapsedNs": 6410000,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "net",
+      "firstTitle": "计算机网络 · 样本0033"
+    },
+    {
+      "query": "选课",
+      "elapsedNs": 665700,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "teach",
+      "firstTitle": "本科教务与资料下载 · 样本0007"
+    },
+    {
+      "query": "样本0301",
+      "elapsedNs": 434200,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-8-study",
+      "firstTitle": "给一门课建复习资料夹 · 样本0301"
+    },
+    {
+      "query": "本院推荐",
+      "elapsedNs": 8744400,
+      "matches": 89,
+      "visible": 10,
+      "firstId": "recommend",
+      "firstTitle": "保研要分别查哪两类文件 · 样本0026"
+    },
+    {
+      "query": "Office",
+      "elapsedNs": 456800,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0030"
+    },
+    {
+      "query": "节次",
+      "elapsedNs": 1069900,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "calendar",
+      "firstTitle": "学期校历与节次表 · 样本0008"
+    },
+    {
+      "query": "入学",
+      "elapsedNs": 723700,
+      "matches": 208,
+      "visible": 10,
+      "firstId": "start",
+      "firstTitle": "入学前后，先办好三件事 · 样本0024"
+    },
+    {
+      "query": "样本0360",
+      "elapsedNs": 421000,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-10-libdlut",
+      "firstTitle": "大工课程攻略共享公益项目 · 样本0360"
+    },
+    {
+      "query": "ＭＡＴＬＡＢ",
+      "elapsedNs": 4693200,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0030"
+    },
+    {
+      "query": "资料下载",
+      "elapsedNs": 609900,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "teach",
+      "firstTitle": "本科教务与资料下载 · 样本0007"
+    },
+    {
+      "query": "ICM",
+      "elapsedNs": 859900,
+      "matches": 87,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "上课时间",
+      "elapsedNs": 7712200,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "calendar",
+      "firstTitle": "学期校历与节次表 · 样本0008"
+    },
+    {
+      "query": "样本0540",
+      "elapsedNs": 576800,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-15-software-use",
+      "firstTitle": "找到学校提供的正版软件 · 样本0540"
+    },
+    {
+      "query": "参考文献",
+      "elapsedNs": 987100,
+      "matches": 89,
+      "visible": 10,
+      "firstId": "papers",
+      "firstTitle": "从找到第一篇论文到插入引用 · 样本0025"
+    },
+    {
+      "query": "大工迎新网",
+      "elapsedNs": 421800,
+      "matches": 90,
+      "visible": 10,
+      "firstId": "welcome",
+      "firstTitle": "大工迎新网 · 样本0001"
+    },
+    {
+      "query": "排名",
+      "elapsedNs": 12097800,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "recommend23",
+      "firstTitle": "2023 级本科生推免排序方案与细则 · 样本0014"
+    },
+    {
+      "query": "校外",
+      "elapsedNs": 775600,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "webvpn",
+      "firstTitle": "WebVPN · 样本0006"
+    },
+    {
+      "query": "样本0228",
+      "elapsedNs": 9385700,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-6-start",
+      "firstTitle": "入学前后，先办好三件事 · 样本0228"
+    },
+    {
+      "query": "美赛 盘锦",
+      "elapsedNs": 3286700,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "mcm27",
+      "firstTitle": "2027 年美赛大工报名通知 · 样本0019"
+    },
+    {
+      "query": "校历",
+      "elapsedNs": 579500,
+      "matches": 88,
+      "visible": 10,
+      "firstId": "calendar",
+      "firstTitle": "学期校历与节次表 · 样本0008"
+    },
+    {
+      "query": "课程",
+      "elapsedNs": 9266500,
+      "matches": 117,
+      "visible": 10,
+      "firstId": "libdlut",
+      "firstTitle": "大工课程攻略共享公益项目 · 样本0020"
+    },
+    {
+      "query": "目标院校接收",
+      "elapsedNs": 327800,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "graduate",
+      "firstTitle": "研究生招生信息 · 样本0015"
+    },
+    {
+      "query": "样本1000",
+      "elapsedNs": 894300,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-29-recommend23",
+      "firstTitle": "2023 级本科生推免排序方案与细则 · 样本1000"
+    },
+    {
+      "query": "论文写作",
+      "elapsedNs": 380800,
+      "matches": 30,
+      "visible": 10,
+      "firstId": "writing",
+      "firstTitle": "论文写作与文献检索培训 · 样本0010"
+    },
+    {
+      "query": "i大工",
+      "elapsedNs": 360600,
+      "matches": 59,
+      "visible": 10,
+      "firstId": "idut",
+      "firstTitle": "i大工官方介绍 · 样本0004"
+    },
+    {
+      "query": "大工生存手册",
+      "elapsedNs": 9440900,
+      "matches": 29,
+      "visible": 10,
+      "firstId": "manual",
+      "firstTitle": "大工生存手册 · 样本0022"
+    },
+    {
+      "query": "招生年度2027",
+      "elapsedNs": 640200,
+      "matches": 58,
+      "visible": 10,
+      "firstId": "exam27",
+      "firstTitle": "2027 年硕士研究生招生章程 · 样本0016"
+    },
+    {
+      "query": "样本0999",
+      "elapsedNs": 293500,
+      "matches": 1,
+      "visible": 1,
+      "firstId": "copy-29-faculty",
+      "firstTitle": "未来技术学院教学信息 · 样本0999"
+    }
+  ]
+}

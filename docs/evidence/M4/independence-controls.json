@@ -1,0 +1,30 @@
+{
+  "method": "Disposable extraction in the local workspace. No application output modified.",
+  "checks": [
+    {
+      "name": "original source package",
+      "expected": "accept",
+      "asExpected": true
+    },
+    {
+      "name": "retired project marker in the application",
+      "expected": "reject",
+      "asExpected": true
+    },
+    {
+      "name": "implementation hash changed",
+      "expected": "reject",
+      "asExpected": true
+    },
+    {
+      "name": "unchanged source restored",
+      "expected": "accept",
+      "asExpected": true
+    },
+    {
+      "name": "retired path reintroduced",
+      "expected": "reject",
+      "asExpected": true
+    }
+  ]
+}

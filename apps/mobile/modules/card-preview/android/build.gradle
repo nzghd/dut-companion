@@ -1,0 +1,13 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+group = 'org.studenttrail.preview'
+version = '1.0.1'
+android {
+  namespace "org.studenttrail.preview"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.1'
+  }
+}
