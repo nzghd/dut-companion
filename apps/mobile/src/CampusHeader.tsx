@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 import Svg, { Defs, Image as SvgImage, Mask, Rect, LinearGradient, Stop } from 'react-native-svg';
 import { Image, Platform, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Row, Txt, useColors, useSingleColumn } from './ui';
+import { Row, Txt, useColors, useSingleColumn, useWorkspaceLayout } from './ui';
 import { useApp } from './runtime';
 
 // The supplied design board is a local sprite sheet. The viewport only includes
@@ -131,10 +131,16 @@ export function CampusHeader({
 }) {
   const c = useColors(),
     narrow = useSingleColumn();
+  const { wide } = useWorkspaceLayout();
   const home = scene === 'home';
   return (
     <View
-      style={{ marginHorizontal: -16, overflow: 'hidden', backgroundColor: c.paper }}
+      style={{
+        marginHorizontal: wide ? 0 : -16,
+        borderRadius: wide ? 20 : 0,
+        overflow: 'hidden',
+        backgroundColor: c.paper,
+      }}
       testID={'masthead-' + scene}
     >
       <View>

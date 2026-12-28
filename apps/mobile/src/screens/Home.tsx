@@ -42,6 +42,7 @@ import {
   Txt,
   useColors,
   useSingleColumn,
+  useWorkspaceLayout,
 } from '../ui';
 import { Entries, PlanRow } from './common';
 import { introGuides, resumeStep } from '../guideProgress';
@@ -194,11 +195,13 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   );
 }
 export function Home() {
+  const { split } = useWorkspaceLayout();
   const { seed, state, today, warning } = useApp();
   const c = useColors();
   const nav = useNav();
   const { query, setQuery, scrollRef } = useListQuery();
-  const [weekOpen, setWeekOpen] = useState(false);
+  const [weekChoice, setWeekOpen] = useState<boolean>();
+  const weekOpen = weekChoice ?? split;
   const [selection, setSelection] = useState<string | null>(null);
   const { profile, tasks, recent } = state;
   const term = calendarAt(seed, today);
@@ -223,6 +226,56 @@ export function Home() {
   const suggested = recent.length ? [] : introGuides(seed, profile.cohort, today);
   const source = due && seed.sources.find((s) => s.id === due.sourceId);
   const singleColumn = useSingleColumn();
+  const deadlineCard = source && due && (
+    <Section title="即将截止">
+      <Panel flat>
+        <Tap
+          testID="recommend"
+          label={
+            '可加入的通知，' + source.title + '，' + due.deadlineDate + ' 截止，' + source.publisher
+          }
+          onPress={() => nav.push('Entry', { entry: 'source:' + source.id })}
+          style={{ paddingHorizontal: 15, paddingVertical: 12, borderRadius: 16 }}
+        >
+          <Row gap={9}>
+            <Stack gap={5} style={{ flex: 1 }}>
+              <Row gap={5} wrap style={{ justifyContent: 'space-between' }}>
+                <Row gap={4} style={{ maxWidth: '100%' }}>
+                  <Bell color={c.muted} size={14} />
+                  <Txt size={13} tone="muted" weight="500">
+                    {source.publisher}
+                  </Txt>
+                </Row>
+                {due.deadlineDate !== today && (
+                  <View
+                    style={{
+                      backgroundColor: c.warmBg,
+                      borderRadius: 7,
+                      paddingHorizontal: 7,
+                      paddingVertical: 1,
+                    }}
+                  >
+                    <Txt size={13} weight="600" tone="warm">
+                      {dayName(due.deadlineDate)}
+                    </Txt>
+                  </View>
+                )}
+              </Row>
+              <Txt size={17} weight="600" testID="upcoming-title">
+                {source.title}
+              </Txt>
+              {due.deadlineDate === today && (
+                <Txt size={14} tone="danger" weight="600">
+                  今日截止，具体时间见原文
+                </Txt>
+              )}
+            </Stack>
+            <ChevronRight size={17} strokeWidth={2.6} color={c.chevron} />
+          </Row>
+        </Tap>
+      </Panel>
+    </Section>
+  );
   const campusButton = (
     <Tap
       label={'修改校区，' + campus}
@@ -343,319 +396,281 @@ export function Home() {
         <Results query={query} reset={() => setQuery('')} />
       ) : (
         <>
-          <Stack gap={3}>
-            <Row style={{ justifyContent: 'space-between', paddingLeft: 2 }}>
-              <Txt weight="700" size={18} heading>
-                {active ? dayName(active) + '的安排' : '近期安排'}
-              </Txt>
-              <Tap
-                label="新建计划"
-                onPress={() => nav.push('Editor', { date: active || undefined })}
-                style={{ paddingHorizontal: 4 }}
-              >
-                <Row gap={3}>
-                  <Plus size={17} color={c.accent} strokeWidth={2.1} />
-                  <Txt size={15} tone="accent" weight="600">
-                    新建
+          <Stack
+            gap={split ? 22 : 16}
+            style={split ? { flexDirection: 'row', alignItems: 'flex-start' } : undefined}
+          >
+            <Stack gap={16} style={split ? { flex: 1.12, minWidth: 0 } : undefined}>
+              <Stack gap={3}>
+                <Row style={{ justifyContent: 'space-between', paddingLeft: 2 }}>
+                  <Txt weight="700" size={18} heading>
+                    {active ? dayName(active) + '的安排' : '近期安排'}
                   </Txt>
-                </Row>
-              </Tap>
-            </Row>
-            <Panel flat>
-              {weekOpen && (
-                <>
-                  <Row
-                    gap={0}
-                    style={{
-                      paddingVertical: 14,
-                      paddingHorizontal: 3,
-                      justifyContent: 'space-between',
-                    }}
+                  <Tap
+                    label="新建计划"
+                    onPress={() => nav.push('Editor', { date: active || undefined })}
+                    style={{ paddingHorizontal: 4 }}
                   >
-                    {Array.from({ length: 7 }, (_, i) => {
-                      const date = addDays(today, i);
-                      const isSelected = date === (active || today);
-                      const has = marked.has(date);
-                      const dot = seed.deadlines.some(
-                        (d) =>
-                          d.deadlineDate === date &&
-                          applicability(
-                            seed.sources.find((s) => s.id === d.sourceId)!,
-                            profile,
-                            today,
-                            d,
-                          ).eligible,
-                      );
-                      return (
-                        <Tap
-                          key={date}
-                          label={
-                            dayName(date) + (has ? '，有个人待办' : '') + (dot ? '，有公开事项' : '')
-                          }
-                          selected={isSelected}
-                          onPress={() => setSelection(active === date ? null : date)}
-                          style={{ flex: 1, alignItems: 'center', minWidth: 0 }}
-                        >
-                          <Stack style={{ alignItems: 'center' }} gap={4}>
-                            <Txt size={13} tone={isSelected ? 'accent' : 'muted'} weight="500">
-                              {i === 0 ? '今' : '一二三四五六日'[mondayIndex(date)]}
-                            </Txt>
-                            <View
-                              style={{
-                                minHeight: 35,
-                                minWidth: 35,
-                                borderRadius: 25,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                backgroundColor: isSelected ? c.accent : 'transparent',
-                              }}
-                            >
-                              <Txt
-                                size={17}
-                                weight={isSelected ? '600' : '500'}
-                                tone={isSelected ? 'selected' : 'ink'}
-                              >
-                                {Number(date.slice(8))}
-                              </Txt>
-                            </View>
-                            <View
-                              style={{
-                                height: 5,
-                                width: 5,
-                                borderRadius: 4,
-                                backgroundColor: has ? c.accent : dot ? c.warm : 'transparent',
-                              }}
-                            />
-                          </Stack>
-                        </Tap>
-                      );
-                    })}
-                  </Row>
-
-                  <Line inset={18} />
-                </>
-              )}
-              {selected.length ? (
-                selected.map((t, i) => (
-                  <React.Fragment key={t.id}>
-                    {i > 0 && <Line inset={53} />}
-                    <PlanRow task={t} compact />
-                  </React.Fragment>
-                ))
-              ) : (
-                <Tap
-                  label={active ? '为当天添加计划' : '添加第一项计划'}
-                  onPress={() => nav.push('Editor', { date: active || undefined })}
-                  style={{ paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16 }}
-                >
-                  <Row gap={12}>
-                    <View
-                      style={{
-                        width: 40,
-                        height: 44,
-                        backgroundColor: c.soft,
-                        borderRadius: 11,
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <CalendarDays color={c.accent} size={23} strokeWidth={1.8} />
-                    </View>
-                    <Stack gap={2} style={{ flex: 1 }}>
-                      <Txt size={17} weight="500">
-                        {active ? '当天没有个人安排' : '未来七天暂无待办'}
+                    <Row gap={3}>
+                      <Plus size={17} color={c.accent} strokeWidth={2.1} />
+                      <Txt size={15} tone="accent" weight="600">
+                        新建
                       </Txt>
-                      <Sub>{active ? '为这一天添加计划' : '安排复习、报名等事项'}</Sub>
-                    </Stack>
-                    <ChevronRight size={18} strokeWidth={2} color={c.chevron} />
-                  </Row>
-                </Tap>
-              )}
-              <Line inset={18} />
-              <Row gap={3} style={{ paddingHorizontal: 11, paddingVertical: 1 }}>
-                <Tap
-                  label={weekOpen ? '收起一周日期' : '展开一周日期'}
-                  onPress={() => {
-                    setWeekOpen(!weekOpen);
-                    setSelection(null);
-                  }}
-                  style={{ flex: 1, paddingHorizontal: 5 }}
-                >
-                  <Row gap={5}>
-                    <CalendarDays size={16} color={c.accent} strokeWidth={1.8} />
-                    <Txt size={14} tone="muted" weight="500">
-                      {weekOpen ? '收起日期' : '一周安排'}
-                    </Txt>
-                    {weekOpen ? (
-                      <ChevronUp size={16} color={c.muted} />
-                    ) : (
-                      <ChevronDown size={16} color={c.muted} />
-                    )}
-                  </Row>
-                </Tap>
-                <Tap
-                  label={active ? '查看这一天' : '查看日历'}
-                  onPress={() =>
-                    nav.navigate('Tabs', {
-                      screen: 'Calendar',
-                      params: active ? { day: active } : { showAll: true },
-                    })
-                  }
-                  style={{ flexShrink: 1 }}
-                >
-                  <Row gap={3}>
-                    <Txt size={14} tone="accent">
-                      {active ? '查看这一天' : '查看日历'}
-                    </Txt>
-                    <ChevronRight size={17} strokeWidth={2} color={c.accent} />
-                  </Row>
-                </Tap>
-              </Row>
-            </Panel>
-            {!active && next.length > 4 && <Sub>另有 {next.length - 4} 项，去日历查看完整安排。</Sub>}
-            {pending > 0 && (
-              <Button
-                kind="link"
-                label={'查看 ' + pending + ' 项逾期或未定日期的计划'}
-                onPress={() => nav.navigate('Tabs', { screen: 'Calendar', params: { showAll: true } })}
-              />
-            )}
-          </Stack>
-          {recent.length > 0 && (
-            <Section
-              title="最近读过"
-              action="全部记录"
-              onPress={() => nav.push('Collection', { list: 'recent' })}
-            >
-              <Entries entries={recent.slice(0, 3)} />
-            </Section>
-          )}
-          {source && due && (
-            <Section title="即将截止">
-              <Panel flat>
-                <Tap
-                  testID="recommend"
-                  label={
-                    '可加入的通知，' +
-                    source.title +
-                    '，' +
-                    due.deadlineDate +
-                    ' 截止，' +
-                    source.publisher
-                  }
-                  onPress={() => nav.push('Entry', { entry: 'source:' + source.id })}
-                  style={{ paddingHorizontal: 15, paddingVertical: 12, borderRadius: 16 }}
-                >
-                  <Row gap={9}>
-                    <Stack gap={5} style={{ flex: 1 }}>
-                      <Row gap={5} wrap style={{ justifyContent: 'space-between' }}>
-                        <Row gap={4} style={{ maxWidth: '100%' }}>
-                          <Bell color={c.muted} size={14} />
-                          <Txt size={13} tone="muted" weight="500">
-                            {source.publisher}
+                    </Row>
+                  </Tap>
+                </Row>
+                <Panel flat>
+                  {weekOpen && (
+                    <>
+                      <Row
+                        gap={0}
+                        style={{
+                          paddingVertical: 14,
+                          paddingHorizontal: 3,
+                          justifyContent: 'space-between',
+                        }}
+                      >
+                        {Array.from({ length: 7 }, (_, i) => {
+                          const date = addDays(today, i);
+                          const isSelected = date === (active || today);
+                          const has = marked.has(date);
+                          const dot = seed.deadlines.some(
+                            (d) =>
+                              d.deadlineDate === date &&
+                              applicability(
+                                seed.sources.find((s) => s.id === d.sourceId)!,
+                                profile,
+                                today,
+                                d,
+                              ).eligible,
+                          );
+                          return (
+                            <Tap
+                              key={date}
+                              label={
+                                dayName(date) +
+                                (has ? '，有个人待办' : '') +
+                                (dot ? '，有公开事项' : '')
+                              }
+                              selected={isSelected}
+                              onPress={() => setSelection(active === date ? null : date)}
+                              style={{ flex: 1, alignItems: 'center', minWidth: 0 }}
+                            >
+                              <Stack style={{ alignItems: 'center' }} gap={4}>
+                                <Txt size={13} tone={isSelected ? 'accent' : 'muted'} weight="500">
+                                  {i === 0 ? '今' : '一二三四五六日'[mondayIndex(date)]}
+                                </Txt>
+                                <View
+                                  style={{
+                                    minHeight: 35,
+                                    minWidth: 35,
+                                    borderRadius: 25,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: isSelected ? c.accent : 'transparent',
+                                  }}
+                                >
+                                  <Txt
+                                    size={17}
+                                    weight={isSelected ? '600' : '500'}
+                                    tone={isSelected ? 'selected' : 'ink'}
+                                  >
+                                    {Number(date.slice(8))}
+                                  </Txt>
+                                </View>
+                                <View
+                                  style={{
+                                    height: 5,
+                                    width: 5,
+                                    borderRadius: 4,
+                                    backgroundColor: has ? c.accent : dot ? c.warm : 'transparent',
+                                  }}
+                                />
+                              </Stack>
+                            </Tap>
+                          );
+                        })}
+                      </Row>
+
+                      <Line inset={18} />
+                    </>
+                  )}
+                  {selected.length ? (
+                    selected.map((t, i) => (
+                      <React.Fragment key={t.id}>
+                        {i > 0 && <Line inset={53} />}
+                        <PlanRow task={t} compact />
+                      </React.Fragment>
+                    ))
+                  ) : (
+                    <Tap
+                      label={active ? '为当天添加计划' : '添加第一项计划'}
+                      onPress={() => nav.push('Editor', { date: active || undefined })}
+                      style={{ paddingHorizontal: 16, paddingVertical: 12, borderRadius: 16 }}
+                    >
+                      <Row gap={12}>
+                        <View
+                          style={{
+                            width: 40,
+                            height: 44,
+                            backgroundColor: c.soft,
+                            borderRadius: 11,
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <CalendarDays color={c.accent} size={23} strokeWidth={1.8} />
+                        </View>
+                        <Stack gap={2} style={{ flex: 1 }}>
+                          <Txt size={17} weight="500">
+                            {active ? '当天没有个人安排' : '未来七天暂无待办'}
                           </Txt>
-                        </Row>
-                        {due.deadlineDate !== today && (
-                          <View
-                            style={{
-                              backgroundColor: c.warmBg,
-                              borderRadius: 7,
-                              paddingHorizontal: 7,
-                              paddingVertical: 1,
-                            }}
-                          >
-                            <Txt size={13} weight="600" tone="warm">
-                              {dayName(due.deadlineDate)}
-                            </Txt>
-                          </View>
+                          <Sub>{active ? '为这一天添加计划' : '安排复习、报名等事项'}</Sub>
+                        </Stack>
+                        <ChevronRight size={18} strokeWidth={2} color={c.chevron} />
+                      </Row>
+                    </Tap>
+                  )}
+                  <Line inset={18} />
+                  <Row gap={3} style={{ paddingHorizontal: 11, paddingVertical: 1 }}>
+                    <Tap
+                      label={weekOpen ? '收起一周日期' : '展开一周日期'}
+                      onPress={() => {
+                        setWeekOpen(!weekOpen);
+                        setSelection(null);
+                      }}
+                      style={{ flex: 1, paddingHorizontal: 5 }}
+                    >
+                      <Row gap={5}>
+                        <CalendarDays size={16} color={c.accent} strokeWidth={1.8} />
+                        <Txt size={14} tone="muted" weight="500">
+                          {weekOpen ? '收起日期' : '一周安排'}
+                        </Txt>
+                        {weekOpen ? (
+                          <ChevronUp size={16} color={c.muted} />
+                        ) : (
+                          <ChevronDown size={16} color={c.muted} />
                         )}
                       </Row>
-                      <Txt size={17} weight="600" testID="upcoming-title">
-                        {source.title}
-                      </Txt>
-                      {due.deadlineDate === today && (
-                        <Txt size={14} tone="danger" weight="600">
-                          今日截止，具体时间见原文
+                    </Tap>
+                    <Tap
+                      label={active ? '查看这一天' : '查看日历'}
+                      onPress={() =>
+                        nav.navigate('Tabs', {
+                          screen: 'Calendar',
+                          params: active ? { day: active } : { showAll: true },
+                        })
+                      }
+                      style={{ flexShrink: 1 }}
+                    >
+                      <Row gap={3}>
+                        <Txt size={14} tone="accent">
+                          {active ? '查看这一天' : '查看日历'}
                         </Txt>
-                      )}
-                    </Stack>
-                    <ChevronRight size={17} strokeWidth={2.6} color={c.chevron} />
+                        <ChevronRight size={17} strokeWidth={2} color={c.accent} />
+                      </Row>
+                    </Tap>
                   </Row>
-                </Tap>
-              </Panel>
-            </Section>
-          )}
-          {guide && guideCount < guide.steps.length && (
-            <Section title="继续上次的指南">
-              <Panel flat>
-                <Item
-                  icon={Compass}
-                  title={guide.title}
-                  testID="resume-guide"
-                  description={
-                    '已完成 ' +
-                    guideCount +
-                    ' / ' +
-                    guide.steps.length +
-                    ' · ' +
-                    resumeStep(guide, state).task
-                  }
-                  onPress={() => nav.push('Entry', { entry: 'guide:' + guide.id })}
-                />
-              </Panel>
-            </Section>
-          )}
-          {recent.length === 0 &&
-            (suggested.length ? (
-              <Section title="推荐指南">
-                <Panel flat>
-                  {suggested.map((item, i) => (
-                    <React.Fragment key={item.id}>
-                      {!!i && <Line inset={52} />}
+                </Panel>
+                {!active && next.length > 4 && (
+                  <Sub>另有 {next.length - 4} 项，去日历查看完整安排。</Sub>
+                )}
+                {pending > 0 && (
+                  <Button
+                    kind="link"
+                    label={'查看 ' + pending + ' 项逾期或未定日期的计划'}
+                    onPress={() =>
+                      nav.navigate('Tabs', { screen: 'Calendar', params: { showAll: true } })
+                    }
+                  />
+                )}
+              </Stack>
+              {split && deadlineCard}
+            </Stack>
+            <Stack gap={16} style={split ? { flex: 1, minWidth: 0 } : undefined}>
+              {recent.length > 0 && (
+                <Section
+                  title="最近读过"
+                  action="全部记录"
+                  onPress={() => nav.push('Collection', { list: 'recent' })}
+                >
+                  <Entries entries={recent.slice(0, 3)} />
+                </Section>
+              )}
+              {!split && deadlineCard}
+              {guide && guideCount < guide.steps.length && (
+                <Section title="继续上次的指南">
+                  <Panel flat>
+                    <Item
+                      icon={Compass}
+                      title={guide.title}
+                      testID="resume-guide"
+                      description={
+                        '已完成 ' +
+                        guideCount +
+                        ' / ' +
+                        guide.steps.length +
+                        ' · ' +
+                        resumeStep(guide, state).task
+                      }
+                      onPress={() => nav.push('Entry', { entry: 'guide:' + guide.id })}
+                    />
+                  </Panel>
+                </Section>
+              )}
+              {recent.length === 0 &&
+                (suggested.length ? (
+                  <Section title="推荐指南">
+                    <Panel flat>
+                      {suggested.map((item, i) => (
+                        <React.Fragment key={item.id}>
+                          {!!i && <Line inset={52} />}
+                          <Item
+                            icon={i ? BookOpen : Compass}
+                            title={item.title}
+                            description={resumeStep(item, state).task}
+                            onPress={() => nav.push('Entry', { entry: 'guide:' + item.id })}
+                          />
+                        </React.Fragment>
+                      ))}
+                    </Panel>
+                  </Section>
+                ) : (
+                  <Section title="初来大工">
+                    <Panel flat>
                       <Item
-                        icon={i ? BookOpen : Compass}
-                        title={item.title}
-                        description={resumeStep(item, state).task}
-                        onPress={() => nav.push('Entry', { entry: 'guide:' + item.id })}
+                        icon={Compass}
+                        title="入学前后，先办好三件事"
+                        description="报到、校园网与常用入口"
+                        onPress={() => nav.push('Entry', { entry: 'guide:start' })}
                       />
-                    </React.Fragment>
-                  ))}
-                </Panel>
-              </Section>
-            ) : (
-              <Section title="初来大工">
-                <Panel flat>
-                  <Item
-                    icon={Compass}
-                    title="入学前后，先办好三件事"
-                    description="报到、校园网与常用入口"
-                    onPress={() => nav.push('Entry', { entry: 'guide:start' })}
-                  />
-                  <Line inset={52} />
-                  <Item
-                    icon={BookOpen}
-                    title="线性代数"
-                    description="原创复习卡与两份资料目录"
-                    onPress={() => nav.push('Entry', { entry: 'course:linear' })}
-                  />
-                </Panel>
-              </Section>
-            ))}
-          <Tap
-            label="全部服务"
-            onPress={() => nav.push('Services')}
-            style={{ paddingHorizontal: 12, backgroundColor: c.paper, borderRadius: 14 }}
-          >
-            <Row>
-              <Txt size={15} weight="600" style={{ flex: 1 }}>
-                常用入口
-              </Txt>
-              <Txt size={14} tone="accent">
-                全部服务
-              </Txt>
-              <ChevronRight size={16} color={c.chevron} />
-            </Row>
-          </Tap>
+                      <Line inset={52} />
+                      <Item
+                        icon={BookOpen}
+                        title="线性代数"
+                        description="原创复习卡与两份资料目录"
+                        onPress={() => nav.push('Entry', { entry: 'course:linear' })}
+                      />
+                    </Panel>
+                  </Section>
+                ))}
+              <Tap
+                label="全部服务"
+                onPress={() => nav.push('Services')}
+                style={{ paddingHorizontal: 12, backgroundColor: c.paper, borderRadius: 14 }}
+              >
+                <Row>
+                  <Txt size={15} weight="600" style={{ flex: 1 }}>
+                    常用入口
+                  </Txt>
+                  <Txt size={14} tone="accent">
+                    全部服务
+                  </Txt>
+                  <ChevronRight size={16} color={c.chevron} />
+                </Row>
+              </Tap>
+            </Stack>
+          </Stack>
           <Txt center size={13} tone="muted">
             学生维护 · 本地资料核对至 {seed.asOf}
           </Txt>

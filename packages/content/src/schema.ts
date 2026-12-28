@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { approvedUrl, isDate, mondayIndex, type Seed } from '@dut/domain';
 
+// Browsers should validate the same schema without probing dynamic code execution.
+if (typeof document !== 'undefined') z.config({ jitless: true });
+
 const text = z.string().trim().min(1).max(4000);
 const id = z
   .string()

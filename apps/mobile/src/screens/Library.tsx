@@ -18,6 +18,7 @@ import { useApp, useNav } from '../runtime';
 import {
   Favorite,
   useSingleColumn,
+  useWorkspaceLayout,
   Panel,
   Page,
   Row,
@@ -59,6 +60,7 @@ export function Library() {
   const { seed, state } = useApp();
   const c = useColors();
   const singleColumn = useSingleColumn();
+  const { split } = useWorkspaceLayout();
   const nav = useNav();
   const { query, setQuery, scrollRef } = useListQuery();
   const [type, setType] = useState('全部');
@@ -217,7 +219,7 @@ export function Library() {
                   testID={'course-' + course.id}
                   onPress={() => nav.push('Entry', { entry: 'course:' + course.id })}
                   style={{
-                    width: singleColumn ? '100%' : '48.35%',
+                    width: singleColumn ? '100%' : split ? '23.85%' : '48.35%',
                     padding: 14,
                     borderRadius: 16,
                     backgroundColor: c.paper,
