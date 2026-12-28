@@ -1,5 +1,11 @@
 # 大工同行
 
+**[下载安卓版 APK（约 78 MB）](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-android.apk)**　·　[版本说明与文件校验](https://github.com/nzghd/dut-companion/releases/latest)
+
+Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android.apk`。如果微信没有开始下载，可在右上角选择用系统浏览器打开。iPhone 暂无安装包。
+
+> 首次公开版采用项目专用签名，无法直接覆盖早期内部测试包。卸载旧包会清除本地计划、收藏等记录，请先留存重要内容。
+
 大连理工大学学生维护的非官方校园工具。可以查资料、做练习、按学院目录找比赛，也能把公开通知加入个人计划。无需校园账号即可使用本地功能。登录、报名和缴费在学校或主办方原站完成。项目未接入 i大工的个人课表、成绩或校园卡。
 
 ## 1.2.0 · 资料库与练习室
@@ -56,7 +62,7 @@ pnpm web
 - `pnpm export:web` 后执行 `node scripts/preview.mjs`，在 `artifacts/` 生成可直接打开的白底蓝色 HTML。该文件首次打开默认浅色，正常 Web 和原生端默认跟随系统。本地记录按设备和浏览器分开。
 - `pnpm check` 运行种子复核、内容构建、类型检查和自动测试。`pnpm content:official` 离线检查上次的校方网页核验结果。维护者在遵守原站访问要求的前提下可用 `pnpm content:official --online` 重查登记的公开页面。候选内容须人工复核，详见[维护说明](docs/content.md)。
 - 使用 `node node_modules/playwright-core/cli.js install --only-shell chromium` 准备浏览器，再运行 `pnpm test:ui`。浏览器回归覆盖原有功能、资料库和 AI 练习流程，AI 场景使用测试响应，不需要付费密钥。`node --import tsx scripts/audit-materials.cjs` 可离线比对资料清单。生成本地预览后可以执行 `node scripts/preview-test.mjs`。运行 `node --import tsx scripts/school-guide.cjs --check` 和 `node scripts/guide-test.mjs` 可复核演示数据及窄屏交互。
-- Windows 本地 Android 测试需要完整 JDK 17、Android SDK（平台 36、37.0，Build Tools 36.0.0、37.0.0，NDK 27.1.12297006，CMake 3.31.6）。设置好 `JAVA_HOME` 与 `ANDROID_HOME`，在 PowerShell 7 执行 `& ./scripts/build-android.ps1 -Target release` 和 `& ./scripts/verify-apk.ps1`。第一次构建需要联网。请从干净的源码目录生成原生工程，避免沿用 1.1 版移除联网权限的 Android 清单。Release 使用 Expo 模板测试签名，不能作为正式发布签名。
+- Windows 本地 Android 测试需要完整 JDK 17、Android SDK（平台 36、37.0，Build Tools 36.0.0、37.0.0，NDK 27.1.12297006，CMake 3.31.6）。设置好 `JAVA_HOME` 与 `ANDROID_HOME`，在 PowerShell 7 执行 `& ./scripts/build-android.ps1 -Target release` 和 `& ./scripts/verify-apk.ps1`。第一次构建需要联网。请从干净的源码目录生成原生工程，避免沿用 1.1 版移除联网权限的 Android 清单。本地构建脚本输出的 APK 使用 Expo 模板测试签名，仅用于开发验收。GitHub Releases 上的 APK 使用项目专用签名，签名密钥不随源码分发。
 - iOS 需 macOS、Xcode、CocoaPods 及至少 iOS 16.4。在 Mac 上依次执行 `pnpm --filter @dut/mobile exec expo prebuild --platform ios --no-install`、`(cd apps/mobile/ios && pod install)`、`pnpm --filter @dut/mobile exec expo run:ios --configuration Release`。Windows 上已检查配置和双平台 JS 导出，未验证 iOS 编译、安装或设备行为。原生 PDF 模块需要自编译客户端。
 
 ## 代码和授权
