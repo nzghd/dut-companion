@@ -53,6 +53,11 @@ export function Entry({ route }: NativeStackScreenProps<Routes, 'Entry'>) {
   const source = seed.sources.find((x) => x.id === id);
   const course = seed.courses.find((x) => x.id === id);
   const guide = seed.guides.find((x) => x.id === id);
+  if (type === 'study' && entry === 'study:' + id) {
+    const { StudyPage } =
+      require('../materials/catalog/StudyPage') as typeof import('../materials/catalog/StudyPage');
+    return <StudyPage id={id} />;
+  }
   if (type === 'contest') {
     const Detail = (require('../competitions/Detail') as typeof import('../competitions/Detail'))
       .Detail;
@@ -293,6 +298,12 @@ export function Correct({ route }: NativeStackScreenProps<Routes, 'Correct'>) {
       );
       if (matched.length === 1) return kind + ':' + matched[0].id;
     }
+    const { allMaterials, studyKey } =
+      require('../materials/catalog') as typeof import('../materials/catalog');
+    const selected = allMaterials.filter(
+      (m) => m.id === term || studyKey(m) === term || m.title === term,
+    );
+    if (selected.length === 1) return studyKey(selected[0]);
   }
   const entry = findEntry();
   const [type, id] = entry?.split(':') || [];
@@ -311,16 +322,26 @@ export function Correct({ route }: NativeStackScreenProps<Routes, 'Correct'>) {
     ).findContest(id)?.url;
     if (url) publicUrls.push(url);
   }
+  const study =
+    type === 'study'
+      ? (require('../materials/catalog') as typeof import('../materials/catalog'))
+      : undefined;
+  if (study) {
+    const url = study.materialUrl(id);
+    if (url) publicUrls.push(url);
+  }
   const general = seed.sources.find((s) => s.id === 'services');
   const body = [
     '大工同行 · 内容纠错',
     '条目 ID　' + (entry || manual.trim() || 'general'),
     '条目名称　' + (entry ? entryTitle(seed, entry) : '综合反馈'),
-    '公开来源　' + (publicUrls.join('\n') || general?.url || '无'),
-    type === 'contest'
-      ? '赛事索引　' +
-        (require('../competitions/catalogue') as typeof import('../competitions/catalogue')).updated
-      : '内容版本　v' + seed.schemaVersion + ' / ' + seed.asOf,
+    '公开来源　' + (publicUrls.join('\n') || (study ? '大工同行原创练习' : general?.url) || '无'),
+    study
+      ? '资料索引　' + study.checkedOn
+      : type === 'contest'
+        ? '赛事索引　' +
+          (require('../competitions/catalogue') as typeof import('../competitions/catalogue')).updated
+        : '内容版本　v' + seed.schemaVersion + ' / ' + seed.asOf,
     '问题描述　' + (description.trim() || '待补充'),
   ].join('\n');
   return (

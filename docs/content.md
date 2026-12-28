@@ -40,7 +40,7 @@ pnpm typecheck
 | 来源 | 可选 `campuses`、`separateNotice`、`facultyScope`、`historicalExample` | 两个校区数组不交叉。学院用稳定 ID，例如 `future-ai`。历史示例和另行通知不派发原日期。 |
 | 来源 | 可选 `cohort`、`admissionYear`、`eventYear`，均为整数 | 分别为入学年级、招生年度、赛事年份。只用入学年级与个人年级比较。 |
 | `guides[]` | `title`、`kind: "editorial"`、`keywords`、`steps[]` | 7 条编辑指南。每步含独立 `id`、`task`、`hint` 和非空 `sourceIds[]`。可从 21 个步骤回到对应来源。 |
-| `courses[]` | `title`、`aliases`、`exercise`、`sourceFolders[]` | 4 个课程主题。别名用于检索。目录项含 `sourceId` 和单级 `folder`，打开资料库并复制目录名，禁止按名称拼接下载链接。 |
+| `courses[]` | `title`、`aliases`、`exercise`、`sourceFolders[]` | 4 个课程主题。别名用于检索。目录项含 `sourceId` 和单级 `folder`，可复制目录名，或按课程、来源、路径三者精确匹配后打开[资料库](materials.md)中登记的原始目录。禁止按用户输入拼下载链接。 |
 | `deadlines[]` | `sourceId`、`title`、`deadlineDate`、`precision: "date"`、`timeZone` | 每个动作独立继承来源范围。报名与缴费为两个 ID。学校只给日期时不补时刻，用户指定的 `remindAt` 单独保存在本地。 |
 | `calendar` | `sourceId`、`academicYear`、`timeZone`、`note` | 连续两年的学年标签，局部范围和说明随种子提供。 |
 | 校历 | `windows[]`、`breaks[]`、`period7Example` | 学期含 `term`、`week1Monday`、`through`。假期含 `name`、`from`、`through`。含首尾日，区间不重叠。第 7 节样例按已选校区提供一对 HH:mm。 |

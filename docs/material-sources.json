@@ -1,0 +1,873 @@
+{
+  "checkedOn": "2026-12-28",
+  "repositories": {
+    "libdlut": {
+      "slug": "libdlut/libdlut",
+      "title": "libdlut",
+      "branch": "master",
+      "revision": "6aa936fc82de4cf6a8fdafebbce0d438b95cc058"
+    },
+    "ssdut": {
+      "slug": "zhg1997/ssdut",
+      "title": "ssdut · 软件学院",
+      "branch": "master",
+      "revision": "03ec03549a29a8c58d63144b7ad564ccd5b10060"
+    }
+  },
+  "paths": [
+    {
+      "id": "dir-linear",
+      "repository": "libdlut",
+      "path": "线性代数A",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "50a824919e223383095f807e58e1ece327207d0f"
+    },
+    {
+      "id": "dir-linearsoft",
+      "repository": "ssdut",
+      "path": "线性代数",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "68e82f2fe3287fdf7be81d6a39c0707fc6236af5"
+    },
+    {
+      "id": "dir-os",
+      "repository": "libdlut",
+      "path": "操作系统",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "9dc6f0ac3998751b2b0008db52bd2e447d9a3a5f"
+    },
+    {
+      "id": "dir-ossoft",
+      "repository": "ssdut",
+      "path": "操作系统",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "acf3a2908406bd7f980333c3cf731bfd015e78a5"
+    },
+    {
+      "id": "dir-net",
+      "repository": "libdlut",
+      "path": "计算机网络",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "fd11154232641676167ae95bacf036024135302d"
+    },
+    {
+      "id": "dir-netsoft",
+      "repository": "ssdut",
+      "path": "计算机网络",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "8aa52983d829227b583f3a5e573c54be8a32e583"
+    },
+    {
+      "id": "dir-physics",
+      "repository": "libdlut",
+      "path": "大学物理A1",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "8d3ba0c6b6409c7af7ffb8ad64af8a84234d6f35"
+    },
+    {
+      "id": "dir-lab",
+      "repository": "libdlut",
+      "path": "大物实验",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "8e42f09543e3c2e922d679e5224a3d583ef4594f"
+    },
+    {
+      "id": "dir-complex",
+      "repository": "libdlut",
+      "path": "复变函数",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "798d28c6531c77777c04a64544a92ec66a7eeb88"
+    },
+    {
+      "id": "dir-calculus",
+      "repository": "libdlut",
+      "path": "工数",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "fe4b70e72ca344cf005772f85f90224db2fd1f8e"
+    },
+    {
+      "id": "dir-db",
+      "repository": "libdlut",
+      "path": "数据库",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "29e202353c80c99aed559f9f3878109b98927064"
+    },
+    {
+      "id": "dir-dbsoft",
+      "repository": "ssdut",
+      "path": "数据库系统",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "de59afa89ac2b28ed1acf68d9e08fb42bb6ed4ef"
+    },
+    {
+      "id": "dir-algo",
+      "repository": "libdlut",
+      "path": "算法",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "eae6cfbc3fa18b10eaa3652bfc833f9ad986cb88"
+    },
+    {
+      "id": "dir-graphics",
+      "repository": "libdlut",
+      "path": "图形学",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "296ae4ac7d5b98baab26531e24656fde403ceef5"
+    },
+    {
+      "id": "dir-engineering",
+      "repository": "libdlut",
+      "path": "软件工程",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "79f2f7d1ec2d6c1edb532d490c4b8746d70ceec0"
+    },
+    {
+      "id": "dir-oop",
+      "repository": "libdlut",
+      "path": "面向对象程序设计",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "03979b63de4b4829695e973924238722a866b489"
+    },
+    {
+      "id": "dir-history",
+      "repository": "libdlut",
+      "path": "近现代史",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "8d443c0b8d9465a5f2808f1529dcdab602258d7b"
+    },
+    {
+      "id": "dir-economics",
+      "repository": "libdlut",
+      "path": "经济学原理",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "d65943e2197f72eb80713faa43239ff0a346917e"
+    },
+    {
+      "id": "dir-nutrition",
+      "repository": "libdlut",
+      "path": "营养与健康课件2017",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "dbc02418c5377242c513826b9d6535c241bb877e"
+    },
+    {
+      "id": "dir-survey",
+      "repository": "libdlut",
+      "path": "测量学",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "2ffe231ecd24ac249c9f3596c6722125be864be0"
+    },
+    {
+      "id": "dir-prob",
+      "repository": "ssdut",
+      "path": "概率统计",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "e46b839606c42299c6eeb7b2fb0ca9d7976cb819"
+    },
+    {
+      "id": "dir-optim",
+      "repository": "ssdut",
+      "path": "优化方法",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "61a8db6874875471a43fbe884f1c5d09adcacfa6"
+    },
+    {
+      "id": "dir-analog",
+      "repository": "ssdut",
+      "path": "模拟电路",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "7658f03b9b7028e60c88d463cce56f3215a9ef5a"
+    },
+    {
+      "id": "dir-matrix",
+      "repository": "ssdut",
+      "path": "矩阵与数值计算",
+      "type": "tree",
+      "mode": "040000",
+      "sha": "34e4a939c4fa6bbf9830e02f4a9f61fe375bd0f4"
+    },
+    {
+      "id": "lin-review",
+      "repository": "libdlut",
+      "path": "线性代数A/期末复习知识点.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "fab49bd4e851c7cc2f6afccdb21da076f73801c7"
+    },
+    {
+      "id": "lin-rank",
+      "repository": "libdlut",
+      "path": "线性代数A/4.2 矩阵的秩.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "d2a072f0b9057909c43d43161f359f780ebf2335"
+    },
+    {
+      "id": "lin-eigen",
+      "repository": "libdlut",
+      "path": "线性代数A/7.1 特征值与特征向量.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "487d4bfa7cb0be93f3784711be894e8e22309ab0"
+    },
+    {
+      "id": "lin-det",
+      "repository": "libdlut",
+      "path": "线性代数A/2.3 行列式的计算.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "f4e5b518f020cbfed538f00a0cff90ae9d31c669"
+    },
+    {
+      "id": "lin-vec",
+      "repository": "libdlut",
+      "path": "线性代数A/1.2向量与分块矩阵.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "f816f1de209f9936a704239be895f25ce1396aab"
+    },
+    {
+      "id": "lin-element",
+      "repository": "libdlut",
+      "path": "线性代数A/1.3 初等变换与初等阵.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "38ed2f2f1ff7e33d9889c1c9db9ad72744f5dd12"
+    },
+    {
+      "id": "lin-sol",
+      "repository": "libdlut",
+      "path": "线性代数A/5.2线性方程组解的性质、结构与解法.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "8662e060010e2eaf524736c7db8b88b46449e86f"
+    },
+    {
+      "id": "lin-space",
+      "repository": "libdlut",
+      "path": "线性代数A/6.1向量空间.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "1726447b568a16f23bbddbc338ac92635646795f"
+    },
+    {
+      "id": "lin-quad",
+      "repository": "libdlut",
+      "path": "线性代数A/8.1二次型概念及标准形.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "0cb54354fd8efab7a80753ac8ef64baea1046219"
+    },
+    {
+      "id": "lin-matlab",
+      "repository": "libdlut",
+      "path": "线性代数A/上机/MATLAB教程.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "1b935d5b528f73d62544b30153aec28bd80dcc1e"
+    },
+    {
+      "id": "lin-quiz",
+      "repository": "libdlut",
+      "path": "线性代数A/线性代数前三章测试题2019.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "018143901372fecbca1451980cd84c391ebea0e9"
+    },
+    {
+      "id": "os-proc",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第2章进程管理1.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "42d71ef08d6ae316260783d71dc1d0a5bd2a4744"
+    },
+    {
+      "id": "os-proc2",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第2章进程管理2.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "731271a1f6ef48db138c6d0785b20a9ca0c4eb42"
+    },
+    {
+      "id": "os-deadlock",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第3章进程调度与死锁.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "a4bf5ab105febb57af3bb5c8a4f4d93139826d5a"
+    },
+    {
+      "id": "os-mem",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第4章存储管理1.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "e50c66306958c2af3aa343344d9a5f4e1e565dd8"
+    },
+    {
+      "id": "os-mem2",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第4章存储管理2.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "4f35f5c5609fc472923608cf98e54d5365a3298a"
+    },
+    {
+      "id": "os-dev",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第5章设备.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "de04abff1671da2d451ffa9729577d08d79f5253"
+    },
+    {
+      "id": "os-fs",
+      "repository": "libdlut",
+      "path": "操作系统/2017OS-第6章文件管理.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "95a5c9b9fffd1a8948784086ad3b2c3006b9cf2d"
+    },
+    {
+      "id": "os-sum",
+      "repository": "ssdut",
+      "path": "操作系统/复习课件/进程小结.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "2344850a2e7505387213e3a62d10b73ce425b5c1"
+    },
+    {
+      "id": "os-layout",
+      "repository": "ssdut",
+      "path": "操作系统/复习课件/文件的物理存储.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "c875d8030a8750416766181b54084322691d08b9"
+    },
+    {
+      "id": "os-lab",
+      "repository": "ssdut",
+      "path": "操作系统/复习课件/操作系统上机习题(2).doc",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "8d17ae1e8a5cbe90332d08fa0f82c04ebc79a99c"
+    },
+    {
+      "id": "net-notes",
+      "repository": "libdlut",
+      "path": "计算机网络/《计算机网络》笔记.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "5988ad387ade2f34402c41b158c58ce1d07ef11f"
+    },
+    {
+      "id": "net-ip",
+      "repository": "ssdut",
+      "path": "计算机网络/复习课/ip地址计算.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "6947f08dbe9c454a1ff279ebc97c5903b77c316f"
+    },
+    {
+      "id": "net-words",
+      "repository": "ssdut",
+      "path": "计算机网络/复习课/Glossary.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "763653d975a6a38f1ac89363b53a6700830c91bd"
+    },
+    {
+      "id": "net-en",
+      "repository": "ssdut",
+      "path": "计算机网络/学姐资料/计算机网络中英文对照.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "65e12a6c6abd9c499c29682be876830adef495a0"
+    },
+    {
+      "id": "net-ex",
+      "repository": "ssdut",
+      "path": "计算机网络/学姐资料/计算机网络典型习题讲解（完整版）.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "38d2a33dd38e353bd7e7d201807c94e9c877ee19"
+    },
+    {
+      "id": "net-rev",
+      "repository": "ssdut",
+      "path": "计算机网络/学姐资料/计算机网络复习提纲.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "71efeae0e88a229280840d4445995dba6f4b3945"
+    },
+    {
+      "id": "calc-review",
+      "repository": "libdlut",
+      "path": "工数/高数上重修班习题课笔记.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "a064ed9c03cef6c12ded0e5410536f424dcdbcb5"
+    },
+    {
+      "id": "calc-lab",
+      "repository": "libdlut",
+      "path": "工数/高等数学第二次上机.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "b744179ba0943e72a32b5a7b2a4baeb3c33f66d1"
+    },
+    {
+      "id": "lab-polar",
+      "repository": "libdlut",
+      "path": "大物实验/实验要求/光的偏振实验预习要求.docx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "f273a887bf2fde86937d86bbed53a1f13d6b2e9a"
+    },
+    {
+      "id": "lab-doppler",
+      "repository": "libdlut",
+      "path": "大物实验/实验讲义/实验17+多普勒效应实验讲义.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "b0e2a0ac5adb9f2d75684428cd2a4901e2de2245"
+    },
+    {
+      "id": "lab-ml",
+      "repository": "libdlut",
+      "path": "大物实验/实验要求/2018迈克耳逊实验预习要求.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "69816dfe57f1d8770f8061a64c0765a3d1bcf850"
+    },
+    {
+      "id": "lab-spec",
+      "repository": "libdlut",
+      "path": "大物实验/实验要求/自己打印课堂提交报告_分光计实验预习要求.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "fc443fcb516c6817a6b323a7c2e106530b3f74f2"
+    },
+    {
+      "id": "db-intro",
+      "repository": "libdlut",
+      "path": "数据库/第1章 数据库系统概论.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "ed748e2b8b41f1d7c71192893f9fdfbcf39da1f8"
+    },
+    {
+      "id": "db-sql",
+      "repository": "libdlut",
+      "path": "数据库/第3章 关系数据库标准语言SQL.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "706baa720d2e23637e5a5ceffbf9bb044a2a763d"
+    },
+    {
+      "id": "db-integrity",
+      "repository": "libdlut",
+      "path": "数据库/第5章 数据库完整性.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "7874c89165c9613173dfca7d383a31766e314ffe"
+    },
+    {
+      "id": "db-rel",
+      "repository": "libdlut",
+      "path": "数据库/第6章 关系数据理论.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "9c017951801fe5106ffa4ce6a83d2c2e215fbff2"
+    },
+    {
+      "id": "db-q",
+      "repository": "libdlut",
+      "path": "数据库/第9章 关系系统及其查询优化.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "966a3dd0635ae94914dddec9bbe640ae1d4cdac6"
+    },
+    {
+      "id": "db-recovery",
+      "repository": "libdlut",
+      "path": "数据库/第10章  数据库恢复技术.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "615c47d703abd6b390b77333de37662a8a911e18"
+    },
+    {
+      "id": "db-txn",
+      "repository": "libdlut",
+      "path": "数据库/第11章 并发控制.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "594503167b7347bfb73d2e571dfe93c670c461c9"
+    },
+    {
+      "id": "algo-1",
+      "repository": "libdlut",
+      "path": "算法/算法分析与设计第一章.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "89d51be612e65e11b9cfb3c677eb3564640ece80"
+    },
+    {
+      "id": "algo-2",
+      "repository": "libdlut",
+      "path": "算法/算法分析与设计第二章.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "ed309a18b1d68be40ff15fc71ff2b5d4f709cae9"
+    },
+    {
+      "id": "algo-4",
+      "repository": "libdlut",
+      "path": "算法/计算机算法设计与分析（第4版）/第4章.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "f64f27cba61f664afa4481a303624b2134cf3896"
+    },
+    {
+      "id": "oop-notes",
+      "repository": "libdlut",
+      "path": "面向对象程序设计/《面向对象程序设计》笔记.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "053c6aca85f2b86bf74ca8878511176f53a8b086"
+    },
+    {
+      "id": "cg-intro",
+      "repository": "libdlut",
+      "path": "图形学/第1章 计算机图形学概述.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "35f6d1352d2e3b7ce468319dc47cbbb224ecbd88"
+    },
+    {
+      "id": "cg-gen",
+      "repository": "libdlut",
+      "path": "图形学/第2章 基本图形生成算法(Ⅰ).pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "3fa40aec96648c46fc1824d06d2ba01d3df08d9f"
+    },
+    {
+      "id": "cg-2d",
+      "repository": "libdlut",
+      "path": "图形学/chap6二维变换及二维观察.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "bafe9ae47188cc7f228b414ce8d019c7a554085c"
+    },
+    {
+      "id": "cg-3d",
+      "repository": "libdlut",
+      "path": "图形学/chap7三维变换及三维观察.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "e6117352fea67b2291378ab7d525461ffed2a559"
+    },
+    {
+      "id": "se-req",
+      "repository": "libdlut",
+      "path": "软件工程/C需求分析.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "45f69a1bf2871a8cd5dcc9dc7b95aa32c78978d5"
+    },
+    {
+      "id": "se-uml",
+      "repository": "libdlut",
+      "path": "软件工程/I11 UML.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "571fef82868b3d773ea4ea85dea5c41c5b9ce91b"
+    },
+    {
+      "id": "se-testing",
+      "repository": "libdlut",
+      "path": "软件工程/J软件测试.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "f25862cd1ed09c7d66e6ec9398c382eed36d46cd"
+    },
+    {
+      "id": "se-project",
+      "repository": "libdlut",
+      "path": "软件工程/K项目管理.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "a939e4ea0e486f7b3e305b3593481f288dc0cdc4"
+    },
+    {
+      "id": "se-design",
+      "repository": "libdlut",
+      "path": "软件工程/D总体设计.ppt.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "d99905a466d9004879cfb9238059edf4bc5698b2"
+    },
+    {
+      "id": "his-notes",
+      "repository": "libdlut",
+      "path": "近现代史/《中国近现代史纲要》复习资料.doc",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "b45c82b514f71256ffe93f1e1efa25f263395aa8"
+    },
+    {
+      "id": "econ-demand",
+      "repository": "libdlut",
+      "path": "经济学原理/第2章 供需理论.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "3955a9565edfc83addc6d8e651c45b65452e597c"
+    },
+    {
+      "id": "econ-cost",
+      "repository": "libdlut",
+      "path": "经济学原理/第5章 成本论.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "26ca87251d43d654d26fe7c5896ca6d767d53801"
+    },
+    {
+      "id": "econ-inflation",
+      "repository": "libdlut",
+      "path": "经济学原理/第9章 失业和通货膨胀.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "d3d2faa246af4bb182bbebef08f1b59bf708807f"
+    },
+    {
+      "id": "nutri-food",
+      "repository": "libdlut",
+      "path": "营养与健康课件2017/第11章 食品安全与食品技术.doc",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "9179fa68b8e0d79511393acdfbad3bda743abf5e"
+    },
+    {
+      "id": "op-intro",
+      "repository": "ssdut",
+      "path": "优化方法/课件课本/chapter1.pdf",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "ca4e1cca586454fb73cc2df64745b9c0f79b9242"
+    },
+    {
+      "id": "analog-amp",
+      "repository": "ssdut",
+      "path": "模拟电路/模电修改/第15章  基本放大电路.pptx",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "92ae420101eed3e2a4562e1e827360477e3c987f"
+    },
+    {
+      "id": "analog-osc",
+      "repository": "ssdut",
+      "path": "模拟电路/模电修改/第17章 正弦波振荡电路.ppt",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "a5869236364a17b93edb45b08a6c04f160080b68"
+    },
+    {
+      "id": "matrix-power",
+      "repository": "ssdut",
+      "path": "矩阵与数值计算/课件/计算方法-第4章-4.3 计算特征值的幂法.pdf",
+      "type": "blob",
+      "mode": "100755",
+      "sha": "705aef05fcef7d6b06064094388b1152449ad738"
+    },
+    {
+      "id": "matrix-conj",
+      "repository": "ssdut",
+      "path": "矩阵与数值计算/课件/计算方法-第4章-4.5 共轭梯度法.pdf",
+      "type": "blob",
+      "mode": "100755",
+      "sha": "abe2bb50acef893a306b11abb78ea2247b38387f"
+    }
+  ],
+  "pages": [
+    {
+      "id": "lib-access",
+      "url": "https://lib.dlut.edu.cn/index/xszl/hqszzy.htm",
+      "status": 200,
+      "title": "获取数字资源-大连理工大学图书馆"
+    },
+    {
+      "id": "lib-loan",
+      "url": "https://lib.dlut.edu.cn/dzfw1/jyfw/gjhj_wxcd.htm",
+      "status": 200,
+      "title": "馆际互借&文献传递-大连理工大学图书馆"
+    },
+    {
+      "id": "lib-training",
+      "url": "https://lib.dlut.edu.cn/index/xxsyjy/zxxxzy.htm",
+      "status": 200,
+      "title": "在线学习资源-大连理工大学图书馆"
+    },
+    {
+      "id": "phy-hw1",
+      "url": "https://phyedu.dlut.edu.cn/info/8552/11862.htm",
+      "status": 200,
+      "title": "2026大学物理A1作业-大连理工大学大学物理教学中心"
+    },
+    {
+      "id": "phy-hw2",
+      "url": "https://phyedu.dlut.edu.cn/info/8552/12852.htm",
+      "status": 200,
+      "title": "2026大学物理A2作业-大连理工大学大学物理教学中心"
+    },
+    {
+      "id": "lab-prep",
+      "url": "https://phyedu.dlut.edu.cn/info/8532/11462.htm",
+      "status": 200,
+      "title": "基础、大学物理实验预习要求（中文）-大连理工大学大学物理教学中心"
+    },
+    {
+      "id": "lab-form",
+      "url": "https://phyedu.dlut.edu.cn/info/8532/12112.htm",
+      "status": 200,
+      "title": "基础、大学物理实验报告模板（用于无专用模板项目）-大连理工大学大学物理教学中心"
+    },
+    {
+      "id": "lab-photo",
+      "url": "https://phyedu.dlut.edu.cn/info/8522/12182.htm",
+      "status": 200,
+      "title": "实验3.14 全息照相（2026年3月修订）-大连理工大学大学物理教学中心"
+    },
+    {
+      "id": "arch-intro",
+      "url": "https://ss.dlut.edu.cn/info/1281/7081.htm",
+      "status": 200,
+      "title": "【金课巡礼】第一期《计算机组织与结构》-守育人初心，建优质课程-大连理工大学软件学院"
+    },
+    {
+      "id": "mooc-linear",
+      "url": "https://www.icourse163.org/course/DUT-1205979804",
+      "status": 200,
+      "title": "线性代数_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-calc1",
+      "url": "https://www.icourse163.org/course/DUT-1206426801",
+      "status": 200,
+      "title": "高等数学（上）_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-calc2",
+      "url": "https://www.icourse163.org/course/DUT-1449942194",
+      "status": 200,
+      "title": "高等数学（下）_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-opt",
+      "url": "https://www.icourse163.org/course/DUT-1460813162",
+      "status": 200,
+      "title": "优化方法_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-num",
+      "url": "https://www.icourse163.org/course/DUT-1206215811",
+      "status": 200,
+      "title": "数值分析_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-basic",
+      "url": "https://www.icourse163.org/course/DUT-1001938002",
+      "status": 200,
+      "title": "大学计算机_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-arch",
+      "url": "https://www.icourse163.org/course/DUT-1001850005",
+      "status": 200,
+      "title": "计算机组织与结构_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-emb",
+      "url": "https://www.icourse163.org/course/DUT-1002607070",
+      "status": 200,
+      "title": "嵌入式软件设计_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-algo",
+      "url": "https://www.icourse163.org/course/DUT-1205981804",
+      "status": 200,
+      "title": "数据结构与算法_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-mechanics",
+      "url": "https://www.icourse163.org/course/DUT-1001917001",
+      "status": 200,
+      "title": "大学物理—力学、振动与波动_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-optics",
+      "url": "https://www.icourse163.org/course/DUT-1001916004",
+      "status": 200,
+      "title": "大学物理—光学_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-electro",
+      "url": "https://www.icourse163.org/course/DUT-1001915004",
+      "status": 200,
+      "title": "大学物理—相对论、电磁学_大连理工大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-database",
+      "url": "https://www.icourse163.org/course/HIT-1001516002",
+      "status": 200,
+      "title": "数据库系统（上）：模型与语言_哈尔滨工业大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-net",
+      "url": "https://www.icourse163.org/course/HIT-154005",
+      "status": 200,
+      "title": "计算机网络_哈尔滨工业大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "mooc-os",
+      "url": "https://www.icourse163.org/course/HIT-1002531008",
+      "status": 200,
+      "title": "操作系统_哈尔滨工业大学_中国大学MOOC(慕课)"
+    },
+    {
+      "id": "os-ostep",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "status": 200,
+      "title": "Operating Systems: Three Easy Pieces"
+    },
+    {
+      "id": "linear-mit",
+      "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+      "status": 200,
+      "title": "Linear Algebra | Mathematics | MIT OpenCourseWare"
+    }
+  ]
+}

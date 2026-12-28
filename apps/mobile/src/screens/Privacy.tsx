@@ -4,6 +4,7 @@ import { useApp } from '../runtime';
 import { Button, Item, Line, Message, Page, Panel, Row, Section, Sub, Txt } from '../ui';
 import { files } from '../materials/files';
 import { cardIds } from '../materials/model';
+import { tutor, useTutor } from '../materials/tutor/session';
 import Trash2 from 'lucide-react-native/icons/trash';
 
 const categories: Record<ClearSection, [string, string]> = {
@@ -24,6 +25,7 @@ const categories: Record<ClearSection, [string, string]> = {
 };
 export function Privacy() {
   const { commit, state } = useApp();
+  const session = useTutor();
   const [target, setTarget] = useState<ClearSection | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
@@ -31,6 +33,7 @@ export function Privacy() {
     if (busy) return;
     setBusy(true);
     setFailure('');
+    if (section === 'all') tutor.disable();
     const previous = cardIds.filter((id) => state.files.includes(id));
     const erase = section === 'files' || section === 'all';
     try {
@@ -86,7 +89,7 @@ export function Privacy() {
               数据保存在这台设备上
             </Txt>
             <Txt>
-              不用注册。应用不会收集学号、密码或登录凭据，不上传浏览和搜索记录。普通搜索词仅在当前页面使用。
+              不用注册。应用不接收校园账号密码，不上传浏览和搜索记录。普通搜索词仅在当前页面使用。
             </Txt>
             <Sub>
               导入竞赛目录时在本机识别，确认后保存目录名称、适用范围、竞赛名和页码，不保存原 PDF
@@ -98,6 +101,19 @@ export function Privacy() {
             <Sub>
               本地通知仅用于个人提醒，系统可能延迟送达。可以拒绝权限或在系统设置中关闭通知，计划仍能保存。
             </Sub>
+          </Panel>
+          <Panel>
+            <Txt weight="600" size={18}>
+              AI 辅导 · {session ? '本次会话已开启' : '已关闭'}
+            </Txt>
+            <Sub>
+              默认关闭。只有你确认发送后，应用才会将预览里的题目、作答、教学指令和模型参数发送给所选服务商，使用你提供的
+              API 密钥认证。不会附带校内文件、收藏和计划。
+            </Sub>
+            <Sub>
+              密钥仅在会话内存中使用，作答和回复不写入学习记录。服务商可能收费并保留已发送的数据，本机清除不能撤回请求。
+            </Sub>
+            {session && <Button label="关闭并清除密钥" kind="danger" onPress={() => tutor.disable()} />}
           </Panel>
           <Section title="分项清除">
             <Panel flat>

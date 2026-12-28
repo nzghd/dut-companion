@@ -36,6 +36,14 @@ import {
 } from '../ui';
 import { hasCard, getCard } from '../materials/model';
 import { FileActions } from '../materials/Pdf';
+import { LibraryLinks } from '../materials/catalog/Shelf';
+import {
+  findFolder,
+  findMaterials,
+  isSubject,
+  studyKey,
+  type StudyFilters,
+} from '../materials/catalog';
 import { Entries } from './common';
 import { launcher } from '../platform/browse';
 
@@ -84,6 +92,21 @@ export function Library() {
       normalizeQuery([s.title, s.publisher, s.note, ...s.keywords].join(' ')).includes(q),
   );
   const count = Number(type !== '全部') + Number(range !== '不限范围');
+  const filter: StudyFilters = {
+    query,
+    channel:
+      range === '校方说明'
+        ? '校方'
+        : range === '团队原创'
+          ? '原创'
+          : range === '社区目录'
+            ? '社区'
+            : undefined,
+    softwareOnly: range === '软件学院',
+    category: range === '社区目录' ? '目录' : undefined,
+  };
+  const browse = !q && !count;
+  const results = !browse && type === '全部' ? findMaterials(filter) : [];
   function reset() {
     setQuery('');
     setType('全部');
@@ -108,7 +131,7 @@ export function Library() {
       <SearchBox
         value={query}
         onChange={setQuery}
-        placeholder="搜索课程、别名或工具"
+        placeholder="搜索课程、知识点或工具"
         label="资料搜索"
       />
       {expanded && (
@@ -140,6 +163,16 @@ export function Library() {
           </Sub>
           <Button label="清除筛选" kind="link" onPress={reset} />
         </Row>
+      )}
+      {browse && !expanded && <LibraryLinks />}
+      {results.length > 0 && (
+        <Section
+          title={'学习资料 · ' + results.length}
+          action="查看全部"
+          onPress={() => nav.push('StudyLibrary', filter)}
+        >
+          <Entries entries={results.slice(0, 4).map(studyKey)} query={query} />
+        </Section>
       )}
       {courses.length > 0 && (
         <Section title={type === '复习笔记' ? '复习笔记' : '课程包'}>
@@ -230,7 +263,7 @@ export function Library() {
                       </Row>
                       <Txt tone="muted" size={14} testID="catalog-description">
                         {card?.tag || '学习练习'}
-                        {singleColumn ? ' · ' + category : ''}
+                        {singleColumn ? ' · ' + (card && range !== '软件学院' ? 'PDF' : category) : ''}
                       </Txt>
                     </Stack>
                   </Stack>
@@ -245,7 +278,7 @@ export function Library() {
           <Entries entries={resources.map((s) => 'source:' + s.id)} />
         </Section>
       )}
-      {!resources.length && !courses.length && (
+      {!resources.length && !courses.length && !results.length && (
         <Panel>
           <Txt weight="600">没有匹配的资料</Txt>
           <Sub>试试「线代」「计网」等简称，或换一个资料类型。</Sub>
@@ -262,6 +295,13 @@ export function CoursePage({ course }: { course: Course }) {
   const [show, setShow] = useState(false);
   const [answer, setAnswer] = useState(false);
   const entry = 'course:' + course.id;
+  const subject = isSubject(course.id) ? course.id : undefined;
+  const related = subject ? findMaterials({ subject }) : [];
+  const selected = [
+    related.find((m) => !!m.exercise),
+    related.find((m) => m.channel === '校方' || m.channel === '开放'),
+    related.find((m) => !!m.format),
+  ].flatMap((m) => (m ? [studyKey(m)] : []));
   return (
     <Page
       title="课程资料"
@@ -270,10 +310,10 @@ export function CoursePage({ course }: { course: Course }) {
         <Row>
           <Button
             grow
-            label="查看原文"
-            icon={ExternalLink}
+            label="全部资料"
+            icon={BookOpen}
             kind="border"
-            onPress={() => nav.push('Entry', { entry: 'source:' + course.sourceFolders[0].sourceId })}
+            onPress={() => nav.push('StudyLibrary', { subject })}
           />
           <Button
             grow
@@ -339,10 +379,20 @@ export function CoursePage({ course }: { course: Course }) {
           <Txt selectable>{course.exercise}</Txt>
         </Panel>
       </Section>
+      {!!selected.length && (
+        <Section
+          title="相关资料"
+          action={'全部 ' + related.length + ' 条'}
+          onPress={() => nav.push('StudyLibrary', { subject })}
+        >
+          <Entries entries={selected} />
+        </Section>
+      )}
       <Section title="资料目录">
-        <Sub>这是学生社区的历史目录。复制名称后到对应资料库查找，使用前核对版本与授权。</Sub>
+        <Sub>学生社区的历史目录可直接打开。如原路径失效，请复制目录名到资料库中查找。</Sub>
         {course.sourceFolders.map(({ sourceId, folder }) => {
           const s = seed.sources.find((item) => item.id === sourceId)!;
+          const directory = findFolder(course.id, sourceId, folder);
           return (
             <Panel key={sourceId + folder}>
               <Row wrap>
@@ -356,6 +406,16 @@ export function CoursePage({ course }: { course: Course }) {
               </Txt>
               <Txt selectable>目录名　{folder}</Txt>
               <Sub>{s.scopeNote}</Sub>
+              {directory && (
+                <Button
+                  label="打开课程目录"
+                  testID={'course-' + directory.id}
+                  a11y={'打开课程目录，' + folder}
+                  icon={ExternalLink}
+                  kind="soft"
+                  onPress={async () => notify(await launcher.study(directory.id))}
+                />
+              )}
               <Row wrap>
                 <Button
                   grow

@@ -61,6 +61,12 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       return s.historicalExample || (ds.length > 0 && ds.every((d) => d.deadlineDate < today));
     return ds.some((d) => applicability(s, state.profile, today, d).eligible);
   });
+  const study = useMemo(() => {
+    if (!query.trim() || !['全部', '已收藏'].includes(filter)) return [];
+    const { findMaterials, studyKey } =
+      require('../materials/catalog') as typeof import('../materials/catalog');
+    return findMaterials({ query, savedOnly: filter === '已收藏' }, state.favorites).map(studyKey);
+  }, [query, filter, state.favorites]);
   const races = useMemo(() => {
     if (!query.trim() || filter === '可加入计划' || filter === '历史通知') return [];
     const { all, matchesContest, sortRows } =
@@ -97,7 +103,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         ))}
       </Row>
       <Sub>
-        {shown.length + races.length + campusRaces.length} 条本地结果
+        {shown.length + races.length + campusRaces.length + study.length} 条本地结果
         {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
       </Sub>
       {Array.from(groups.entries(), ([type, entries]) => (
@@ -111,6 +117,15 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           kind="soft"
           onPress={() => setLimit((n) => n + 20)}
         />
+      )}
+      {!!study.length && (
+        <Section
+          title={'学习资料 · ' + study.length}
+          action="查看全部"
+          onPress={() => nav.push('StudyLibrary', { query, savedOnly: filter === '已收藏' })}
+        >
+          <Entries entries={study.slice(0, 3)} query={query} />
+        </Section>
       )}
       {!!races.length && (
         <Section
@@ -130,7 +145,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           />
         </Panel>
       )}
-      {!shown.length && !races.length && !campusRaces.length && (
+      {!shown.length && !study.length && !races.length && !campusRaces.length && (
         <Panel>
           <Txt weight="600">没有找到匹配内容</Txt>
           <Sub>试试课程简称，或清除筛选后再查。尚未收录的比赛可到竞赛专栏核对。</Sub>

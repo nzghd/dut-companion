@@ -27,6 +27,11 @@ import { Home } from './screens/Home';
 // out of the first render. Metro still puts all required modules in the offline bundle.
 const entries = (): typeof import('./screens/Entries') => require('./screens/Entries');
 const screens = {
+  StudyLibrary: () =>
+    (require('./materials/catalog/Shelf') as typeof import('./materials/catalog/Shelf')).StudyLibrary,
+  TutorSettings: () =>
+    (require('./materials/tutor/Settings') as typeof import('./materials/tutor/Settings'))
+      .TutorSettings,
   Competitions: () =>
     (require('./competitions/Browse') as typeof import('./competitions/Browse')).Browse,
   CampusRaces: () =>
@@ -197,6 +202,8 @@ function Screens() {
               <Root.Screen name="Pdf" getComponent={screens.Pdf} />
               <Root.Screen name="Correct" getComponent={screens.Correct} />
               <Root.Screen name="Privacy" getComponent={screens.Privacy} />
+              <Root.Screen name="StudyLibrary" getComponent={screens.StudyLibrary} />
+              <Root.Screen name="TutorSettings" getComponent={screens.TutorSettings} />
               <Root.Screen name="Competitions" getComponent={screens.Competitions} />
               <Root.Screen name="CampusRaces" getComponent={screens.CampusRaces} />
               <Root.Screen name="Policies" getComponent={screens.Policies} />

@@ -2,10 +2,10 @@ const { withDangerousMod } = require('expo/config-plugins');
 const { readFile, writeFile, mkdir } = require('node:fs/promises');
 const path = require('node:path');
 
-// A release reads bundled data, private files and connectivity state. Public links are
-// delegated to a separate browser process. Debug builds still need Metro connectivity.
+// Keep the original plugin identifier/marker so existing native projects can be updated safely.
+// Only explicitly confirmed tutoring may use INTERNET. Ordinary links still open externally.
+// Keep telemetry, automatic updates, push and cleartext traffic disabled.
 const denied = [
-  'android.permission.INTERNET',
   'android.permission.ACCESS_WIFI_STATE',
   'com.google.android.c2dm.permission.RECEIVE',
   'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',

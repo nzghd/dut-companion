@@ -1,12 +1,33 @@
 # 大工同行
 
-大连理工大学学生维护的非官方校园工具。可以离线查课程和指南、把公开通知加入计划、收藏资料并保存原创 PDF。登录、报名和缴费均在学校或主办方原站办理。本项目与 i大工独立，未获学校官方客户端身份，未接入个人课表、成绩或校园卡。
+大连理工大学学生维护的非官方校园工具。可以查资料、做练习、按学院目录找比赛，也能把公开通知加入个人计划。无需校园账号即可使用本地功能。登录、报名和缴费在学校或主办方原站完成。项目未接入 i大工的个人课表、成绩或校园卡。
 
-![大工同行 Android 模拟器的五个页面](docs/evidence/M4/screens-light.png)
+## 1.2.0 · 资料库与练习室
 
-想先看看效果，可以[放大查看五个页面](docs/evidence/M4/screens-light.png)，也可以直接打开[线性代数复习卡](apps/mobile/assets/cards/linear.pdf)或[浏览全部四张卡片](docs/cards.md)。这些内容无需校园账号。要体验搜索、收藏和个人计划，请按下面的步骤在本机运行。
+从底部的 **资料** 进入，也可以直接在首页搜索。
 
-[数据来源与接入说明](docs/integration.md) · [基础包的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [复习卡](docs/cards.md) · [第三方许可](docs/third-party.md)
+| 想做的事 | 在应用里试一试 |
+| --- | --- |
+| 找一份讲义或练习 | 搜「计网 IP」，打开 IP 地址计算，查看软件学院历史目录、原始路径和同课练习。 |
+| 找校方材料 | 点「校方资料」，搜「实验报告」或「大物 A1」。需要教材时，搜「图书馆」查看馆藏与电子资源入口。 |
+| 看课或离线复习 | 点「公开课」找大工课程。点「练习室」先做例题，再看解析、做自测。收藏的题可从练习室再次打开。 |
+| 用自己的 API 练习 | 「练习室 → AI 辅导」里设置服务商和密钥。作答后选提示一步、检查思路或换题练习，核对预览后点「确认发送一次」。 |
+
+**25 个主题，138 条学习资料。** 截至 2026 年 12 月 28 日，包含 24 个社区目录、63 个文件页面、9 个校方页面、17 个开放课程或教材页面、25 组原创例题与自测。原有 [4 份 PDF 复习卡](docs/cards.md) 单独保留。学生社区 [libdlut](https://github.com/libdlut/libdlut) 和 [ssdut](https://github.com/zhg1997/ssdut) 仅提供原站链接。历史资料请核对任课教师、教材版本与使用许可。
+
+![资料入口、按主题查找和 GitHub 文件来源](docs/images/materials.png)
+
+**AI 辅导默认关闭。** Android 1.2 增加联网权限。内置 DeepSeek、阿里云百炼北京区和自定义 HTTPS Chat Completions 接口配置，仓库不提供密钥。密钥只保留在当前会话内存中，移动端切到后台会清除。每次确认后直连所选服务商，可能产生费用。校内账号、原 PDF、计划和收藏不会自动附带。单文件离线预览禁用 AI 联网。
+
+![练习室、离线练习和默认关闭的 AI 辅导](docs/images/practice.png)
+
+[来源及访问条件、练习说明、接口配置和测试范围](docs/materials.md) · [逐条核对记录](docs/material-sources.json) · [搭建并运行](#本地启动)
+
+## 校园工具
+
+![大工同行五个基础页面，早期版本的 Android 模拟器截图](docs/evidence/M4/screens-light.png)
+
+[数据来源与校务对接](docs/integration.md) · [基础包的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [第三方许可](docs/third-party.md)
 
 ## 1.1.0 · 按学院目录找比赛
 
@@ -34,8 +55,8 @@ pnpm web
 
 - `pnpm export:web` 后执行 `node scripts/preview.mjs`，在 `artifacts/` 生成可直接打开的白底蓝色 HTML。该文件首次打开默认浅色，正常 Web 和原生端默认跟随系统。本地记录按设备和浏览器分开。
 - `pnpm check` 运行种子复核、内容构建、类型检查和自动测试。`pnpm content:official` 离线检查上次的校方网页核验结果。维护者在遵守原站访问要求的前提下可用 `pnpm content:official --online` 重查登记的公开页面。候选内容须人工复核，详见[维护说明](docs/content.md)。
-- 使用 `node node_modules/playwright-core/cli.js install --only-shell chromium` 准备浏览器，再运行 `pnpm test:ui`。生成本地预览后可以执行 `node scripts/preview-test.mjs`。运行 `node --import tsx scripts/school-guide.cjs --check` 和 `node scripts/guide-test.mjs` 可复核演示数据及窄屏交互。
-- Windows 本地 Android 测试需要完整 JDK 17、Android SDK（平台 36、37.0，Build Tools 36.0.0、37.0.0，NDK 27.1.12297006，CMake 3.31.6）。设置好 `JAVA_HOME` 与 `ANDROID_HOME`，在 PowerShell 7 执行 `& ./scripts/build-android.ps1 -Target release` 和 `& ./scripts/verify-apk.ps1`。第一次构建需要联网。Release 使用 Expo 模板测试签名，不能作为正式发布签名。
+- 使用 `node node_modules/playwright-core/cli.js install --only-shell chromium` 准备浏览器，再运行 `pnpm test:ui`。浏览器回归覆盖原有功能、资料库和 AI 练习流程，AI 场景使用测试响应，不需要付费密钥。`node --import tsx scripts/audit-materials.cjs` 可离线比对资料清单。生成本地预览后可以执行 `node scripts/preview-test.mjs`。运行 `node --import tsx scripts/school-guide.cjs --check` 和 `node scripts/guide-test.mjs` 可复核演示数据及窄屏交互。
+- Windows 本地 Android 测试需要完整 JDK 17、Android SDK（平台 36、37.0，Build Tools 36.0.0、37.0.0，NDK 27.1.12297006，CMake 3.31.6）。设置好 `JAVA_HOME` 与 `ANDROID_HOME`，在 PowerShell 7 执行 `& ./scripts/build-android.ps1 -Target release` 和 `& ./scripts/verify-apk.ps1`。第一次构建需要联网。请从干净的源码目录生成原生工程，避免沿用 1.1 版移除联网权限的 Android 清单。Release 使用 Expo 模板测试签名，不能作为正式发布签名。
 - iOS 需 macOS、Xcode、CocoaPods 及至少 iOS 16.4。在 Mac 上依次执行 `pnpm --filter @dut/mobile exec expo prebuild --platform ios --no-install`、`(cd apps/mobile/ios && pod install)`、`pnpm --filter @dut/mobile exec expo run:ios --configuration Release`。Windows 上已检查配置和双平台 JS 导出，未验证 iOS 编译、安装或设备行为。原生 PDF 模块需要自编译客户端。
 
 ## 代码和授权

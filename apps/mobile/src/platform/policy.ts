@@ -2,6 +2,7 @@ import { approvedUrl, browserMode, type Source } from '@dut/domain';
 
 export type BrowserLauncher = {
   open(source: Source, external?: boolean): Promise<string>;
+  study(id: string): Promise<string>;
   contest(id: string, url: string): Promise<string>;
   copyLink(source: Source): Promise<string>;
   copyText(text: string): Promise<string>;
@@ -23,6 +24,18 @@ export function browserLauncher(deps: {
   }
   return {
     copyText,
+    async study(id) {
+      const { materialUrl } = require('../materials/catalog') as typeof import('../materials/catalog');
+      const url = materialUrl(id);
+      if (!url) return '链接未经审核，已拦截。';
+      try {
+        if (!(await deps.online())) return '当前离线。可以先做本课练习，联网后再打开原站。';
+        await deps.external(url);
+        return '已请求系统浏览器打开。访问条件和附件以原站为准。';
+      } catch {
+        return '浏览器未能打开，请复制链接后重试。';
+      }
+    },
     async contest(id: string, url: string) {
       const { approvedContestLink } =
         require('../competitions/catalogue') as typeof import('../competitions/catalogue');

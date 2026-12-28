@@ -61,7 +61,10 @@ try {
     $architectures = $badging -match '^native-code:'
     foreach ($arch in $Abi) { if (!($architectures -match [regex]::Escape("'$arch'"))) { throw "Missing ABI $arch" } }
     $permissions = @($badging -match '^uses-permission:' | ForEach-Object { ($_ -split "'")[1] })
-    $allowed = @('android.permission.RECEIVE_BOOT_COMPLETED','android.permission.ACCESS_NETWORK_STATE',
+    # The only new permission in 1.2 is for opt-in tutoring. Never accept an old offline-only
+    # release manifest silently, as confirmed calls would fail after a local upgrade.
+    if ('android.permission.INTERNET' -notin $permissions) {throw 'Update the generated release manifest using Expo prebuild in a fresh checkout for 1.2.'}
+    $allowed = @('android.permission.INTERNET','android.permission.RECEIVE_BOOT_COMPLETED','android.permission.ACCESS_NETWORK_STATE',
         'android.permission.POST_NOTIFICATIONS','android.permission.VIBRATE','android.permission.WAKE_LOCK',
         "$package.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
     $extra = @($permissions | Where-Object { $_ -notin $allowed })
@@ -71,6 +74,7 @@ try {
     $js = & node scripts/verify-bundle.mjs $Target
     Assert-DutBuildStep 'verify Metro entry'
     $version = (Get-Content apps/mobile/app.json -Raw | ConvertFrom-Json).expo.version
+    if (!$testOnly -and !$badging[0].Contains("versionName='$version'")) {throw 'APK version disagrees with app.json. Prebuild a fresh checkout.'}
     $file = if ($testOnly) { Join-Path $dutWork "$Target-m4.apk" } else { Join-Path $artifacts "dut-companion-$version-android.apk" }
     Copy-Item -LiteralPath $apk -Destination $file -ErrorAction Stop
     $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash

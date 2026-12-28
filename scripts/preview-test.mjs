@@ -11,7 +11,7 @@ for (const alias of aliases) assert(body.equals(fs.readFileSync(alias)));
 for (const color of ['#6831A4', '#CFA8FF']) assert(!body.includes(color));
 const light = 'rgb(7, 89, 184)',
   dark = 'rgb(141, 191, 255)';
-const out = 'docs/evidence/M4/preview/';
+const out = 'docs/evidence/materials-v12/preview/';
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.BROWSER_PATH || undefined,
@@ -128,6 +128,18 @@ try {
       await tap('course-linear');
       await text('已收藏');
       await click('返回');
+      await click('练习室');
+      await click('AI 辅导设置');
+      await text('当前是离线预览');
+      assert.equal(await page.getByLabel('API 密钥',{exact:true}).count(),0);
+      await click('返回');
+      await page.getByLabel('搜索练习',{exact:true}).filter({visible:true}).first().fill('计网 IP');
+      await tap('link-study:practice-ip');
+      await click('查看例题解析');
+      await text('共 62 个');
+      await shot('offline-practice');
+      await click('返回');
+      await click('返回');
       await tap('tab-Guides');
       await tap('guide-start');
       await text('找对应报到须知');
@@ -162,6 +174,7 @@ try {
         selected: label === 'dark' ? 'dark' : 'light',
         accent,
         offline: true,
+        studyExampleAndDisabledApi:true,
         errors,
         external,
         afterReloadPlusPlan: summary,

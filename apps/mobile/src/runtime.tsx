@@ -12,6 +12,10 @@ export type TabId = 'Home' | 'Library' | 'Guides' | 'Calendar' | 'Mine';
 export type Routes = {
   Tabs: { screen: TabId; params?: { day?: string; showAll?: boolean } } | undefined;
   Entry: { entry: string };
+  StudyLibrary:
+    | (import('./materials/catalog').StudyFilters & { practice?: boolean; directory?: boolean })
+    | undefined;
+  TutorSettings: undefined;
   Profile: undefined;
   Editor: { taskId?: string; title?: string; date?: string; origin?: string };
   Services: undefined;
@@ -35,6 +39,9 @@ export function load() {
 }
 export function entryTitle(seed: Seed, entry: string) {
   const [type, id] = entry.split(':');
+  if (type === 'study' && entry === 'study:' + id)
+    return (require('./materials/catalog') as typeof import('./materials/catalog')).findMaterial(id)
+      ?.title;
   if (type === 'contest')
     return (
       require('./competitions/catalogue') as typeof import('./competitions/catalogue')

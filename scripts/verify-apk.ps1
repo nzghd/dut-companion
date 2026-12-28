@@ -10,7 +10,14 @@ $compiled=Join-Path $root 'apps/mobile/android/app/build/generated/assets/react/
 $apkHash=(Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash
 if ($apkHash -ne $build.sha256) { throw 'APK does not match build manifest.' }
 if ($build.debuggable -ne $false -or $build.bundle.expected -ne 'index.ts' -or $build.bundle.testEntries.Count -ne 0 -or
-    'android.permission.INTERNET' -in $build.permissions) { throw 'Unexpected release configuration.' }
+    'android.permission.INTERNET' -notin $build.permissions) { throw 'Unexpected release configuration.' }
+# 1.2 adds one permission for explicitly confirmed AI tutoring. No other broad permissions.
+$allow = @('android.permission.INTERNET','android.permission.VIBRATE','android.permission.ACCESS_NETWORK_STATE',
+  'android.permission.RECEIVE_BOOT_COMPLETED','android.permission.POST_NOTIFICATIONS','android.permission.WAKE_LOCK',
+  'org.studenttrail.dutcompanion.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION')
+foreach ($permission in $build.permissions) {
+  if ($permission -notin $allow) { throw "Unexpected Android permission $permission" }
+}
 $zip=[IO.Compression.ZipFile]::OpenRead($apk)
 try {
     $js=$zip.GetEntry('assets/index.android.bundle')

@@ -57,6 +57,12 @@ export function EntryLink({
   const status = source && applicability(source, state.profile, today, deadline);
   const favorite = state.favorites.includes(entry);
   let note = type === 'guide' ? '学生经验 · 分步自查' : '课程包 · 原创复习卡';
+  if (type === 'study') {
+    const { findMaterial, labelFor } =
+      require('../materials/catalog') as typeof import('../materials/catalog');
+    const item = findMaterial(id);
+    if (item) note = labelFor(item);
+  }
   if (type === 'contest') {
     const { phase, findContest } =
       require('../competitions/catalogue') as typeof import('../competitions/catalogue');

@@ -630,8 +630,8 @@ export function Field({
 }
 // An explicit clear restores the normal page. Returning from a detail page
 // leaves the user's query, filter and scroll position untouched.
-export function useListQuery() {
-  const [query, update] = React.useState('');
+export function useListQuery(initial = '') {
+  const [query, update] = React.useState(initial);
   const scrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const setQuery = React.useCallback((value: string) => {
     update(value);

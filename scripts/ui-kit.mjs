@@ -35,6 +35,7 @@ export async function openUI(
     scale = 1,
     video = false,
     interactive = false,
+    serviceWorker = true,
   } = {},
 ) {
   const base = interactive ? '.work/trials' : 'docs/evidence';
@@ -179,7 +180,7 @@ export async function openUI(
   }
   try {
     await page.goto(url);
-    await page.evaluate(async () => {
+    if (serviceWorker) await page.evaluate(async () => {
       await navigator.serviceWorker.register('/test-worker.js');
       await navigator.serviceWorker.ready;
     });
