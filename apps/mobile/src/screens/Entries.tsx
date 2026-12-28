@@ -37,6 +37,7 @@ import { Entries } from './common';
 import { SourcePage } from './Source';
 import { CoursePage } from './Library';
 import { GuidePage } from './Guides';
+import { useNoticeHistory } from '../notices/store';
 import { facultyLabel } from './Profile';
 import { launcher } from '../platform/browse';
 import { hasCard, fileSize } from '../materials/model';
@@ -87,6 +88,14 @@ export function Services() {
   ] as const;
   return (
     <Page title="校园服务">
+      <Panel flat>
+        <Item
+          icon={School}
+          title="校园通知"
+          description="查找校内各部门与学院的公开通知"
+          onPress={() => nav.push('Notices')}
+        />
+      </Panel>
       <Message>原站需要联网。登录、选课、查分或缴费时，请在系统浏览器或 i大工自行操作。</Message>
       {groups.map(([title, ids]) => (
         <Section title={title} key={title}>
@@ -128,9 +137,10 @@ export function Mine() {
   const nav = useNav();
   const { profile } = state;
   const c = useColors();
+  const history = useNoticeHistory();
   const saved = [
-    ['我的收藏', state.favorites.length, 'favorites', Bookmark],
-    ['最近浏览', state.recent.length, 'recent', History],
+    ['我的收藏', state.favorites.length + history.saved.length, 'favorites', Bookmark],
+    ['最近浏览', state.recent.length + history.read.length, 'recent', History],
     ['下载管理', state.files.length, 'files', FolderDown],
   ] as const;
   const themes = { system: '跟随系统', light: '浅色', dark: '深色' } as const;
@@ -277,6 +287,9 @@ export function Mine() {
 export function Collection({ route }: NativeStackScreenProps<Routes, 'Collection'>) {
   const { state, seed, commit } = useApp();
   const { list } = route.params;
+  const nav = useNav();
+  const history = useNoticeHistory();
+  const messages = list === 'favorites' ? history.saved : history.read;
   return (
     <Page title={{ favorites: '我的收藏', recent: '最近浏览', files: '下载管理' }[list]}>
       {list === 'files' ? (
@@ -301,14 +314,37 @@ export function Collection({ route }: NativeStackScreenProps<Routes, 'Collection
         </>
       ) : (
         <>
-          <Entries
-            entries={state[list].filter((k) => entryTitle(seed, k))}
-            empty={
-              list === 'favorites'
-                ? '还没有收藏。打开课程、指南或校方通知，轻点右上角的收藏。'
-                : '最近阅读的指南、课程与来源会出现在这里。'
-            }
-          />
+          {!!messages.length && (
+            <Section
+              title={'校园通知 · ' + messages.length}
+              action={list === 'favorites' ? '所有收藏' : '查看通知'}
+              onPress={() => nav.push('Notices', { savedOnly: list === 'favorites' })}
+            >
+              <Panel flat>
+                {messages.slice(0, list === 'favorites' ? 4 : 30).map((n, i) => (
+                  <React.Fragment key={n.key}>
+                    {i > 0 && <Line inset={16} />}
+                    <Item
+                      title={n.title}
+                      description={n.refs[0].source.name}
+                      testID={'saved-notice-' + i}
+                      onPress={() => nav.push('NoticeDetail', { id: n.key })}
+                    />
+                  </React.Fragment>
+                ))}
+              </Panel>
+            </Section>
+          )}
+          {(!messages.length || state[list].length > 0) && (
+            <Entries
+              entries={state[list].filter((k) => entryTitle(seed, k))}
+              empty={
+                list === 'favorites'
+                  ? '还没有收藏。打开课程、指南或校方通知，轻点右上角的收藏。'
+                  : '最近阅读的指南、课程与来源会出现在这里。'
+              }
+            />
+          )}
           {state[list]
             .filter((k) => !entryTitle(seed, k))
             .map((k) => (

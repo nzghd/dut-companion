@@ -24,6 +24,8 @@
     "packages/*/src/**/*",
     "packages/*/scripts/**/*",
     "packages/*/test/**/*",
-    "scripts/*.ts"
+    "scripts/*.ts",
+    "scripts/notices/**/*.mts",
+    "apps/notice-center/src/**/*.ts"
   ]
 }

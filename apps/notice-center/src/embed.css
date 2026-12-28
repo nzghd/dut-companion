@@ -1,0 +1,52 @@
+#dut-notices-panel {
+  color-scheme: light dark;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: 1160px;
+  max-height: 100dvh;
+  height: min(96dvh, 1000px);
+  overflow: hidden;
+  border-radius: 18px;
+  background: light-dark(#fff, #162338);
+  margin: auto;
+}
+#dut-notices-panel::backdrop {
+  background: rgba(10, 32, 59, 0.42);
+}
+#dut-notices-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+#dut-notices-panel > button {
+  display: block;
+  cursor: pointer;
+  text-align: left;
+  border: 0;
+  font:
+    600 15px/1.6 system-ui,
+    sans-serif;
+  background: transparent;
+  color: light-dark(#1459ba, #8dbfff);
+  padding: 10px 18px;
+  min-height: 44px;
+}
+#dut-notices-panel > iframe {
+  border: 0;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: block;
+}
+body:has(#dut-notices-panel[open]) {
+  overflow: hidden;
+}
+@media (max-width: 700px) {
+  #dut-notices-panel {
+    height: 100dvh;
+    border-radius: 0;
+  }
+  #dut-notices-panel > button {
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+}

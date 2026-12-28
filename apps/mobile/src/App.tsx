@@ -50,6 +50,10 @@ const screens = {
   Entry: () => entries().Entry,
   Collection: () => entries().Collection,
   Correct: () => entries().Correct,
+  Notices: () => (require('./notices/Board') as typeof import('./notices/Board')).Notices,
+  NoticeDetail: () => (require('./notices/Board') as typeof import('./notices/Board')).NoticeDetail,
+  NoticeSettings: () =>
+    (require('./notices/Settings') as typeof import('./notices/Settings')).NoticeSettings,
   Services: () => entries().Services,
   Mine: () => entries().Mine,
 };
@@ -213,6 +217,9 @@ function Screens() {
               <Root.Screen name="Entry" getComponent={screens.Entry} />
               <Root.Screen name="Collection" getComponent={screens.Collection} />
               <Root.Screen name="Editor" getComponent={screens.Editor} />
+              <Root.Screen name="Notices" getComponent={screens.Notices} />
+              <Root.Screen name="NoticeDetail" getComponent={screens.NoticeDetail} />
+              <Root.Screen name="NoticeSettings" getComponent={screens.NoticeSettings} />
               <Root.Screen name="Services" getComponent={screens.Services} />
               <Root.Screen name="Pdf" getComponent={screens.Pdf} />
               <Root.Screen name="Correct" getComponent={screens.Correct} />

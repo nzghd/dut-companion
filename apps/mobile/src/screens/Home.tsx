@@ -90,6 +90,14 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           query,
         )
       : [];
+  const notices =
+    query.trim() && ['全部', '已收藏'].includes(filter)
+      ? (require('../notices/store') as typeof import('../notices/store')).searchNotices(
+          query,
+          today,
+          filter === '已收藏',
+        )
+      : [];
   const groups = new Map<SearchHit['type'], string[]>();
   const reasons = new Map<string, string>();
   for (const h of shown.slice(0, limit)) {
@@ -105,9 +113,20 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         ))}
       </Row>
       <Sub>
-        {shown.length + races.length + campusRaces.length + study.length} 条本地结果
+        {shown.length + races.length + campusRaces.length + study.length + notices.length} 条本地结果
         {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
       </Sub>
+      {!!notices.length && (
+        <Panel flat>
+          <Item
+            icon={Bell}
+            title={'校园通知 · ' + notices.length}
+            description={notices[0].title}
+            testID="results-notices"
+            onPress={() => nav.push('Notices', { query, savedOnly: filter === '已收藏' })}
+          />
+        </Panel>
+      )}
       {Array.from(groups.entries(), ([type, entries]) => (
         <Section title={labels[type]} key={type}>
           <Entries entries={entries} query={query} reasons={reasons} />
@@ -147,7 +166,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           />
         </Panel>
       )}
-      {!shown.length && !study.length && !races.length && !campusRaces.length && (
+      {!notices.length && !shown.length && !study.length && !races.length && !campusRaces.length && (
         <Panel>
           <Txt weight="600">没有找到匹配内容</Txt>
           <Sub>试试课程简称，或清除筛选后再查。尚未收录的比赛可到竞赛专栏核对。</Sub>
@@ -225,6 +244,29 @@ export function Home() {
         <CampusHeader
           scene="home"
           title="大工同行"
+          action={
+            <Tap
+              label="校园通知"
+              testID="home-notices"
+              style={{
+                backgroundColor: c.soft,
+                paddingHorizontal: 10,
+                borderRadius: 13,
+                minHeight: 40,
+                justifyContent: 'center',
+              }}
+              onPress={() => nav.push('Notices')}
+            >
+              <Row gap={5}>
+                <Bell size={17} color={c.accent} />
+                {!singleColumn && (
+                  <Txt size={14} tone="accent" weight="600">
+                    通知
+                  </Txt>
+                )}
+              </Row>
+            </Tap>
+          }
           subtitle={
             <Stack gap={0} style={{ alignItems: 'flex-start' }}>
               {campusButton}
