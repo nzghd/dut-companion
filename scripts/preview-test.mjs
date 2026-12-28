@@ -9,9 +9,9 @@ const body = fs.readFileSync(file);
 const aliases = ['artifacts/大工同行_蓝色版.html', 'artifacts/大工同行_离线交互预览.html'];
 for (const alias of aliases) assert(body.equals(fs.readFileSync(alias)));
 for (const color of ['#6831A4', '#CFA8FF']) assert(!body.includes(color));
-const light = 'rgb(7, 89, 184)',
+const light = 'rgb(20, 89, 186)',
   dark = 'rgb(141, 191, 255)';
-const out = 'docs/evidence/materials-v12/preview/';
+const out = 'docs/evidence/campus-ui/preview/';
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.BROWSER_PATH || undefined,
@@ -81,7 +81,7 @@ try {
       const paper = await shot('initial');
       const pixels = await sharp(paper).removeAlpha().raw().toBuffer();
       const frequency = [0, 0, 0, 0];
-      const palette = [0xffffff, 0xf4f7fb, 0x0759b8, 0x0c1420];
+      const palette = [0xffffff, 0xf2f6fc, 0x1459ba, 0x0c1420];
       for (let i = 0; i < pixels.length; i += 3) {
         const idx = palette.indexOf(pixels.readUIntBE(i, 3));
         if (idx >= 0) frequency[idx]++;
@@ -131,9 +131,13 @@ try {
       await click('练习室');
       await click('AI 辅导设置');
       await text('当前是离线预览');
-      assert.equal(await page.getByLabel('API 密钥',{exact:true}).count(),0);
+      assert.equal(await page.getByLabel('API 密钥', { exact: true }).count(), 0);
       await click('返回');
-      await page.getByLabel('搜索练习',{exact:true}).filter({visible:true}).first().fill('计网 IP');
+      await page
+        .getByLabel('搜索练习', { exact: true })
+        .filter({ visible: true })
+        .first()
+        .fill('计网 IP');
       await tap('link-study:practice-ip');
       await click('查看例题解析');
       await text('共 62 个');
@@ -174,7 +178,7 @@ try {
         selected: label === 'dark' ? 'dark' : 'light',
         accent,
         offline: true,
-        studyExampleAndDisabledApi:true,
+        studyExampleAndDisabledApi: true,
         errors,
         external,
         afterReloadPlusPlan: summary,

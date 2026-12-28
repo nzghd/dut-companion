@@ -1,5 +1,31 @@
 import type { Exercise, Material, SubjectId } from './subjects';
 
+// The text and accessible table use one answer, so offline practice and text exports agree.
+export const workedSolutions: Readonly<
+  Record<
+    string,
+    {
+      method: string;
+      values: readonly (readonly [string, string])[];
+      summary: string;
+    }
+  >
+> = {
+  'practice-ip': {
+    method: '主机位有 6 位，每块有 64 个地址。最后一段的 150 落在 128 到 191 这个区间。',
+    values: [
+      ['网络地址', '192.0.2.128'],
+      ['可用区间', '192.0.2.129 ～ 192.0.2.190'],
+      ['广播地址', '192.0.2.191'],
+    ],
+    summary: '共 62 个可用主机地址。',
+  },
+};
+function solutionText(id: string) {
+  const { method, values, summary } = workedSolutions[id];
+  return [method, ...values.map(([label, value]) => label + '为 ' + value + '。'), summary].join('');
+}
+
 // Each example and follow-up is written for this app. No remote content is read or cached.
 function practice(
   subject: SubjectId,
@@ -79,8 +105,7 @@ export const originals: readonly Material[] = [
   practice('net', 'ip', 'IP 地址计算与子网划分', 'IPv4 CIDR 掩码 广播地址 IP地址计算', {
     concept: '先算地址块长度，再按块长找到包含目标地址的区间。这里只讨论常规 IPv4 多地址子网。',
     question: '主机地址为 192.0.2.150/26。求网络地址、广播地址和普通主机可用地址范围。',
-    solution:
-      '主机位有 32 − 26 = 6 位，每块 64 个地址。150 落在 128 到 191 这一块。网络地址为 192.0.2.128，广播地址为 192.0.2.191，可用地址从 192.0.2.129 到 192.0.2.190，共 62 个。',
+    solution: solutionText('practice-ip'),
     check: '同一个地址改用 /27，广播地址和可用主机数变成多少？',
     answer: '块长为 32。150 落在 128 到 159 之间，广播地址为 192.0.2.159，可用 30 个主机地址。',
   }),

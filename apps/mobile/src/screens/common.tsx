@@ -1,15 +1,42 @@
+import BellOff from 'lucide-react-native/icons/bell-off';
+import FileText from 'lucide-react-native/icons/file-text';
+import Folder from 'lucide-react-native/icons/folder';
+import PencilLine from 'lucide-react-native/icons/pencil-line';
+import Network from 'lucide-react-native/icons/network';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import PlayCircle from 'lucide-react-native/icons/circle-play';
 import React from 'react';
 import { View, Text } from 'react-native';
 import BookOpen from 'lucide-react-native/icons/book-open';
 import Bookmark from 'lucide-react-native/icons/bookmark';
 import Compass from 'lucide-react-native/icons/compass';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CalendarPlus from 'lucide-react-native/icons/calendar-plus';
-import { applicability, deadlineFor, daysBetween, highlightRanges, type Source } from '@dut/domain';
+import {
+  applicability,
+  deadlineFor,
+  daysBetween,
+  mondayIndex,
+  highlightRanges,
+  type Source,
+} from '@dut/domain';
 import { entryTitle, useNav, useApp } from '../runtime';
-import { reminderLabel, shortDay } from '../schedule';
+import { reminderLabel, reminderFields, shortDay } from '../schedule';
 import type { Task } from '../data/types';
-import { Button, Item, Panel, Stack, Sub, Line, Tag, Tap, Row, Txt, Tick, useColors } from '../ui';
+import {
+  useSingleColumn,
+  Button,
+  Item,
+  Panel,
+  Stack,
+  Sub,
+  Line,
+  Tag,
+  Tap,
+  Row,
+  Txt,
+  Tick,
+  useColors,
+} from '../ui';
 
 export function SourceBadge({ source }: { source: Source }) {
   return (
@@ -40,7 +67,9 @@ export function EntryLink({
   query = '',
   reason,
   day,
+  calendar = false,
 }: {
+  calendar?: boolean;
   entry: string;
   query?: string;
   reason?: string;
@@ -57,17 +86,111 @@ export function EntryLink({
   const status = source && applicability(source, state.profile, today, deadline);
   const favorite = state.favorites.includes(entry);
   let note = type === 'guide' ? '学生经验 · 分步自查' : '课程包 · 原创复习卡';
-  if (type === 'study') {
-    const { findMaterial, labelFor } =
-      require('../materials/catalog') as typeof import('../materials/catalog');
-    const item = findMaterial(id);
-    if (item) note = labelFor(item);
-  }
   if (type === 'contest') {
     const { phase, findContest } =
       require('../competitions/catalogue') as typeof import('../competitions/catalogue');
     const c = findContest(id);
     if (c) note = ['赛事库', phase(c, today), c.deadline].filter(Boolean).join(' · ');
+  }
+  if (type === 'study') {
+    const { findMaterial, labelFor, subjects } =
+      require('../materials/catalog') as typeof import('../materials/catalog');
+    const item = findMaterial(id);
+    if (item) {
+      note = labelFor(item);
+      const Icon = item.exercise
+        ? PencilLine
+        : item.category === '目录'
+          ? Folder
+          : item.category === '网课'
+            ? PlayCircle
+            : item.subject === 'net'
+              ? Network
+              : FileText;
+      const tone = item.exercise
+        ? colors.teal
+        : item.format?.includes('PPT')
+          ? colors.warm
+          : colors.accent;
+      const bg = item.exercise
+        ? colors.tealBg
+        : item.format?.includes('PPT')
+          ? colors.warmBg
+          : colors.soft;
+      const format = item.exercise ? '原创' : item.format || item.category;
+      const provider = item.repository === 'ssdut' ? '软件学院' : item.repository || item.provider;
+      const caption = [
+        subjects[item.subject].title !== title ? subjects[item.subject].title : null,
+        provider,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return (
+        <Tap
+          testID={'link-' + entry}
+          label={title + '，' + note + (favorite ? '，已收藏' : '')}
+          onPress={() => nav.push('Entry', { entry })}
+          style={{ paddingHorizontal: 16, paddingVertical: 13 }}
+        >
+          <Row gap={12}>
+            <Stack
+              gap={1}
+              style={{
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: 44,
+                maxWidth: 63,
+                minHeight: 59,
+                backgroundColor: bg,
+                paddingVertical: 5,
+                paddingHorizontal: 4,
+                borderRadius: 7,
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  bottom: 0,
+                  left: 0,
+                  width: 2,
+                  backgroundColor: tone,
+                }}
+              />
+              <Icon color={tone} size={20} strokeWidth={1.8} />
+              <Txt size={11} center weight="600" style={{ color: tone }}>
+                {format}
+              </Txt>
+            </Stack>
+            <Stack gap={4} style={{ flex: 1 }}>
+              <Txt size={16} weight="600">
+                {markTitle(title, query, colors.accent) ?? title}
+              </Txt>
+              <Txt size={13} tone="muted">
+                {caption}
+              </Txt>
+            </Stack>
+            {favorite && <Bookmark size={15} color={colors.accent} fill={colors.accent} />}
+            <ChevronRight size={17} strokeWidth={1.9} color={colors.chevron} />
+          </Row>
+        </Tap>
+      );
+    }
+  }
+  if (source?.category === 'resource' && !reason) {
+    return (
+      <Item
+        title={title}
+        emphasis={markTitle(title, query, colors.accent)}
+        icon={BookOpen}
+        iconTone="accent"
+        testID={'link-' + entry}
+        description={source.publisher + ' · ' + (source.kind === 'official' ? '校方来源' : '学生社区')}
+        detail={favorite ? <Bookmark size={15} color={colors.accent} fill={colors.accent} /> : null}
+        onPress={() => nav.push('Entry', { entry })}
+      />
+    );
   }
   if (source && status) {
     note = source.publisher;
@@ -93,6 +216,60 @@ export function EntryLink({
     status &&
     !status.eligible &&
     (deadline || source?.historicalExample || source?.campuses || source?.cohort);
+
+  if (calendar && source && deadline && status) {
+    const date = deadline.deadlineDate;
+    const actions = seed.deadlines
+      .filter((d) => d.sourceId === id && d.deadlineDate === date)
+      .map((d) => d.title.split(' · ').pop());
+    const summary =
+      actions.length > 1
+        ? actions.join('与') + ' · ' + (actions.length === 2 ? '两' : actions.length) + '项截止'
+        : source.publisher + ' · ' + date + ' 截止';
+    return (
+      <Tap
+        label={title + '，' + note}
+        testID={'link-' + entry}
+        onPress={() => nav.push('Entry', { entry })}
+        style={{ paddingHorizontal: 16, paddingVertical: 18 }}
+      >
+        <Row gap={14}>
+          <Stack
+            gap={2}
+            style={{
+              borderRadius: 10,
+              backgroundColor: colors.soft,
+              alignItems: 'center',
+              justifyContent: 'center',
+              minWidth: 50,
+              minHeight: 62,
+              padding: 6,
+            }}
+          >
+            <Txt center weight="600" tone="softInk" size={13}>
+              {Number(date.slice(5, 7))} 月
+            </Txt>
+            <Txt center weight="700" tone="softInk" size={22}>
+              {Number(date.slice(8, 10))}
+            </Txt>
+          </Stack>
+          <Stack gap={6} style={{ flex: 1 }}>
+            <Txt weight="600">{title}</Txt>
+            <Txt size={14} tone="muted">
+              {summary}
+            </Txt>
+            {scopeWarn && (
+              <Txt size={13} tone="warm">
+                {status.label}
+              </Txt>
+            )}
+          </Stack>
+          {favorite && <Bookmark size={15} color={colors.accent} fill={colors.accent} />}
+          <ChevronRight color={colors.chevron} size={16} />
+        </Row>
+      </Tap>
+    );
+  }
   const icon = type === 'guide' ? Compass : type === 'course' ? BookOpen : undefined;
   return (
     <Item
@@ -133,7 +310,9 @@ export function Entries({
   query,
   reasons,
   day,
+  calendar = false,
 }: {
+  calendar?: boolean;
   day?: string;
   entries: string[];
   empty?: string;
@@ -145,7 +324,13 @@ export function Entries({
       {entries.map((entry, i) => (
         <React.Fragment key={entry}>
           {i > 0 && <Line inset={18} />}
-          <EntryLink day={day} entry={entry} query={query} reason={reasons?.get(entry)} />
+          <EntryLink
+            calendar={calendar}
+            day={day}
+            entry={entry}
+            query={query}
+            reason={reasons?.get(entry)}
+          />
         </React.Fragment>
       ))}
     </Panel>
@@ -206,26 +391,54 @@ export function taskNotice(
 export function PlanRow({ task, compact = false }: { task: Task; compact?: boolean }) {
   const { state, commit, seed, today } = useApp();
   const nav = useNav();
-  const c = useColors();
   const { hint } = taskNotice(task, seed, state.profile, today);
   const overdue = !task.done && task.date && task.date < today;
   const date = task.date === today ? '今天' : task.date || '未定日期';
   const status = task.done ? '已完成' : overdue ? '已逾期' : '待办';
   const days = task.date ? daysBetween(today, task.date) : null;
-  const trailing =
-    compact &&
-    days !== null &&
+  const narrow = useSingleColumn();
+  const reminder = task.remindAt !== null ? reminderFields(task.remindAt) : null;
+  const timed = !!reminder && reminder.day === task.date && !task.done && !overdue;
+  const unavailable =
+    task.remindAt !== null &&
     !task.done &&
-    !overdue &&
-    (days === 0 ? '今天' : days === 1 ? '明天' : days + ' 天后');
+    ['denied', 'unavailable', 'failed'].includes(task.reminderStatus);
+  const colors = useColors();
+  const relative =
+    task.date && days !== null && days >= 0
+      ? days === 0
+        ? '今天'
+        : days === 1
+          ? '明天'
+          : days < 7
+            ? '周' + '一二三四五六日'[mondayIndex(task.date)]
+            : task.date.startsWith(today.slice(0, 4))
+              ? shortDay(task.date)
+              : task.date
+      : date;
+  const when = task.done
+    ? '已完成'
+    : overdue
+      ? '已逾期'
+      : relative +
+        (timed ? ' ' + reminder?.time : task.date && task.sourceDate === task.date ? ' 截止' : '');
+  const strong = !task.done && days === 0;
+  const time = (
+    <Row gap={4} style={{ flexShrink: 1 }}>
+      {timed && unavailable && <BellOff size={14} color={colors.warm} strokeWidth={1.8} />}
+      <Txt
+        size={14}
+        weight={strong ? '600' : '400'}
+        tone={strong ? 'accent' : overdue ? 'warm' : 'muted'}
+      >
+        {when}
+      </Txt>
+    </Row>
+  );
   return (
     <Row
-      gap={4}
-      style={{
-        paddingHorizontal: 7,
-        alignItems: compact ? 'center' : 'flex-start',
-        paddingVertical: compact ? 5 : 7,
-      }}
+      gap={2}
+      style={{ paddingLeft: 4, paddingRight: 16, alignItems: 'center', minHeight: compact ? 55 : 56 }}
     >
       <Tick
         done={task.done}
@@ -234,39 +447,40 @@ export function PlanRow({ task, compact = false }: { task: Task; compact?: boole
       />
       <Tap
         testID={'task-' + (task.actionId || task.id)}
-        label={[task.title, status, date, hint, '查看计划'].filter(Boolean).join('，')}
+        label={[
+          task.title,
+          status,
+          date,
+          task.remindAt !== null ? reminderLabel(task) : '',
+          hint,
+          '查看计划',
+        ]
+          .filter(Boolean)
+          .join('，')}
         onPress={() => nav.push('Editor', { taskId: task.id })}
-        style={{ flex: 1, paddingVertical: 8, paddingRight: 7 }}
+        style={{ flex: 1, paddingVertical: 12 }}
       >
-        <Row>
-          <Stack gap={2} style={{ flex: 1 }}>
+        <Stack gap={3}>
+          <Row gap={7}>
             <Txt
-              size={17}
-              weight="500"
+              size={16}
+              weight={strong ? '600' : '400'}
               tone={task.done ? 'muted' : 'ink'}
-              style={{ textDecorationLine: task.done ? 'line-through' : 'none' }}
+              style={{ flex: 1, textDecorationLine: task.done ? 'line-through' : 'none' }}
             >
               {task.title}
             </Txt>
-            <Txt size={14} tone={overdue ? 'warm' : task.done ? 'accent' : 'muted'}>
-              {trailing && task.date
-                ? shortDay(task.date) + (task.sourceDate === task.date ? ' 截止' : '')
-                : status + ' · ' + date}
-            </Txt>
-            {task.remindAt !== null && (
-              <Sub warn={['denied', 'unavailable', 'failed'].includes(task.reminderStatus)}>
-                {reminderLabel(task)}
-              </Sub>
-            )}
-            {hint ? <Sub warn>{hint}</Sub> : null}
-          </Stack>
-          {trailing && (
-            <Txt size={15} weight="600" tone={days === 0 ? 'danger' : days === 1 ? 'warm' : 'accent'}>
-              {trailing}
-            </Txt>
+            {!narrow && time}
+          </Row>
+          {narrow && time}
+          {(task.done || overdue) && <Sub>{date}</Sub>}
+          {task.remindAt !== null && (!timed || task.reminderStatus === 'elapsed') && (
+            <Sub warn={['denied', 'unavailable', 'failed'].includes(task.reminderStatus)}>
+              {reminderLabel(task)}
+            </Sub>
           )}
-          <ChevronRight size={17} strokeWidth={2.5} color={c.chevron} />
-        </Row>
+          {hint ? <Sub warn>{hint}</Sub> : null}
+        </Stack>
       </Tap>
     </Row>
   );

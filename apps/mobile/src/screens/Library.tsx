@@ -1,3 +1,4 @@
+import { CampusHeader } from '../CampusHeader';
 import { useState } from 'react';
 import { View } from 'react-native';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -117,23 +118,32 @@ export function Library() {
       root
       testID="library-scroll"
       scrollRef={scrollRef}
-      title="资料"
-      right={
-        <ToolbarButton
-          label={count ? '筛选 · ' + count : '筛选'}
-          caption={count ? '筛选 · ' + count : '筛选'}
-          selected={expanded || count > 0}
-          icon={SlidersHorizontal}
-          onPress={() => setExpanded(!expanded)}
+      banner={
+        <CampusHeader
+          scene="library"
+          title="资料"
+          subtitle="课程包与学习工具"
+          action={
+            <ToolbarButton
+              inline
+              label={count ? '筛选 · ' + count : '筛选'}
+              caption={count ? '筛选 · ' + count : '筛选'}
+              selected={expanded || count > 0}
+              icon={SlidersHorizontal}
+              onPress={() => setExpanded(!expanded)}
+            />
+          }
+          control={
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              placeholder="搜索课程、知识点或工具"
+              label="资料搜索"
+            />
+          }
         />
       }
     >
-      <SearchBox
-        value={query}
-        onChange={setQuery}
-        placeholder="搜索课程、知识点或工具"
-        label="资料搜索"
-      />
       {expanded && (
         <Panel>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -204,11 +214,10 @@ export function Library() {
                   testID={'course-' + course.id}
                   onPress={() => nav.push('Entry', { entry: 'course:' + course.id })}
                   style={{
-                    width: singleColumn ? '100%' : '48.2%',
+                    width: singleColumn ? '100%' : '48.35%',
                     padding: 14,
                     borderRadius: 16,
                     backgroundColor: c.paper,
-                    boxShadow: '0px 2px 9px rgba(31,73,120,0.035)',
                   }}
                 >
                   <Stack
@@ -218,7 +227,7 @@ export function Library() {
                     <Row gap={7} style={{ justifyContent: 'space-between' }}>
                       <View
                         style={{
-                          height: 38,
+                          height: 37,
                           width: 32,
                           borderTopLeftRadius: 4,
                           borderBottomLeftRadius: 4,
@@ -233,12 +242,12 @@ export function Library() {
                         <View
                           style={{
                             position: 'absolute',
-                            left: 3,
+                            left: 0,
                             top: 0,
                             bottom: 0,
-                            width: 1,
+                            width: 2,
                             backgroundColor: ink,
-                            opacity: 0.38,
+                            opacity: 1,
                           }}
                         />
                         <Icon color={ink} size={18} strokeWidth={1.75} />
@@ -254,14 +263,14 @@ export function Library() {
                     </Row>
                     <Stack gap={3} style={singleColumn ? { flex: 1 } : undefined}>
                       <Row gap={5}>
-                        <Txt weight="600" size={17}>
+                        <Txt weight="700" size={16}>
                           {course.title}
                         </Txt>
                         {saved && singleColumn && (
                           <Bookmark color={c.accent} fill={c.accent} size={15} />
                         )}
                       </Row>
-                      <Txt tone="muted" size={14} testID="catalog-description">
+                      <Txt tone="muted" size={13} testID="catalog-description">
                         {card?.tag || '学习练习'}
                         {singleColumn ? ' · ' + (card && range !== '软件学院' ? 'PDF' : category) : ''}
                       </Txt>

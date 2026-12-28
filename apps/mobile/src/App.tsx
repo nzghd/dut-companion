@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Keyboard, Platform } from 'react-native';
 import {
   NavigationContainer,
   useNavigationContainerRef,
@@ -62,9 +62,24 @@ const tabs = {
   Calendar: ['日历', CalendarDays],
   Mine: ['我的', UserRound],
 } as const;
-function Bar({ state, navigation }: BottomTabBarProps) {
+function Bar({ state, navigation, descriptors }: BottomTabBarProps) {
   const safe = useSafeAreaInsets();
   const c = useColors();
+  // A custom bar must honor the active screen's keyboard setting itself.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const shown = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    setTyping(Keyboard.isVisible());
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+  if (typing && descriptors[state.routes[state.index].key].options.tabBarHideOnKeyboard) {
+    return null;
+  }
   return (
     <View
       style={{
@@ -115,8 +130,8 @@ function Bar({ state, navigation }: BottomTabBarProps) {
                     }}
                   />
                 ) : null}
-                <Icon size={22} color={active ? c.accent : c.muted} strokeWidth={active ? 2.3 : 1.8} />
-                <Txt size={11} weight={active ? '700' : '500'} tone={active ? 'accent' : 'muted'}>
+                <Icon size={22} color={active ? c.accent : c.off} strokeWidth={active ? 2.2 : 1.8} />
+                <Txt size={11} weight={active ? '700' : '500'} tone={active ? 'accent' : 'off'}>
                   {label}
                 </Txt>
               </Stack>

@@ -144,7 +144,7 @@ export function StudyPage({ id }: { id: string }) {
         <Row>
           <Button
             grow
-            kind="border"
+            kind="soft"
             label="同课资料"
             onPress={() => nav.push('StudyLibrary', { subject: item.subject })}
           />
@@ -161,7 +161,7 @@ export function StudyPage({ id }: { id: string }) {
     >
       <Stack gap={10}>
         <Row wrap>
-          <Tag kind={item.channel === '社区' ? 'blue' : 'accent'}>
+          <Tag kind={item.exercise ? 'teal' : item.channel === '社区' ? 'blue' : 'accent'}>
             {item.channel === '社区'
               ? '学生社区'
               : item.channel === '校方'
@@ -174,7 +174,7 @@ export function StudyPage({ id }: { id: string }) {
             {subject.title} · {item.format || item.category}
           </Sub>
         </Row>
-        <Txt size={25} weight="700" heading selectable>
+        <Txt size={22} weight="700" heading selectable>
           {item.title}
         </Txt>
       </Stack>

@@ -1,3 +1,5 @@
+import { CampusHeader } from '../CampusHeader';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import React, { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -135,8 +137,17 @@ export function Mine() {
   return (
     <Page
       root
-      title="我的"
-      right={<ToolbarButton icon={Settings} label="偏好" onPress={() => nav.push('Profile')} />}
+      testID="mine-scroll"
+      banner={
+        <CampusHeader
+          scene="mine"
+          title="我的"
+          subtitle="校园与个人设置"
+          action={
+            <ToolbarButton inline icon={Settings} label="偏好" onPress={() => nav.push('Profile')} />
+          }
+        />
+      }
     >
       <Panel flat>
         <Tap
@@ -148,9 +159,9 @@ export function Mine() {
             <View
               style={{
                 backgroundColor: c.soft,
-                width: 46,
-                height: 46,
-                borderRadius: 16,
+                width: 42,
+                height: 42,
+                borderRadius: 13,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
@@ -158,7 +169,7 @@ export function Mine() {
               <MapPin color={c.accent} strokeWidth={1.8} size={23} />
             </View>
             <Stack gap={2} style={{ flex: 1 }}>
-              <Txt weight="600" size={19}>
+              <Txt weight="700" size={17}>
                 {profile.campus === 'unknown' ? '选择校区' : seed.campusLabels[profile.campus] + '校区'}
               </Txt>
               <Sub>
@@ -167,24 +178,36 @@ export function Mine() {
                   (profile.cohort ? profile.cohort + ' 级' : '年级未选')}
               </Sub>
             </Stack>
+            <ChevronRight size={17} color={c.chevron} strokeWidth={1.8} />
           </Row>
         </Tap>
         <Line inset={16} />
         <Row gap={0} style={{ alignItems: 'stretch', paddingHorizontal: 4, paddingVertical: 5 }}>
-          {saved.map(([name, count, list, Icon]) => (
+          {saved.map(([name, count, list, Icon], index) => (
             <Tap
               key={list}
               label={name}
               onPress={() => nav.push('Collection', { list })}
-              style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }}
+              style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 9 }}
             >
+              {index > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    height: 42,
+                    width: 1,
+                    backgroundColor: c.line,
+                  }}
+                />
+              )}
               <Row gap={7}>
                 <Icon size={19} color={c.accent} strokeWidth={1.8} />
                 <Txt weight="600" size={19}>
                   {count}
                 </Txt>
               </Row>
-              <Txt size={14} tone="muted">
+              <Txt size={13} tone="muted">
                 {name}
               </Txt>
             </Tap>
@@ -192,13 +215,37 @@ export function Mine() {
         </Row>
       </Panel>
       <Panel flat>
-        <Item icon={School} title="校园服务" onPress={() => nav.push('Services')} />
-        <Line inset={52} />
-        <Item icon={MessageSquareText} title="内容纠错" onPress={() => nav.push('Correct', {})} />
-        <Line inset={52} />
-        <Item icon={ShieldCheck} title="隐私与数据清除" onPress={() => nav.push('Privacy')} />
-        <Line inset={52} />
-        <Item icon={BookText} title="许可与致谢" onPress={() => nav.push('Licenses')} />
+        <Item
+          icon={School}
+          iconTone="accent"
+          style={{ paddingVertical: 11 }}
+          title="校园服务"
+          onPress={() => nav.push('Services')}
+        />
+        <Line inset={64} />
+        <Item
+          icon={MessageSquareText}
+          iconTone="teal"
+          style={{ paddingVertical: 11 }}
+          title="内容纠错"
+          onPress={() => nav.push('Correct', {})}
+        />
+        <Line inset={64} />
+        <Item
+          icon={ShieldCheck}
+          iconTone="accent"
+          style={{ paddingVertical: 11 }}
+          title="隐私与数据清除"
+          onPress={() => nav.push('Privacy')}
+        />
+        <Line inset={64} />
+        <Item
+          icon={BookText}
+          iconTone="blue"
+          style={{ paddingVertical: 11 }}
+          title="许可与致谢"
+          onPress={() => nav.push('Licenses')}
+        />
       </Panel>
       <Section title="外观">
         <Segment
@@ -212,9 +259,12 @@ export function Mine() {
           }
         />
       </Section>
-      <Stack gap={3}>
+      <Stack gap={7} style={{ paddingTop: 10 }}>
+        <Txt weight="600" size={14} center tone="muted">
+          大工同行 {(require('../../package.json') as { version: string }).version}
+        </Txt>
         <Txt size={13} center tone="muted">
-          大工同行 · 学生维护的非官方应用
+          学生维护的非官方校园工具
         </Txt>
         <Txt size={13} center tone="muted">
           离线内容 {seed.asOf} · 校务以原文为准

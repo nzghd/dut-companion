@@ -1,3 +1,5 @@
+import LayoutGrid from 'lucide-react-native/icons/layout-grid';
+import List from 'lucide-react-native/icons/list';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -54,7 +56,7 @@ export function LibraryLinks() {
   ] as const;
   return (
     <Panel flat>
-      <Row gap={0} wrap style={{ paddingVertical: 6, paddingHorizontal: 4, alignItems: 'stretch' }}>
+      <Row gap={0} wrap style={{ paddingVertical: 7, paddingHorizontal: 5, alignItems: 'stretch' }}>
         {links.map(([title, Icon, ink, bg, params]) => (
           <Tap
             key={title}
@@ -63,11 +65,11 @@ export function LibraryLinks() {
             onPress={() => nav.push('StudyLibrary', params)}
             style={{ width: narrow ? '50%' : '25%', paddingVertical: 6, alignItems: 'center' }}
           >
-            <Stack gap={6} style={{ alignItems: 'center' }}>
+            <Stack gap={8} style={{ alignItems: 'center' }}>
               <View
                 style={{
-                  height: 36,
-                  width: 36,
+                  height: 40,
+                  width: 40,
                   borderRadius: 12,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -103,6 +105,7 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
   const [filters, setFilters] = useState(false);
   const [limit, setLimit] = useState(12);
   const narrow = useSingleColumn();
+  const c = useColors();
   const params: StudyFilters = {
     query,
     subject,
@@ -120,7 +123,16 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
   ]
     .filter(Boolean)
     .join(' · ');
-  const browse = directory && !active && !query.trim() && channel === '全部' && !practice;
+  // Both views describe the same set. A mode change must not mutate the query,
+  // applied filters or the number of entries already loaded.
+  const browse = directory && !practice;
+  const counts = new Map<(typeof subjectIds)[number], number>();
+  if (browse) {
+    for (const item of list) counts.set(item.subject, (counts.get(item.subject) ?? 0) + 1);
+  }
+  function switchView() {
+    setDirectory(!directory);
+  }
   function reset() {
     setQuery('');
     setSubject(undefined);
@@ -170,33 +182,72 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
           </Sub>
         </Stack>
       )}
-      <SearchBox
-        label={practice ? '搜索练习' : '资料库搜索'}
-        value={query}
-        onChange={(v) => {
-          setQuery(v);
-          setLimit(12);
-        }}
-        placeholder={practice ? '搜索练习或知识点' : '搜课程、知识点或文件名'}
-      />
-      {practice ? (
-        <Segment
-          items={['全部练习', '已收藏'] as const}
-          value={savedOnly ? '已收藏' : '全部练习'}
+      <Stack
+        gap={7}
+        style={
+          practice
+            ? undefined
+            : {
+                marginHorizontal: -16,
+                marginTop: -15,
+                paddingHorizontal: 16,
+                paddingTop: 10,
+                backgroundColor: c.paper,
+              }
+        }
+      >
+        <SearchBox
+          label={practice ? '搜索练习' : '资料库搜索'}
+          value={query}
           onChange={(v) => {
-            setSaved(v === '已收藏');
+            setQuery(v);
             setLimit(12);
           }}
+          placeholder={practice ? '搜索练习或知识点' : '搜索课程、知识点或文件名'}
         />
-      ) : narrow ? (
-        <Row wrap gap={4}>
-          {channels.map((v) => (
-            <Chip key={v} label={v} active={channel === v} onPress={() => changeChannel(v)} />
-          ))}
-        </Row>
-      ) : (
-        <Segment items={channels} value={channel} onChange={changeChannel} />
-      )}
+        {practice ? (
+          <Segment
+            items={['全部练习', '已收藏'] as const}
+            value={savedOnly ? '已收藏' : '全部练习'}
+            onChange={(v) => {
+              setSaved(v === '已收藏');
+              setLimit(12);
+            }}
+          />
+        ) : (
+          <Row gap={0} style={{ alignItems: 'stretch' }}>
+            {channels.map((v) => (
+              <Tap
+                key={v}
+                label={v}
+                selected={channel === v}
+                onPress={() => changeChannel(v)}
+                style={{ flex: 1, alignItems: 'center', minWidth: 0, paddingBottom: 5 }}
+              >
+                <Txt
+                  size={15}
+                  weight={channel === v ? '700' : '400'}
+                  tone={channel === v ? 'accent' : 'muted'}
+                >
+                  {v}
+                </Txt>
+                {channel === v && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      bottom: 0,
+                      width: 28,
+                      height: 3,
+                      backgroundColor: c.accent,
+                      borderRadius: 3,
+                    }}
+                  />
+                )}
+              </Tap>
+            ))}
+          </Row>
+        )}
+      </Stack>
       {filters && (
         <Panel>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -248,25 +299,62 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
           <Button label="清除条件" kind="link" onPress={reset} />
         </Row>
       )}
-      {browse ? (
-        <>
-          <Row wrap style={{ justifyContent: 'space-between' }}>
-            <Sub>
-              {subjectIds.length} 个主题 · {list.length} 条{narrow ? '' : '资料'}
-            </Sub>
-            <Button
-              label={narrow ? '全部条目' : '按条目查看'}
-              kind="link"
-              onPress={() => setDirectory(false)}
-            />
+      {!practice && (
+        <Row wrap gap={5} style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+          <Txt size={14} tone="muted">
+            {browse ? counts.size + ' 个主题 · ' : ''}
+            {list.length} 条资料
+          </Txt>
+          <Row gap={2} style={{ borderRadius: 12, backgroundColor: c.field, paddingHorizontal: 3 }}>
+            {(
+              [
+                ['主题', true, LayoutGrid],
+                ['条目', false, List],
+              ] as const
+            ).map(([label, mode, Icon]) => {
+              const isActive = browse === mode;
+              return (
+                <Tap
+                  key={label}
+                  label={mode ? '按主题查看' : narrow ? '全部条目' : '按条目查看'}
+                  selected={isActive}
+                  onPress={() => setDirectory(mode)}
+                  style={{ minHeight: 40 }}
+                >
+                  <Row
+                    gap={5}
+                    style={{
+                      backgroundColor: isActive ? c.paper : 'transparent',
+                      borderRadius: 9,
+                      paddingHorizontal: narrow ? 7 : 10,
+                      paddingVertical: 5,
+                    }}
+                  >
+                    <Icon size={14} color={isActive ? c.accent : c.muted} strokeWidth={1.8} />
+                    <Txt
+                      size={13}
+                      tone={isActive ? 'accent' : 'muted'}
+                      weight={isActive ? '600' : '400'}
+                    >
+                      {label}
+                    </Txt>
+                  </Row>
+                </Tap>
+              );
+            })}
           </Row>
-          {sections.map((group) => (
-            <Section key={group} title={group}>
-              <Panel flat>
-                {subjectIds
-                  .filter((id) => subjects[id].group === group)
-                  .map((id, i) => {
-                    const count = list.filter((m) => m.subject === id).length;
+        </Row>
+      )}
+      {browse && list.length ? (
+        <>
+          {sections.map((group) => {
+            const matching = subjectIds.filter((id) => subjects[id].group === group && counts.has(id));
+            if (!matching.length) return null;
+            return (
+              <Section key={group} title={group}>
+                <Panel flat>
+                  {matching.map((id, i) => {
+                    const count = counts.get(id);
                     return (
                       <React.Fragment key={id}>
                         {!!i && <Line inset={18} />}
@@ -275,31 +363,34 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
                           testID={'subject-' + id}
                           label={subjects[id].title + '，' + count + ' 条资料'}
                           detail={
-                            <Txt size={14} tone="muted">
+                            <Txt size={14} tone="accent">
                               {count} 条
                             </Txt>
                           }
-                          onPress={() => nav.push('StudyLibrary', { subject: id })}
+                          onPress={() =>
+                            subject === id
+                              ? switchView()
+                              : nav.push('StudyLibrary', { ...params, subject: id })
+                          }
                         />
                       </React.Fragment>
                     );
                   })}
-              </Panel>
-            </Section>
-          ))}
+                </Panel>
+              </Section>
+            );
+          })}
         </>
       ) : list.length ? (
         <>
-          <Section
-            title={list.length + (practice ? ' 组练习' : ' 条资料')}
-            action={practice ? undefined : '按主题查看'}
-            onPress={() => {
-              reset();
-              setDirectory(true);
-            }}
-          >
+          <Stack gap={8}>
+            {practice && (
+              <Txt heading size={17} weight="700">
+                {list.length} 组练习
+              </Txt>
+            )}
             <Entries entries={list.slice(0, limit).map(studyKey)} query={query} />
-          </Section>
+          </Stack>
           {list.length > limit && (
             <Button
               label={'继续加载 · 还剩 ' + (list.length - limit) + ' 条'}

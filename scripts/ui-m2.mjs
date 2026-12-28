@@ -51,7 +51,10 @@ try {
   await click('可加入计划');
   await see('暂无匹配通知');
   await click('清除筛选');
+  await see('2027 年美赛大工报名通知');
+  await click('全部通知');
   await see('1 条通知');
+  await click('收起通知');
   await click('返回');
   await tap('campus');
   await click('学院与入学年级'); // Initially expanded when editing.

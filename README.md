@@ -8,6 +8,21 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 
 大连理工大学学生维护的非官方校园工具。可以查资料、做练习、按学院目录找比赛，也能把公开通知加入个人计划。无需校园账号即可使用本地功能。登录、报名和缴费在学校或主办方原站完成。项目未接入 i大工的个人课表、成绩或校园卡。
 
+## 校园蓝界面预览
+
+本分支包含新版界面。上方安装包仍指向最近发布的版本，预览这些改动请按下方说明从源码运行。
+
+![新版首页、资料、成长指南、日历和我的](docs/images/campus-blue.png)
+
+- 首页可选校区，查看本周安排，打开最近读过的资料。五个页头分别展示主楼、图书馆、林荫道、跨海大桥和纸船。
+- 在资料库搜索“IP”，选好来源后切换“主题”和“条目”。进入分组再返回，关键词和筛选仍保留。
+- 手机输入时底栏自动收起。收起键盘或从详情页返回后，可以继续刚才的操作。
+- 随堂练习支持展开解析。AI 仍然默认关闭，使用自己的密钥时，每一条请求都能在发送前查看和取消。
+
+![资料库、随堂练习、发送前确认、找比赛与新建计划](docs/images/campus-details.png)
+
+图为网页运行截图，使用示例计划和进度。学生首次打开时看到的是自己的本地记录。页头使用项目提供的校园插画，图中的校历、计划和课程由应用渲染。网页预览不投递系统提醒。
+
 ## 1.2.0 · 资料库与练习室
 
 从底部的 **资料** 进入，也可以直接在首页搜索。
@@ -30,8 +45,6 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 [来源及访问条件、练习说明、接口配置和测试范围](docs/materials.md) · [逐条核对记录](docs/material-sources.json) · [搭建并运行](#本地启动)
 
 ## 校园工具
-
-![大工同行五个基础页面，早期版本的 Android 模拟器截图](docs/evidence/M4/screens-light.png)
 
 [数据来源与校务对接](docs/integration.md) · [基础包的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [第三方许可](docs/third-party.md)
 
@@ -61,6 +74,7 @@ pnpm web
 
 - `pnpm export:web` 后执行 `node scripts/preview.mjs`，在 `artifacts/` 生成可直接打开的白底蓝色 HTML。该文件首次打开默认浅色，正常 Web 和原生端默认跟随系统。本地记录按设备和浏览器分开。
 - `pnpm check` 运行种子复核、内容构建、类型检查和自动测试。`pnpm content:official` 离线检查上次的校方网页核验结果。维护者在遵守原站访问要求的前提下可用 `pnpm content:official --online` 重查登记的公开页面。候选内容须人工复核，详见[维护说明](docs/content.md)。
+- 运行 `pnpm export:web` 后，可以执行 `node scripts/ui-campus.mjs` 生成十个界面的示例截图，或执行 `node scripts/ui-shelf-navigation.mjs` 单独验证资料库的搜索与返回。
 - 使用 `node node_modules/playwright-core/cli.js install --only-shell chromium` 准备浏览器，再运行 `pnpm test:ui`。浏览器回归覆盖原有功能、资料库和 AI 练习流程，AI 场景使用测试响应，不需要付费密钥。`node --import tsx scripts/audit-materials.cjs` 可离线比对资料清单。生成本地预览后可以执行 `node scripts/preview-test.mjs`。运行 `node --import tsx scripts/school-guide.cjs --check` 和 `node scripts/guide-test.mjs` 可复核演示数据及窄屏交互。
 - Windows 本地 Android 测试需要完整 JDK 17、Android SDK（平台 36、37.0，Build Tools 36.0.0、37.0.0，NDK 27.1.12297006，CMake 3.31.6）。设置好 `JAVA_HOME` 与 `ANDROID_HOME`，在 PowerShell 7 执行 `& ./scripts/build-android.ps1 -Target release` 和 `& ./scripts/verify-apk.ps1`。第一次构建需要联网。请从干净的源码目录生成原生工程，避免沿用 1.1 版移除联网权限的 Android 清单。本地构建脚本输出的 APK 使用 Expo 模板测试签名，仅用于开发验收。GitHub Releases 上的 APK 使用项目专用签名，签名密钥不随源码分发。
 - iOS 需 macOS、Xcode、CocoaPods 及至少 iOS 16.4。在 Mac 上依次执行 `pnpm --filter @dut/mobile exec expo prebuild --platform ios --no-install`、`(cd apps/mobile/ios && pod install)`、`pnpm --filter @dut/mobile exec expo run:ios --configuration Release`。Windows 上已检查配置和双平台 JS 导出，未验证 iOS 编译、安装或设备行为。原生 PDF 模块需要自编译客户端。
