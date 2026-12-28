@@ -26,6 +26,7 @@ import {
 
 const faculties = [
   ['future-ai', '未来技术 / 人工智能学院'],
+  ['math', '数学科学学院'],
   ['software', '软件学院'],
   ['other', '其他学院'],
 ] as const;

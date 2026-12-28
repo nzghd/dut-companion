@@ -1,5 +1,5 @@
 {
   "platforms": ["apple", "android"],
-  "apple": { "modules": ["StudyPageModule"] },
-  "android": { "modules": ["org.studenttrail.preview.CardPreviewModule"] }
+  "apple": { "modules": ["StudyPageModule","PolicyReaderModule"] },
+  "android": { "modules": ["org.studenttrail.preview.CardPreviewModule","org.studenttrail.preview.PolicyReaderModule"] }
 }

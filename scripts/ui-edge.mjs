@@ -128,7 +128,10 @@ try {
   await click(/lucide-react-native/i);
   await see('Cole Bemis');
   const notices = JSON.parse(await readFile('apps/mobile/src/licenses.json', 'utf8'));
-  const license = notices.find(x => x.name === 'lucide-react-native').text.trim().replace(/\s+/g, ' ');
+  const license = notices
+    .find((x) => x.name === 'lucide-react-native')
+    .text.trim()
+    .replace(/\s+/g, ' ');
   const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
   assert.ok(body.includes(license));
   await shot('05-attribution');
@@ -184,7 +187,7 @@ try {
     '2026-12-31',
   );
   note(
-    'A12 用户快照 v1 → v2。旧个人日期 12/29，原日期 12/30，确认后采用 12/31，保留旧值。下架来源保留标题和日期，链接禁用。',
+    'A12 用户快照 v1 → v3。旧个人日期 12/29，原日期 12/30，确认后采用 12/31，保留旧值。下架来源保留标题和日期，链接禁用。',
   );
   const previous = await page.evaluate(() => {
     const k = 'dut-companion:personal';

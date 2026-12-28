@@ -1,0 +1,64 @@
+{
+  "version": "1.1.0",
+  "catalogue": "2026-12-26",
+  "evaluatedOn": "2026-12-28",
+  "externalRequests": 0,
+  "results": [
+    {
+      "kind": "ai24",
+      "pages": 13,
+      "scanPages": 0,
+      "all": {
+        "entries": 102,
+        "byName": 3,
+        "records": 14,
+        "schoolReferences": 14,
+        "signupCandidates": 0,
+        "restricted": 1,
+        "closed": 12,
+        "mcmCampusNotice": true
+      },
+      "through20251025": {
+        "entries": 48,
+        "byName": 2,
+        "records": 2,
+        "schoolReferences": 12,
+        "signupCandidates": 0,
+        "restricted": 1,
+        "closed": 0,
+        "mcmCampusNotice": true
+      },
+      "from20251026": {
+        "entries": 54,
+        "byName": 3,
+        "records": 14,
+        "schoolReferences": 14,
+        "signupCandidates": 0,
+        "restricted": 1,
+        "closed": 12,
+        "mcmCampusNotice": true
+      }
+    },
+    {
+      "pages": 11,
+      "rejectedAsJournal": true
+    },
+    {
+      "kind": "math24",
+      "pages": 10,
+      "scanPages": 10,
+      "all": {
+        "entries": 32,
+        "byName": 3,
+        "records": 14,
+        "schoolReferences": 10,
+        "signupCandidates": 0,
+        "restricted": 1,
+        "closed": 12,
+        "mcmCampusNotice": true
+      },
+      "inBody": 6,
+      "inAnnex": 26
+    }
+  ]
+}

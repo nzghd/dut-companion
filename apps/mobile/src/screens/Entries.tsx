@@ -53,6 +53,11 @@ export function Entry({ route }: NativeStackScreenProps<Routes, 'Entry'>) {
   const source = seed.sources.find((x) => x.id === id);
   const course = seed.courses.find((x) => x.id === id);
   const guide = seed.guides.find((x) => x.id === id);
+  if (type === 'contest') {
+    const Detail = (require('../competitions/Detail') as typeof import('../competitions/Detail'))
+      .Detail;
+    return <Detail id={id} />;
+  }
   if (type === 'source' && source) return <SourcePage source={source} />;
   if (type === 'guide' && guide) return <GuidePage guide={guide} />;
   if (type === 'course' && course) return <CoursePage course={course} />;
@@ -300,13 +305,22 @@ export function Correct({ route }: NativeStackScreenProps<Routes, 'Correct'>) {
           ? seed.guides.find((g) => g.id === id)?.steps.flatMap((s) => s.sourceIds)
           : [];
   const publicUrls = seed.sources.filter((s) => sourceIds?.includes(s.id)).map((s) => s.url);
+  if (type === 'contest') {
+    const url = (
+      require('../competitions/catalogue') as typeof import('../competitions/catalogue')
+    ).findContest(id)?.url;
+    if (url) publicUrls.push(url);
+  }
   const general = seed.sources.find((s) => s.id === 'services');
   const body = [
     '大工同行 · 内容纠错',
     '条目 ID　' + (entry || manual.trim() || 'general'),
     '条目名称　' + (entry ? entryTitle(seed, entry) : '综合反馈'),
     '公开来源　' + (publicUrls.join('\n') || general?.url || '无'),
-    '内容版本　v' + seed.schemaVersion + ' / ' + seed.asOf,
+    type === 'contest'
+      ? '赛事索引　' +
+        (require('../competitions/catalogue') as typeof import('../competitions/catalogue')).updated
+      : '内容版本　v' + seed.schemaVersion + ' / ' + seed.asOf,
     '问题描述　' + (description.trim() || '待补充'),
   ].join('\n');
   return (

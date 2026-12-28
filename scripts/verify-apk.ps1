@@ -19,6 +19,12 @@ try {
     try { $hash = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($stream)) }
     finally { $stream.Dispose() }
     if ($hash -ne (Get-FileHash -LiteralPath $compiled -Algorithm SHA256).Hash) { throw 'APK bytecode differs from the compiled entry.' }
+    $worker=$zip.GetEntry('assets/dut-reader.js')
+    if (!$worker) {throw 'Missing offline PDF reader in APK.'}
+    $stream=$worker.Open()
+    try { $workerHash=[Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($stream)) }
+    finally { $stream.Dispose() }
+    if ($workerHash -ne (Get-FileHash -LiteralPath (Join-Path $root 'apps/mobile/public/dut-reader.js')).Hash) {throw 'Android and web readers differ.'}
     $abis=[ordered]@{}
     foreach ($abi in $build.abi) {
         $names=@($zip.Entries | Where-Object {$_.FullName.StartsWith("lib/$abi/") -and $_.Name.EndsWith('.so')} | ForEach-Object { $_.Name } | Sort-Object)
@@ -29,6 +35,7 @@ try {
     $summary=[ordered]@{
         apk=$build.name
         sha256=$apkHash
+        readerSha256=$workerHash
         bytecodeSha256=$hash
         bytecodeBytes=$js.Length
         generatedBundleMatchesApk=$true

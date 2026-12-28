@@ -31,6 +31,8 @@ Push-Location -LiteralPath $dutRoot
 try {
     [void][IO.Directory]::CreateDirectory($evidence)
     [void][IO.Directory]::CreateDirectory($artifacts)
+    & node scripts/build-reader.mjs
+    Assert-DutBuildStep 'Offline PDF reader'
     if (!(Test-Path -LiteralPath $android)) {
         & pnpm --filter @dut/mobile exec expo prebuild --platform android --no-install
         Assert-DutBuildStep 'Expo prebuild'

@@ -30,10 +30,11 @@ assert(!js.includes('DutApi36') && !js.includes('loadFixture'));
 js = js.replace(/<\/script/gi, () => '<\\/script').replace(/\r\n?/g, '\n');
 const hash = createHash('sha256').update(js).digest('base64');
 const logo = fs.readFileSync(path.join(root, 'favicon.ico')).toString('base64');
+const worker = fs.readFileSync(path.join(root, 'dut-reader.js')).toString('base64');
 const html = `<!doctype html><html lang="zh-CN" data-dut-preview="paper"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="only light">
 <title>大工同行 · 白底蓝色</title>
@@ -50,7 +51,7 @@ body{display:flex;align-items:center;justify-content:center}
 #boot-note strong{display:block;font-size:24px;color:#12263f}
 #root:not(:empty) + #boot-note{display:none}
 </style></head><body>
-<div id="root"></div><div id="boot-note" role="status"><strong>大工同行</strong>若页面未启动，请用 Chrome 或 Edge 直接打开此 HTML 文件，并允许 JavaScript 和本地存储。</div><script>${js}</script></body></html>`;
+<script id="dut-pdf-worker" type="application/octet-stream">${worker}</script><div id="root"></div><div id="boot-note" role="status"><strong>大工同行</strong>若页面未启动，请用 Chrome 或 Edge 直接打开此 HTML 文件，并允许 JavaScript 和本地存储。</div><script>${js}</script></body></html>`;
 fs.mkdirSync('artifacts', { recursive: true });
 const digest = createHash('sha256').update(html).digest('hex');
 // Keep both earlier file URLs so students can continue to use their browser records.

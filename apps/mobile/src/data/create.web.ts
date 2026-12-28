@@ -1,3 +1,4 @@
+import { defaults, validatePreferences } from '../competitions/model';
 import { initialSnapshot, planRepository, type SnapshotStore } from './repository';
 import type { PlanRepository, Snapshot } from './types';
 
@@ -23,9 +24,11 @@ export function browserStore(storage: PersonalStorage, paper = false): SnapshotS
         state: Snapshot;
         previewAppearance?: boolean;
       };
-      if (![1, 2].includes(record.version) || !Array.isArray(record.state?.tasks)) {
+      if (![1, 2, 3].includes(record.version) || !Array.isArray(record.state?.tasks)) {
         throw new Error('浏览器个人记录无法读取，已保留原记录。');
       }
+      record.state.competitions =
+        record.version === 3 ? validatePreferences(record.state.competitions) : defaults();
       if (record.version === 1) {
         record.state.tasks = record.state.tasks.map((task) => ({
           ...task,
@@ -41,7 +44,7 @@ export function browserStore(storage: PersonalStorage, paper = false): SnapshotS
       storage.setItem(
         key,
         JSON.stringify({
-          version: 2,
+          version: 3,
           state: onPaper(next, paper, true),
           ...(paper && next.onboarded ? { previewAppearance: true } : {}),
         }),

@@ -119,6 +119,8 @@
 | `@jridgewell/source-map` | `0.3.11` | MIT | 传递依赖 | [LICENSE](text/769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c.txt) | `node_modules/@jridgewell/source-map` |
 | `@jridgewell/sourcemap-codec` | `1.6.0` | MIT | 传递依赖 | [LICENSE](text/769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c.txt) | `node_modules/@jridgewell/sourcemap-codec` |
 | `@jridgewell/trace-mapping` | `0.3.31` | MIT | 传递依赖 | [LICENSE](text/769d154fbde32a915af110b1123650bc79f4cbe675acc66e005265bf069c6c6c.txt) | `node_modules/@jridgewell/trace-mapping` |
+| `@napi-rs/canvas-win32-x64-msvc` | `0.1.100` | MIT | 传递依赖 | 仅声明 | `node_modules/@napi-rs/canvas-win32-x64-msvc` |
+| `@napi-rs/canvas` | `0.1.100` | MIT | 传递依赖 | [LICENSE](text/8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6.txt) | `node_modules/@napi-rs/canvas` |
 | `@noxcturnal/noxcturnal-win32-x64-msvc` | `0.2.5` | MIT | 传递依赖 | [LICENSE](text/fcfe57164bb41951a49b3fa329895c1b7750c49dcf1cab3d7d383ca814780248.txt) | `node_modules/@noxcturnal/noxcturnal-win32-x64-msvc` |
 | `@oxc-project/types` | `0.154.0` | MIT | 传递依赖 | [LICENSE](text/95ced5ecf1133fbf41d409b5555c86c344f83f3b019926057ddbc07cfdcc27b3.txt) | `node_modules/@oxc-project/types` |
 | `@pdf-lib/fontkit` | `1.1.1` | MIT | 开发工具 | 仅声明 | `node_modules/@pdf-lib/fontkit` |
@@ -144,6 +146,7 @@
 | `@react-navigation/native` | `7.5.5` | MIT | 直接依赖、Android JS | [LICENSE](text/c3bc4b85acdbcfe7b2ffe3c986dcfc0cc98980c1b98154c87fa5a894acd9ac78.txt) | `node_modules/@react-navigation/native` |
 | `@react-navigation/routers` | `7.6.6` | MIT | Android JS | [LICENSE](text/c3bc4b85acdbcfe7b2ffe3c986dcfc0cc98980c1b98154c87fa5a894acd9ac78.txt) | `node_modules/@react-navigation/routers` |
 | `@sinclair/typebox` | `0.27.12` | MIT | 传递依赖 | [license](text/32fb6556bc84c192f493cbb1503b99f6ee893227a9473290e88699fde9807fd3.txt) | `node_modules/@sinclair/typebox` |
+| `@tesseract.js-data/chi_sim` | `1.0.0` | MIT | 开发工具 | 仅声明 | `node_modules/@tesseract.js-data/chi_sim` |
 | `@types/babel__core` | `7.20.5` | MIT | 传递依赖 | [LICENSE](text/c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383.txt) | `node_modules/@types/babel__core` |
 | `@types/babel__generator` | `7.27.1` | MIT | 传递依赖 | [LICENSE](text/c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383.txt) | `node_modules/@types/babel__generator` |
 | `@types/babel__template` | `7.4.4` | MIT | 传递依赖 | [LICENSE](text/c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383.txt) | `node_modules/@types/babel__template` |
@@ -215,7 +218,7 @@
 | `color-string` | `1.9.1` | MIT | Android JS | [LICENSE](text/8984783ab2478bbee455f0eb6c375b5b62c57c86d4a55f6bf96dfd08e8d48a10.txt) | `node_modules/color-string` |
 | `color` | `4.2.3` | MIT | Android JS | [LICENSE](text/4c0844caafd3db9a4b643ea493558873710f4e9c8b257887ba066e5e80557848.txt) | `node_modules/color` |
 | `commander` | `12.1.0` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/@react-native/community-cli-plugin/node_modules/commander` |
-| `commander` | `2.20.3` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/commander` |
+| `commander` | `2.20.3` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/commander`<br>`node_modules/terser/node_modules/commander` |
 | `commander` | `7.2.0` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/expo-modules-autolinking/node_modules/commander` |
 | `compressible` | `2.0.18` | MIT | 传递依赖 | [LICENSE](text/b6be1b6c4e8c0441448a70fc6517c8d1ad62ad6a614b1fd049f74aa86c8b9820.txt) | `node_modules/compressible` |
 | `compression` | `1.8.2` | MIT | 传递依赖 | [LICENSE](text/23d466b1b134b415b66fa50c6526b4cf3e7b9258554da88d3abb371721e7ce68.txt) | `node_modules/compression` |
@@ -251,7 +254,7 @@
 | `entities` | `4.5.0` | BSD-2-Clause | 传递依赖 | [LICENSE](text/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) | `node_modules/entities` |
 | `error-stack-parser` | `2.1.4` | MIT | 传递依赖 | [LICENSE](text/899da9d991cb211a3642b84e82a9ae0b4b4e44546fd207e34d7d4ec2eb40f420.txt) | `node_modules/error-stack-parser` |
 | `es-errors` | `1.3.0` | MIT | 传递依赖 | [LICENSE](text/5e325595b4ea8cfec3802f545b1def5d7b73e4a5b8e9ba63e32a320f67732292.txt) | `node_modules/es-errors` |
-| `esbuild` | `0.28.2` | MIT | 传递依赖 | [LICENSE.md](text/b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681.txt) | `node_modules/esbuild` |
+| `esbuild` | `0.28.2` | MIT | 开发工具 | [LICENSE.md](text/b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681.txt) | `node_modules/esbuild` |
 | `escalade` | `3.2.0` | MIT | 传递依赖 | [license](text/9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97.txt) | `node_modules/escalade` |
 | `escape-html` | `1.0.3` | MIT | 传递依赖 | [LICENSE](text/255aa557a1f55224ce522f311629c0bf20854740a67955cefd798fbd1d3d1ded.txt) | `node_modules/escape-html` |
 | `escape-string-regexp` | `1.0.5` | MIT | 传递依赖 | [license](text/6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c.txt) | `node_modules/log-symbols/node_modules/escape-string-regexp`<br>`node_modules/ora/node_modules/escape-string-regexp` |
@@ -388,6 +391,7 @@
 | `node-fetch` | `2.7.0` | MIT | 传递依赖 | [LICENSE.md](text/84eaa985e1ef71b8c630e8aba73404c219ff425c6fdb45c62e998b58d4fbdc8e.txt) | `node_modules/node-fetch` |
 | `node-forge` | `1.4.6` | (BSD-3-Clause OR GPL-2.0) | 传递依赖 | [LICENSE](text/f63ff0e4e239244aa79280da2dd4811a0469e5e201caf5cbc0d97c3a1dff8e82.txt) | `node_modules/node-forge` |
 | `node-int64` | `0.4.0` | MIT | 传递依赖 | [LICENSE](text/8f85aab053e268546014761da47630a09886626afbd0d8d440cb2c69611bb8d3.txt) | `node_modules/node-int64` |
+| `node-readable-to-web-readable-stream` | `0.4.2` | MIT | 传递依赖 | [LICENSE.txt](text/d1b111f5a5b6edd4f16268f519d9649c6d99e8791493f12602e0081fa7df2d28.txt) | `node_modules/node-readable-to-web-readable-stream` |
 | `node-releases` | `2.0.71` | MIT | 传递依赖 | [LICENSE](text/3706296ed611888111ceccc1dff4712844dea4bde0b185c82d718c3b69895abe.txt) | `node_modules/node-releases` |
 | `noxcturnal` | `0.2.5` | MIT | 传递依赖 | [LICENSE](text/fcfe57164bb41951a49b3fa329895c1b7750c49dcf1cab3d7d383ca814780248.txt) | `node_modules/noxcturnal` |
 | `npm-package-arg` | `11.0.3` | ISC | 传递依赖 | [LICENSE](text/898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3.txt) | `node_modules/npm-package-arg` |
@@ -408,6 +412,7 @@
 | `path-key` | `3.1.1` | MIT | 传递依赖 | [license](text/48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0.txt) | `node_modules/path-key` |
 | `path-parse` | `1.0.7` | MIT | 传递依赖 | [LICENSE](text/3f4609137f65070541b9214300ea0d640af8192857de0eeb2b03403003d9228a.txt) | `node_modules/path-parse` |
 | `pdf-lib` | `1.17.1` | MIT | 开发工具 | [LICENSE.md](text/f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb.txt) | `node_modules/pdf-lib` |
+| `pdfjs-dist` | `5.6.205` | Apache-2.0 | 开发工具 | [LICENSE](text/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt) | `node_modules/pdfjs-dist` |
 | `picocolors` | `1.1.1` | ISC | 传递依赖 | [LICENSE](text/6582629e2979466878f6014313dcc2f3756c9616148682227ce3063dde310750.txt) | `node_modules/picocolors` |
 | `picomatch` | `2.3.2` | MIT | 传递依赖 | [LICENSE](text/d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9.txt) | `node_modules/jest-util/node_modules/picomatch` |
 | `picomatch` | `4.0.7` | MIT | 传递依赖 | [LICENSE](text/d0cd141b0c322fded5dfad1d4645bb2fedfc05b7321fe1009469638190d59ef9.txt) | `node_modules/picomatch` |
@@ -490,6 +495,7 @@
 | `supports-preserve-symlinks-flag` | `1.0.0` | MIT | 传递依赖 | [LICENSE](text/0f0ca96f50793990031ebc488a38f7292ff70bce8ab6a8e5eeda674abc32ccdf.txt) | `node_modules/supports-preserve-symlinks-flag` |
 | `terminal-link` | `2.1.1` | MIT | 传递依赖 | [license](text/48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0.txt) | `node_modules/terminal-link` |
 | `terser` | `5.51.4` | BSD-2-Clause | 传递依赖 | [LICENSE](text/901d0a7fcaccaae9917d165039c0473c354e5da2e0e94140dde67aad9ffb19da.txt) | `node_modules/terser` |
+| `tesseract.js-core` | `7.0.0` | Apache-2.0 | 开发工具 | [LICENSE](text/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt) | `node_modules/tesseract.js-core` |
 | `throat` | `5.0.0` | MIT | 传递依赖 | [LICENSE](text/e21b0992cd8a2e8bf3e5f2f1b392daccab5d27386fcf2bc25e336c4161b5d1f9.txt) | `node_modules/throat` |
 | `tinyglobby` | `0.2.17` | MIT | 传递依赖 | [LICENSE](text/22c68811e174cbbfb3813d4135918df4f540959c14d872e601d9abe83d3cde8f.txt) | `node_modules/tinyglobby` |
 | `toidentifier` | `1.0.1` | MIT | 传递依赖 | [LICENSE](text/a832d679750e49ab433626ab196350b89964b60eb0d3edd3341887c7d5f4c128.txt) | `node_modules/toidentifier` |

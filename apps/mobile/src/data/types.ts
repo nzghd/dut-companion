@@ -1,3 +1,4 @@
+import type { ContestPreferences } from '../competitions/model';
 import type { Profile } from '@dut/domain';
 
 export type Theme = 'light' | 'dark' | 'system';
@@ -29,6 +30,7 @@ export type TaskInput = Pick<Task, 'title'> &
   >;
 
 export interface Snapshot {
+  competitions: ContestPreferences;
   profile: Profile;
   onboarded: boolean;
   favorites: string[];
@@ -40,9 +42,11 @@ export interface Snapshot {
   theme: Theme;
 }
 
-export type ClearSection = 'all' | 'profile' | 'favorites' | 'recent' | 'steps' | 'tasks' | 'files';
+export type ClearSection =
+  'all' | 'competitions' | 'profile' | 'favorites' | 'recent' | 'steps' | 'tasks' | 'files';
 
 export type Command =
+  | { type: 'competitions'; value: ContestPreferences }
   | { type: 'profile'; profile: Profile }
   | { type: 'theme'; theme: Theme }
   | { type: 'favorite'; key: string; value: boolean }

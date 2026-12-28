@@ -1,3 +1,4 @@
+import { defaults, validatePreferences } from '../competitions/model';
 import { isDate, nextDone, systemClock, taskKey, type Clock } from '@dut/domain';
 import { commitWithReminders, unsupportedReminders, type ReminderScheduler } from './reminders';
 import type { Command, PlanRepository, Snapshot, Task, TaskInput } from './types';
@@ -9,6 +10,7 @@ export interface SnapshotStore {
 
 export function initialSnapshot(): Snapshot {
   return {
+    competitions: defaults(),
     profile: { campus: 'unknown', faculty: null, cohort: null },
     onboarded: false,
     theme: 'system',
@@ -74,6 +76,8 @@ function addTask(state: Snapshot, input: TaskInput, clock: Clock): Snapshot {
 
 function update(state: Snapshot, command: Command, clock: Clock): Snapshot {
   switch (command.type) {
+    case 'competitions':
+      return { ...state, competitions: validatePreferences(command.value) };
     case 'profile':
       return { ...state, profile: command.profile, onboarded: true };
     case 'theme':
@@ -133,6 +137,8 @@ function update(state: Snapshot, command: Command, clock: Clock): Snapshot {
       switch (command.section) {
         case 'all':
           return empty;
+        case 'competitions':
+          return { ...state, competitions: defaults() };
         case 'profile':
           return { ...state, profile: empty.profile, theme: empty.theme, onboarded: false };
         case 'steps':

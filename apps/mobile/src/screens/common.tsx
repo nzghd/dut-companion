@@ -57,6 +57,12 @@ export function EntryLink({
   const status = source && applicability(source, state.profile, today, deadline);
   const favorite = state.favorites.includes(entry);
   let note = type === 'guide' ? '学生经验 · 分步自查' : '课程包 · 原创复习卡';
+  if (type === 'contest') {
+    const { phase, findContest } =
+      require('../competitions/catalogue') as typeof import('../competitions/catalogue');
+    const c = findContest(id);
+    if (c) note = ['赛事库', phase(c, today), c.deadline].filter(Boolean).join(' · ');
+  }
   if (source && status) {
     note = source.publisher;
     if (deadline) note += ' · ' + deadline.deadlineDate + ' 截止';
@@ -149,6 +155,30 @@ export function taskNotice(
   profile: ReturnType<typeof useApp>['state']['profile'],
   today: string,
 ) {
+  if (task.origin?.startsWith('contest:')) {
+    const { findContest, phase } =
+      require('../competitions/catalogue') as typeof import('../competitions/catalogue');
+    const c = findContest(task.origin.slice(8));
+    const missing = !c || !!(task.sourceDate && !c.deadline);
+    const changed = !!(c?.deadline && task.sourceDate && task.sourceDate !== c.deadline);
+    const status = c ? phase(c, today) : null;
+    const scope = status ? { eligible: status === '报名候选', label: status } : null;
+    const hint = missing
+      ? '赛事或截止日期已撤下，保留原记录'
+      : changed
+        ? '索引日期有变，请打开计划确认'
+        : status && status !== '报名候选'
+          ? '赛事状态 · ' + status
+          : '';
+    return {
+      current: c,
+      deadline: c?.deadline ? { deadlineDate: c.deadline } : undefined,
+      scope,
+      missing,
+      changed,
+      hint,
+    };
+  }
   const current = seed.sources.find((s) => s.id === task.sourceId);
   const deadline = seed.deadlines.find((d) => d.id === task.actionId && d.sourceId === task.sourceId);
   const missing = !!(

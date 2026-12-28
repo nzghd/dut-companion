@@ -1,5 +1,5 @@
 {
-  "release": "1.0.1",
+  "release": "1.1.0",
   "replacements": [
     {
       "local": "packages/domain/src/search.ts",
@@ -79,8 +79,8 @@
     }
   ],
   "implemented": {
-    "apps/mobile/modules/card-preview/expo-module.config.json": "ce75ee30ee5f7e6aaa40ac47e4f5624eaf13090c5f9f020261947aacc4331a05",
-    "apps/mobile/modules/card-preview/ios/StudyPage.podspec": "5ee5ae5b46fba6c91ec06d9113dfbef57820aa086a1e5933c80f383bebe52d26",
+    "apps/mobile/modules/card-preview/expo-module.config.json": "9cffa8ef949c49870538108d0a4d1e5d0f09e3987c494cebf425e788cd42db57",
+    "apps/mobile/modules/card-preview/ios/StudyPage.podspec": "b32fb41ef0f1c2f3f34dad3da738429f05c2d0703174381f7f97bbc2056b2075",
     "apps/mobile/modules/card-preview/ios/StudyPageModule.swift": "c3e3384e0db8d579dbe2de3fad99cc356132785531ef9f5b06e4e784111cdcba",
     "apps/mobile/src/materials/StudyPage.ios.tsx": "308cd417250f568cd6c21b1a0208cb78747749d8e5014a25ff5b36ab7ccb9616",
     "apps/mobile/src/materials/StudyPage.tsx": "a069b4c3b326ab9fffc9f1257bb241515df0252facf407fe311f4a84100ab12f",
@@ -110,8 +110,8 @@
       ]
     }
   },
-  "appFiles": 68,
-  "applicationNotices": 69,
+  "appFiles": 82,
+  "applicationNotices": 74,
   "contractSha256": "88fdf9ab4ed745a58381cc18dcdb746159c30696013f6a8901c4730a7304c6aa",
   "checkedDigests": 16
 }

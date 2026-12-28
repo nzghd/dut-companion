@@ -1,3 +1,4 @@
+import { PolicyEvidence } from '../competitions/Detail';
 import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import ExternalLink from 'lucide-react-native/icons/external-link';
@@ -255,6 +256,7 @@ export function SourcePage({ source: s }: { source: Source }) {
         </Section>
       )}
       {s.id === 'idut' && <Entries entries={['source:portal']} />}
+      {s.id === 'mcm27' && <PolicyEvidence contest="mcm27" />}
       <Section title="原文与访问方式">
         <Panel>
           <Row>

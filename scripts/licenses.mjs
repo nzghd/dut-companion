@@ -435,6 +435,40 @@ function appRow({ name, version, license, files: proof }) {
   return { name, version, license, text: texts.join('\n\n') };
 }
 const mobile = appRows.map(appRow);
+const appendix = (p) =>
+  read('third_party/' + p)
+    .toString('utf8')
+    .replace(/\r\n/g, '\n');
+for (const name of ['pdfjs-dist', 'tesseract.js-core']) {
+  if (!mobile.some((row) => row.name === name))
+    mobile.push(appRow(rows.find((row) => row.name === name)));
+}
+mobile.push(
+  {
+    name: 'Adobe GB1 CMaps',
+    version: json('node_modules/pdfjs-dist/package.json').version,
+    license: 'Adobe CMap',
+    text: appendix('offline-reader/Adobe-CMap-LICENSE.txt'),
+  },
+  {
+    name: 'Tesseract chi_sim · 中文离线识别',
+    version: json('node_modules/@tesseract.js-data/chi_sim/package.json').version,
+    license: 'Apache-2.0 · model',
+    text:
+      'Simplified Chinese, tessdata 4.0.0_best_int, Tesseract contributors. Packaged by @tesseract.js-data/chi_sim (MIT metadata). https://github.com/naptha/tessdata\n\n' +
+      appendix('offline-reader/Apache-2.0.txt'),
+  },
+  {
+    name: 'AI Contest Hub · 加速科学 · 算法空间站',
+    version: '2026-12-26',
+    license: '赛事数据来源 · 上游声明',
+    text:
+      '加速科学 (Accelerated Science) · 算法空间站\nhttps://github.com/nhdzTVlxb/ai-contest-hub\n赛事字段经离线筛选及核对，具体以各主办方公告为准。上游代码许可和品牌声明如下。\n\n' +
+      appendix('ai-contest-hub/LICENSE') +
+      '\n' +
+      appendix('ai-contest-hub/NOTICE'),
+  },
+);
 if (!mobile.some((row) => row.name === 'lucide-react-native' && row.text.includes('Cole Bemis')))
   throw Error('Missing Feather attribution');
 const mobilePath = 'apps/mobile/src/licenses.json';
@@ -556,8 +590,8 @@ const top = [
     inherited.length +
     ' 项由父 POM 提供许可声明 | [坐标和声明](licenses/android.md) · [原文件索引](licenses/android.json) |',
   '| 应用内许可 | ' +
-    appRows.length +
-    ' 个 npm 包的原始许可 | [按需加载的数据](../apps/mobile/src/licenses.json) |',
+    mobile.length +
+    ' 项组件与数据来源声明 | [按需加载的数据](../apps/mobile/src/licenses.json) |',
   '',
   '应用内清单包含移动端与内容包的直接依赖、Metro 源映射中出现的包，以及 Gradle 项目和 Expo 本地 Maven 仓库能对应到的 npm 包。该范围也涵盖部分 Web 适配组件。开发工具与更多传递依赖可在上面的完整安装清单查询。',
   '',

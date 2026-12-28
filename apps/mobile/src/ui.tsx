@@ -769,6 +769,7 @@ export function Message({ children, warn = false }: { children: ReactNode; warn?
   );
 }
 export function Page({
+  onBack,
   title,
   right,
   subtitle,
@@ -779,6 +780,7 @@ export function Page({
   testID,
   padded = true,
 }: {
+  onBack?: () => void;
   title?: string;
   right?: ReactNode;
   subtitle?: ReactNode;
@@ -819,7 +821,7 @@ export function Page({
           }}
         >
           <View style={{ flex: 1, minWidth: 44, alignItems: 'flex-start' }}>
-            <ToolbarButton label="返回" icon={ChevronLeft} onPress={() => nav.goBack()} />
+            <ToolbarButton label="返回" icon={ChevronLeft} onPress={onBack ?? (() => nav.goBack())} />
           </View>
           <Txt center size={17} weight="600" heading testID="page-title" style={{ maxWidth: '58%' }}>
             {title}

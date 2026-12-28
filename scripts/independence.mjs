@@ -30,6 +30,7 @@ const map = {
   ],
 };
 const roots = [
+  'scripts/reader',
   'packages/domain/src',
   'packages/content/src',
   'apps/mobile/src',
@@ -40,6 +41,7 @@ const roots = [
 function sources(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((item) => {
     const name = dir + '/' + item.name;
+    if (name === 'apps/mobile/modules/card-preview/android/src/main/assets/dut-reader.js') return []; // built entirely from checked sources and dependencies
     assert(!item.isSymbolicLink(), name);
     return item.isDirectory()
       ? sources(name)
@@ -96,6 +98,7 @@ for (const name of appFiles) {
 }
 assert.deepEqual(json('apps/mobile/modules/card-preview/expo-module.config.json').apple.modules, [
   'StudyPageModule',
+  'PolicyReaderModule',
 ]);
 const notices = json('apps/mobile/src/licenses.json');
 for (const dep of ['expo', 'react', 'react-native', 'lucide-react-native']) {

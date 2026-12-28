@@ -2,6 +2,7 @@ import { approvedUrl, browserMode, type Source } from '@dut/domain';
 
 export type BrowserLauncher = {
   open(source: Source, external?: boolean): Promise<string>;
+  contest(id: string, url: string): Promise<string>;
   copyLink(source: Source): Promise<string>;
   copyText(text: string): Promise<string>;
 };
@@ -22,6 +23,18 @@ export function browserLauncher(deps: {
   }
   return {
     copyText,
+    async contest(id: string, url: string) {
+      const { approvedContestLink } =
+        require('../competitions/catalogue') as typeof import('../competitions/catalogue');
+      if (!approvedContestLink(id, url)) return '链接未经审核，已拦截。';
+      try {
+        if (!(await deps.online())) return '当前离线。联网后可打开赛事原文。';
+        await deps.external(url);
+        return '已请求系统浏览器打开，请在原站核对赛季和报名条件。';
+      } catch {
+        return '未能打开浏览器，可复制链接后重试。';
+      }
+    },
     async copyLink(source) {
       return approvedUrl(source.url, source.kind) ? copyText(source.url) : '链接未经审核，已拦截。';
     },

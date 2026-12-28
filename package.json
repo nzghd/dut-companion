@@ -1,16 +1,17 @@
 {
   "name": "dut-companion",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26"
   },
   "scripts": {
-    "start": "pnpm --filter @dut/mobile start",
-    "android": "pnpm --filter @dut/mobile android",
+    "reader:build": "node scripts/build-reader.mjs",
+    "start": "node scripts/build-reader.mjs && pnpm --filter @dut/mobile start",
+    "android": "node scripts/build-reader.mjs && pnpm --filter @dut/mobile android",
     "ios": "pnpm --filter @dut/mobile ios",
-    "web": "pnpm --filter @dut/mobile web",
+    "web": "node scripts/build-reader.mjs && pnpm --filter @dut/mobile web",
     "content:check": "tsx packages/content/scripts/check.ts",
     "content:official": "tsx packages/content/scripts/official.ts",
     "content:diff": "tsx packages/content/scripts/diff.ts",
@@ -23,17 +24,21 @@
     "trial:dry": "node scripts/trial.mjs --rehearsal",
     "licenses:build": "node scripts/licenses.mjs",
     "test": "tsx --test packages/domain/test/*.test.ts packages/content/test/*.test.ts apps/mobile/test/data/*.test.ts apps/mobile/test/*.test.ts scripts/license-layout.test.mjs",
-    "export:web": "pnpm --filter @dut/mobile exec expo export --platform web --output-dir ../../.work/web --max-workers 3",
-    "export:native": "pnpm --filter @dut/mobile exec expo export --platform android --platform ios --output-dir ../../.work/native --max-workers 3"
+    "export:web": "node scripts/build-reader.mjs && pnpm --filter @dut/mobile exec expo export --platform web --output-dir ../../.work/web --max-workers 3",
+    "export:native": "node scripts/build-reader.mjs && pnpm --filter @dut/mobile exec expo export --platform android --platform ios --output-dir ../../.work/native --max-workers 3"
   },
   "devDependencies": {
     "@pdf-lib/fontkit": "1.1.1",
+    "@tesseract.js-data/chi_sim": "1.0.0",
     "@types/node": "^22.15.0",
     "@types/react": "~19.3.0",
+    "esbuild": "0.28.2",
     "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.6.205",
     "playwright-core": "1.66.1",
     "prettier": "3.10.3",
     "sharp": "0.35.6",
+    "tesseract.js-core": "7.0.0",
     "tsx": "4.23.16",
     "typescript": "~6.0.3"
   }

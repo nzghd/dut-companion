@@ -21,12 +21,18 @@ import { ContentError } from '@dut/content';
 import { load, Runtime, useApp, type Boot, type Routes, type TabId } from './runtime';
 import { Row, Tap, Txt, Stack, useColors } from './ui';
 import { onOpenReminder } from './data/notificationOpen';
-import { Home, Competitions } from './screens/Home';
+import { Home } from './screens/Home';
 
 // Keep secondary screens (PDF rendering, notices and file operations in particular)
 // out of the first render. Metro still puts all required modules in the offline bundle.
 const entries = (): typeof import('./screens/Entries') => require('./screens/Entries');
 const screens = {
+  Competitions: () =>
+    (require('./competitions/Browse') as typeof import('./competitions/Browse')).Browse,
+  CampusRaces: () =>
+    (require('./competitions/CampusRaces') as typeof import('./competitions/CampusRaces')).CampusRaces,
+  Policies: () =>
+    (require('./competitions/Policies') as typeof import('./competitions/Policies')).Policies,
   Editor: () => (require('./screens/Plan') as typeof import('./screens/Plan')).Editor,
   Calendar: () => (require('./screens/Calendar') as typeof import('./screens/Calendar')).Calendar,
   ProfileScreen: () =>
@@ -191,7 +197,9 @@ function Screens() {
               <Root.Screen name="Pdf" getComponent={screens.Pdf} />
               <Root.Screen name="Correct" getComponent={screens.Correct} />
               <Root.Screen name="Privacy" getComponent={screens.Privacy} />
-              <Root.Screen name="Competitions" component={Competitions} />
+              <Root.Screen name="Competitions" getComponent={screens.Competitions} />
+              <Root.Screen name="CampusRaces" getComponent={screens.CampusRaces} />
+              <Root.Screen name="Policies" getComponent={screens.Policies} />
               <Root.Screen name="Licenses" getComponent={screens.Licenses} />
             </>
           )}

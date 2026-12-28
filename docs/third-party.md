@@ -4,10 +4,10 @@
 
 | 范围 | 本次核对 | 明细 |
 | --- | --- | --- |
-| npm 安装 | 582 个安装位置，合并为 526 个包名与版本组合，均在锁文件中找到 | [逐包路径和许可](licenses/npm.md) · [原文件索引](licenses/npm.json) |
+| npm 安装 | 589 个安装位置，合并为 532 个包名与版本组合，均在锁文件中找到 | [逐包路径和许可](licenses/npm.md) · [原文件索引](licenses/npm.json) |
 | Metro | Android release 应用入口，源映射引用 61 个安装位置 | [包名与版本](licenses/runtime.json) |
 | Android 原生 | 8 个项目模块，200 个解析后的 Maven 坐标。5 项由父 POM 提供许可声明 | [坐标和声明](licenses/android.md) · [原文件索引](licenses/android.json) |
-| 应用内许可 | 69 个 npm 包的原始许可 | [按需加载的数据](../apps/mobile/src/licenses.json) |
+| 应用内许可 | 74 项组件与数据来源声明 | [按需加载的数据](../apps/mobile/src/licenses.json) |
 
 应用内清单包含移动端与内容包的直接依赖、Metro 源映射中出现的包，以及 Gradle 项目和 Expo 本地 Maven 仓库能对应到的 npm 包。该范围也涵盖部分 Web 适配组件。开发工具与更多传递依赖可在上面的完整安装清单查询。
 
@@ -15,7 +15,7 @@
 
 - 校园功能的[独立实现与验证](independence.md)和[外部参考记录](references.md)单独列出。
 - Lucide React Native 的许可同时包含 Lucide Icons and Contributors 的 ISC 文本、派生图标名单和 Cole Bemis 的 Feather MIT 声明。应用内保留完整文件。
-- React、React Native、Expo、React Navigation、Zod 等组件按实际安装版本列出。相同字节的许可与声明只在文档目录保留一份，用 SHA-256 区分。共归档 247 个不同的非空文本文件。以下表格列出移动端清单，完整原文可直接打开。
+- React、React Native、Expo、React Navigation、Zod 等组件按实际安装版本列出。相同字节的许可与声明只在文档目录保留一份，用 SHA-256 区分。共归档 251 个不同的非空文本文件。以下表格列出移动端清单，完整原文可直接打开。
 
 | 名称 | 版本 | 包声明 | 收录依据 | 原文 |
 | --- | --- | --- | --- | --- |
@@ -91,14 +91,14 @@
 
 ## 缺口与复核边界
 
-- 463 个 npm 包版本在包根目录提供了可归档的许可或声明文件。2 个版本的完整许可取自 README 末尾。11 个子包引用同仓同版本的主包文本，已在索引标明。另有 50 个包版本只读到声明，没有找到包根目录原文。它们未进入本次应用内清单。
+- 467 个 npm 包版本在包根目录提供了可归档的许可或声明文件。2 个版本的完整许可取自 README 末尾。11 个子包引用同仓同版本的主包文本，已在索引标明。另有 52 个包版本只读到声明，没有找到包根目录原文。它们未进入本次应用内清单。
 - 38 个 Maven 坐标从 JAR、AAR 或 AAR 内的 classes.jar 提取到许可或声明文件。其余条目保留 POM 中的许可声明。归档保留原字节，少量第三方通知可能使用非 UTF-8 编码。
 - 当前清单未核对 iOS 构建产生的 CocoaPods 和系统组件，未从二进制文件推断所有嵌套依赖。课程卡中的字体子集与系统字体不属于 npm 包扫描范围。正式发布前应核对目标平台的最终构建、附带字体和原生库的授权及声明。
-- 清单按本机依赖快照生成。锁文件 SHA-256 为 `19290fdb914e27d1190e87fdcbb01e11911c82f149add80c286bbd045436f472`。源映射只证明该次构建实际引用的包。如果标记为性能测试、跨年测试或未确认入口，请在正式构建完成后重新生成。
+- 清单按本机依赖快照生成。锁文件 SHA-256 为 `855aa156129fa23d8ccea56325c449f3464f36b467e16c2a62f6a64cc622a005`。源映射只证明该次构建实际引用的包。如果标记为性能测试、跨年测试或未确认入口，请在正式构建完成后重新生成。
 
 ### 仅记录许可声明的 npm 版本
 
-`@pdf-lib/fontkit@1.1.1`、`@react-native/debugger-frontend@0.88.2`、`@react-native/normalize-colors@0.74.89`、`@react-native/normalize-colors@0.88.1`、`babel-plugin-react-compiler@1.0.0`、`badgin@1.2.3`、`boolbase@1.0.0`、`fb-dotslash@0.5.8`、`flow-estree@0.327.0`、`flow-estree@0.336.0`、`flow-estree@0.340.0`、`flow-parser@0.327.0`、`flow-parser@0.336.0`、`flow-parser@0.340.0`、`hermes-compiler@260318099.0.5`、`jimp-compact@0.16.1`、`metro-babel-transformer@0.87.4`、`metro-babel-transformer@0.88.2`、`metro-cache-key@0.87.4`、`metro-cache-key@0.88.2`、`metro-cache@0.87.4`、`metro-cache@0.88.2`、`metro-config@0.87.4`、`metro-config@0.88.2`、`metro-core@0.87.4`、`metro-core@0.88.2`、`metro-file-map@0.87.4`、`metro-file-map@0.88.2`、`metro-minify-terser@0.87.4`、`metro-minify-terser@0.88.2`、`metro-resolver@0.87.4`、`metro-resolver@0.88.2`、`metro-runtime@0.87.4`、`metro-runtime@0.88.2`、`metro-source-map@0.87.4`、`metro-source-map@0.88.2`、`metro-symbolicate@0.87.4`、`metro-symbolicate@0.88.2`、`metro-transform-plugins@0.87.4`、`metro-transform-plugins@0.88.2`、`metro-transform-worker@0.87.4`、`metro-transform-worker@0.88.2`、`metro@0.87.4`、`metro@0.88.2`、`ob1@0.87.4`、`ob1@0.88.2`、`react-devtools-core@6.1.5`、`stream-buffers@2.2.0`、`structured-headers@0.4.1`、`tr46@0.0.3`
+`@napi-rs/canvas-win32-x64-msvc@0.1.100`、`@pdf-lib/fontkit@1.1.1`、`@react-native/debugger-frontend@0.88.2`、`@react-native/normalize-colors@0.74.89`、`@react-native/normalize-colors@0.88.1`、`@tesseract.js-data/chi_sim@1.0.0`、`babel-plugin-react-compiler@1.0.0`、`badgin@1.2.3`、`boolbase@1.0.0`、`fb-dotslash@0.5.8`、`flow-estree@0.327.0`、`flow-estree@0.336.0`、`flow-estree@0.340.0`、`flow-parser@0.327.0`、`flow-parser@0.336.0`、`flow-parser@0.340.0`、`hermes-compiler@260318099.0.5`、`jimp-compact@0.16.1`、`metro-babel-transformer@0.87.4`、`metro-babel-transformer@0.88.2`、`metro-cache-key@0.87.4`、`metro-cache-key@0.88.2`、`metro-cache@0.87.4`、`metro-cache@0.88.2`、`metro-config@0.87.4`、`metro-config@0.88.2`、`metro-core@0.87.4`、`metro-core@0.88.2`、`metro-file-map@0.87.4`、`metro-file-map@0.88.2`、`metro-minify-terser@0.87.4`、`metro-minify-terser@0.88.2`、`metro-resolver@0.87.4`、`metro-resolver@0.88.2`、`metro-runtime@0.87.4`、`metro-runtime@0.88.2`、`metro-source-map@0.87.4`、`metro-source-map@0.88.2`、`metro-symbolicate@0.87.4`、`metro-symbolicate@0.88.2`、`metro-transform-plugins@0.87.4`、`metro-transform-plugins@0.88.2`、`metro-transform-worker@0.87.4`、`metro-transform-worker@0.88.2`、`metro@0.87.4`、`metro@0.88.2`、`ob1@0.87.4`、`ob1@0.88.2`、`react-devtools-core@6.1.5`、`stream-buffers@2.2.0`、`structured-headers@0.4.1`、`tr46@0.0.3`
 
 ## 重新生成与检查
 

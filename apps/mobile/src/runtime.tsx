@@ -20,7 +20,9 @@ export type Routes = {
   Licenses: undefined;
   Correct: { entry?: string };
   Pdf: { id: string };
-  Competitions: undefined;
+  Competitions: { query?: string; picked?: string } | undefined;
+  Policies: undefined;
+  CampusRaces: { query?: string; directory?: boolean } | undefined;
 };
 export function useNav() {
   return useNavigation<NativeStackNavigationProp<Routes>>();
@@ -33,6 +35,10 @@ export function load() {
 }
 export function entryTitle(seed: Seed, entry: string) {
   const [type, id] = entry.split(':');
+  if (type === 'contest')
+    return (
+      require('./competitions/catalogue') as typeof import('./competitions/catalogue')
+    ).findContest(id)?.title;
   return (type === 'course' ? seed.courses : type === 'guide' ? seed.guides : seed.sources).find(
     (x) => x.id === id,
   )?.title;

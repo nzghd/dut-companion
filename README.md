@@ -6,7 +6,15 @@
 
 想先看看效果，可以[放大查看五个页面](docs/evidence/M4/screens-light.png)，也可以直接打开[线性代数复习卡](apps/mobile/assets/cards/linear.pdf)或[浏览全部四张卡片](docs/cards.md)。这些内容无需校园账号。要体验搜索、收藏和个人计划，请按下面的步骤在本机运行。
 
-[数据来源与接入说明](docs/integration.md) · [登记的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [复习卡](docs/cards.md) · [第三方许可](docs/third-party.md)
+[数据来源与接入说明](docs/integration.md) · [基础包的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [复习卡](docs/cards.md) · [第三方许可](docs/third-party.md)
+
+## 1.1.0 · 按学院目录找比赛
+
+**首页 → 找比赛 → 按 PDF 找比赛**。可导入本机推免或奖学金竞赛目录，校对比赛名称、级别和证书日期，再看对应赛题、往年通知与原文页码。没有 PDF 也能粘贴名称或直接搜索。详见[用法、规则摘要与验证结果](docs/competitions.md)。
+
+[赛事索引](apps/mobile/src/competitions/catalogue.json)收录 274 条公开赛事与赛题，其中 22 条带补充核验记录。另整理 15 份[大工校方通知参考](apps/mobile/src/competitions/school.ts)。以 2026 年 12 月 26 日的赛事快照为基础，报名状态按北京时间判断，赛季变化须核对原站。名称关联只帮助检索，是否符合推免或奖学金要求仍由学院认定。
+
+![找比赛、交叉筛选与目录依据。演示采用虚构名单](docs/images/contests.png)
 
 ## 本地启动
 

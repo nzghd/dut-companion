@@ -61,6 +61,27 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       return s.historicalExample || (ds.length > 0 && ds.every((d) => d.deadlineDate < today));
     return ds.some((d) => applicability(s, state.profile, today, d).eligible);
   });
+  const races = useMemo(() => {
+    if (!query.trim() || filter === '可加入计划' || filter === '历史通知') return [];
+    const { all, matchesContest, sortRows } =
+      require('../competitions/catalogue') as typeof import('../competitions/catalogue');
+    return sortRows(
+      all.filter(
+        (c) =>
+          matchesContest(c, query) &&
+          (filter !== '已收藏' || state.favorites.includes('contest:' + c.id)),
+      ),
+      '先看近期',
+      today,
+      state.competitions,
+    );
+  }, [filter, query, state.competitions, state.favorites, today]);
+  const campusRaces =
+    filter === '全部' && query.trim()
+      ? (require('../competitions/school') as typeof import('../competitions/school')).schoolMatches(
+          query,
+        )
+      : [];
   const groups = new Map<SearchHit['type'], string[]>();
   const reasons = new Map<string, string>();
   for (const h of shown.slice(0, limit)) {
@@ -76,7 +97,8 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         ))}
       </Row>
       <Sub>
-        {shown.length} 条本地结果{filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
+        {shown.length + races.length + campusRaces.length} 条本地结果
+        {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
       </Sub>
       {Array.from(groups.entries(), ([type, entries]) => (
         <Section title={labels[type]} key={type}>
@@ -90,7 +112,25 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           onPress={() => setLimit((n) => n + 20)}
         />
       )}
-      {!shown.length && (
+      {!!races.length && (
+        <Section
+          title={'赛事库 · ' + races.length}
+          action="进入找比赛"
+          onPress={() => nav.push('Competitions', { query })}
+        >
+          <Entries entries={races.slice(0, 3).map((r) => 'contest:' + r.id)} query={query} />
+        </Section>
+      )}
+      {!!campusRaces.length && (
+        <Panel flat>
+          <Item
+            title={campusRaces[0].source.title}
+            description={'相关校方通知 ' + campusRaces.length + ' 份'}
+            onPress={() => nav.push('CampusRaces', { query })}
+          />
+        </Panel>
+      )}
+      {!shown.length && !races.length && !campusRaces.length && (
         <Panel>
           <Txt weight="600">没有找到匹配内容</Txt>
           <Sub>试试课程简称，或清除筛选后再查。尚未收录的比赛可到竞赛专栏核对。</Sub>
@@ -521,81 +561,6 @@ export function Home() {
           </Txt>
         </>
       )}
-    </Page>
-  );
-}
-export function Competitions() {
-  const { seed, state, today } = useApp();
-  const { query: q, setQuery: setQ, scrollRef } = useListQuery();
-  const [status, setStatus] = useState('全部');
-  const [only, setOnly] = useState(false);
-  const ids = q.trim()
-    ? new Set(
-        search(seed, q)
-          .filter((h) => h.type === 'source')
-          .map((h) => h.id),
-      )
-    : null;
-  const matches = seed.sources
-    .filter(
-      (s) =>
-        s.category === 'notice' &&
-        s.eventYear &&
-        (!ids || ids.has(s.id)) &&
-        (!only || state.favorites.includes('source:' + s.id)),
-    )
-    .map((s) => {
-      const deadlines = seed.deadlines
-        .filter((d) => d.sourceId === s.id)
-        .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
-      const available = deadlines.filter((d) => applicability(s, state.profile, today, d).eligible);
-      const group =
-        s.historicalExample || (deadlines.length && deadlines.every((d) => d.deadlineDate < today))
-          ? '历史通知'
-          : available.length
-            ? '可加入计划'
-            : '待核对';
-      return { s, group, date: available[0]?.deadlineDate || deadlines[0]?.deadlineDate || '9999' };
-    })
-    .filter((x) => status === '全部' || x.group === status)
-    .sort(
-      (a, b) =>
-        Number(b.group === '可加入计划') - Number(a.group === '可加入计划') ||
-        a.date.localeCompare(b.date),
-    );
-  return (
-    <Page title="找比赛" scrollRef={scrollRef}>
-      <Stack gap={8}>
-        <Txt size={24} weight="700" heading>
-          竞赛通知
-        </Txt>
-        <Sub>按校区和北京时间核对。收录至 {seed.asOf}，新通知请看校方专栏。</Sub>
-      </Stack>
-      <SearchBox label="比赛搜索" value={q} onChange={setQ} placeholder="比赛名称、主办方或关键词" />
-      <Row wrap>
-        {['全部', '可加入计划', '待核对', '历史通知'].map((s) => (
-          <Chip label={s} active={s === status} onPress={() => setStatus(s)} key={s} />
-        ))}
-        <Chip label="只看收藏" active={only} onPress={() => setOnly(!only)} />
-      </Row>
-      <Section
-        title={matches.length + ' 条通知'}
-        action="清除筛选"
-        onPress={() => {
-          setOnly(false);
-          setQ('');
-          setStatus('全部');
-        }}
-      >
-        <Entries
-          query={q}
-          entries={matches.map(({ s }) => 'source:' + s.id)}
-          empty="暂无匹配通知，试试清除筛选或查看校方专栏。"
-        />
-      </Section>
-      <Section title="查新与准备">
-        <Entries entries={['source:competitions', 'guide:contest']} />
-      </Section>
     </Page>
   );
 }

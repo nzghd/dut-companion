@@ -10,6 +10,6 @@ Pod::Spec.new do |spec|
   spec.swift_version = '5.9'
   spec.static_framework = true
   spec.source_files = '*.swift'
-  spec.frameworks = 'CoreGraphics', 'UIKit'
+  spec.frameworks = 'CoreGraphics', 'UIKit', 'PDFKit', 'Vision', 'UniformTypeIdentifiers'
   spec.dependency 'ExpoModulesCore'
 end

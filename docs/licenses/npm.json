@@ -1826,6 +1826,32 @@
     "contexts": []
   },
   {
+    "name": "@napi-rs/canvas-win32-x64-msvc",
+    "version": "0.1.100",
+    "license": "MIT",
+    "paths": [
+      "node_modules/@napi-rs/canvas-win32-x64-msvc"
+    ],
+    "files": [],
+    "contexts": []
+  },
+  {
+    "name": "@napi-rs/canvas",
+    "version": "0.1.100",
+    "license": "MIT",
+    "paths": [
+      "node_modules/@napi-rs/canvas"
+    ],
+    "files": [
+      {
+        "source": "node_modules/@napi-rs/canvas/LICENSE",
+        "file": "text/8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6.txt",
+        "sha256": "8802fecf9da4367bc23bcf20b21cc143785fc6c92b152f3fa7fbe6ce08d344d6"
+      }
+    ],
+    "contexts": []
+  },
+  {
     "name": "@noxcturnal/noxcturnal-win32-x64-msvc",
     "version": "0.2.5",
     "license": "MIT",
@@ -2235,6 +2261,18 @@
       }
     ],
     "contexts": []
+  },
+  {
+    "name": "@tesseract.js-data/chi_sim",
+    "version": "1.0.0",
+    "license": "MIT",
+    "paths": [
+      "node_modules/@tesseract.js-data/chi_sim"
+    ],
+    "files": [],
+    "contexts": [
+      "开发工具"
+    ]
   },
   {
     "name": "@types/babel__core",
@@ -3405,11 +3443,17 @@
     "version": "2.20.3",
     "license": "MIT",
     "paths": [
-      "node_modules/commander"
+      "node_modules/commander",
+      "node_modules/terser/node_modules/commander"
     ],
     "files": [
       {
         "source": "node_modules/commander/LICENSE",
+        "file": "text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt",
+        "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
+      },
+      {
+        "source": "node_modules/terser/node_modules/commander/LICENSE",
         "file": "text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt",
         "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
       }
@@ -4008,7 +4052,9 @@
         "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
       }
     ],
-    "contexts": []
+    "contexts": [
+      "开发工具"
+    ]
   },
   {
     "name": "escalade",
@@ -6100,6 +6146,22 @@
     "contexts": []
   },
   {
+    "name": "node-readable-to-web-readable-stream",
+    "version": "0.4.2",
+    "license": "MIT",
+    "paths": [
+      "node_modules/node-readable-to-web-readable-stream"
+    ],
+    "files": [
+      {
+        "source": "node_modules/node-readable-to-web-readable-stream/LICENSE.txt",
+        "file": "text/d1b111f5a5b6edd4f16268f519d9649c6d99e8791493f12602e0081fa7df2d28.txt",
+        "sha256": "d1b111f5a5b6edd4f16268f519d9649c6d99e8791493f12602e0081fa7df2d28"
+      }
+    ],
+    "contexts": []
+  },
+  {
     "name": "node-releases",
     "version": "2.0.71",
     "license": "MIT",
@@ -6410,6 +6472,24 @@
         "source": "node_modules/pdf-lib/LICENSE.md",
         "file": "text/f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb.txt",
         "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
+      }
+    ],
+    "contexts": [
+      "开发工具"
+    ]
+  },
+  {
+    "name": "pdfjs-dist",
+    "version": "5.6.205",
+    "license": "Apache-2.0",
+    "paths": [
+      "node_modules/pdfjs-dist"
+    ],
+    "files": [
+      {
+        "source": "node_modules/pdfjs-dist/LICENSE",
+        "file": "text/0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt",
+        "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
       }
     ],
     "contexts": [
@@ -7820,6 +7900,24 @@
       }
     ],
     "contexts": []
+  },
+  {
+    "name": "tesseract.js-core",
+    "version": "7.0.0",
+    "license": "Apache-2.0",
+    "paths": [
+      "node_modules/tesseract.js-core"
+    ],
+    "files": [
+      {
+        "source": "node_modules/tesseract.js-core/LICENSE",
+        "file": "text/c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt",
+        "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+      }
+    ],
+    "contexts": [
+      "开发工具"
+    ]
   },
   {
     "name": "throat",

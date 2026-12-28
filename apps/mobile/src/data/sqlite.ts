@@ -1,3 +1,4 @@
+import { defaults, validatePreferences } from '../competitions/model';
 import { initialSnapshot, type SnapshotStore } from './repository';
 import type { Snapshot, Task } from './types';
 
@@ -47,11 +48,14 @@ const schemaV2 = `
 
 function migrate(db: Database) {
   const version = db.getAllSync<{ user_version: number }>('PRAGMA user_version')[0].user_version;
-  if (version === 2) return;
-  if (version !== 0 && version !== 1) throw new Error('个人数据来自更新版本，请升级应用后再打开。');
+  if (version === 3) return;
+  if (![0, 1, 2].includes(version)) throw new Error('个人数据来自更新版本，请升级应用后再打开。');
   db.withTransactionSync(() => {
     if (version === 0) db.execSync(schemaV1);
-    db.execSync(schemaV2);
+    if (version < 2) db.execSync(schemaV2);
+    db.execSync(
+      'CREATE TABLE contest_preferences (singleton INTEGER PRIMARY KEY CHECK(singleton = 1), data TEXT NOT NULL); PRAGMA user_version = 3;',
+    );
   });
 }
 
@@ -100,6 +104,8 @@ export function sqliteStore(db: Database): SnapshotStore {
   return {
     load() {
       const state = initialSnapshot();
+      const contests = db.getAllSync<{ data: string }>('SELECT data FROM contest_preferences')[0];
+      if (contests) state.competitions = validatePreferences(JSON.parse(contests.data));
       const prefs = db.getAllSync<Preferences>('SELECT * FROM preferences')[0];
       if (prefs) {
         state.profile = { campus: prefs.campus, faculty: prefs.faculty, cohort: prefs.cohort };
@@ -119,6 +125,11 @@ export function sqliteStore(db: Database): SnapshotStore {
     },
     commit(previous, next) {
       db.withTransactionSync(() => {
+        if (previous.competitions !== next.competitions) {
+          const data = JSON.stringify(next.competitions);
+          if (data === JSON.stringify(defaults())) db.runSync('DELETE FROM contest_preferences');
+          else db.runSync('INSERT OR REPLACE INTO contest_preferences VALUES (1, ?)', data);
+        }
         if (
           previous.profile !== next.profile ||
           previous.theme !== next.theme ||

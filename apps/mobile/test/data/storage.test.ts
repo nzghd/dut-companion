@@ -1,3 +1,6 @@
+import { defaults } from '../../src/competitions/model';
+import { readPolicy } from '../../src/competitions/policy';
+import { findContest, contestTask } from '../../src/competitions/catalogue';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { unlinkSync } from 'node:fs';
@@ -401,7 +404,7 @@ test('M3 A10 SQLite + simulated OS: denied, granted in settings, reschedule, com
   assert.deepEqual(session.reopen().read().tasks, []);
 });
 
-test('M3 A12 SQLite: v1 migration failure rolls back both columns and version; v2 keeps every original row and rejects future versions', async (t) => {
+test('M3 A12 SQLite: v1 migration failure rolls back both columns and version; v3 keeps every original row and rejects future versions', async (t) => {
   const session = fileDatabase(t);
   const db = session.db;
   db.exec(schemaV1);
@@ -432,7 +435,7 @@ test('M3 A12 SQLite: v1 migration failure rolls back both columns and version; v
       .some((row) => row.name === 'originalTitle'),
   );
   const migrated = session.reopen().read();
-  assert.equal(session.db.prepare('PRAGMA user_version').get()?.user_version, 2);
+  assert.equal(session.db.prepare('PRAGMA user_version').get()?.user_version, 3);
   assert.deepEqual(migrated.profile, { campus: 'panjin', faculty: 'future-ai', cohort: 2024 });
   assert.equal(migrated.theme, 'dark');
   assert.deepEqual(migrated.favorites, ['course:linear']);
@@ -490,7 +493,16 @@ test('M3 A14 SQLite: granular reset keeps unrelated records; whole reset leaves 
   await repo.dispatch({ type: 'clear', section: 'all' });
   assert.equal(scheduler.queue.size, 0);
   assert.deepEqual(session.reopen().read(), initialSnapshot());
-  for (const table of ['preferences', 'favorites', 'recent', 'steps', 'cursors', 'tasks', 'files']) {
+  for (const table of [
+    'preferences',
+    'favorites',
+    'recent',
+    'steps',
+    'cursors',
+    'tasks',
+    'files',
+    'contest_preferences',
+  ]) {
     assert.equal(session.db.prepare('SELECT COUNT(*) AS n FROM ' + table).get()?.n, 0, table);
   }
 });
@@ -520,7 +532,7 @@ test('M3 Web fallback: upgrade v1 in place, preserve the chosen alarm time and e
     date: null,
     remindAt: firstAlarm,
   });
-  assert.equal(JSON.parse(data).version, 2);
+  assert.equal(JSON.parse(data).version, 3);
   const [task] = repo.read().tasks;
   assert.equal(task.remindAt, firstAlarm);
   assert.equal(task.reminderStatus, 'unavailable');
@@ -649,4 +661,73 @@ test('M3 A10/A14 SQLite: restore schedules after failed database write or partia
   await repo.dispatch({ type: 'clear', section: 'tasks' });
   assert.equal(scheduler.queue.size, 0);
   assert.deepEqual(session.reopen().read().tasks, []);
+});
+
+test('contest data: v2 → v3 preserves private plans, then persists, deduplicates and removes local catalogues independently', async (t) => {
+  const session = fileDatabase(t);
+  const first = session.open();
+  await first.dispatch({ type: 'add', task: actions[0] });
+  session.db.exec('DROP TABLE contest_preferences; PRAGMA user_version=2');
+  const repo = session.reopen();
+  assert.equal(repo.read().tasks.length, 1);
+  assert.equal(session.db.prepare('PRAGMA user_version').get()?.user_version, 3);
+  const list = readPolicy([{ page: 1, text: '推免竞赛目录\n1. 华为 ICT 大赛', scan: false }]);
+  const value = {
+    ...defaults(),
+    lists: [list],
+    active: list.id,
+    certificate: '2025-10-26',
+    interests: 'CAD、医学',
+  };
+  await repo.dispatch({ type: 'competitions', value });
+  const row = findContest('tianchi-532538')!;
+  const task = contestTask(row, '2026-12-28')!;
+  await Promise.all([repo.dispatch({ type: 'add', task }), repo.dispatch({ type: 'add', task })]);
+  await repo.dispatch({ type: 'favorite', key: task.origin, value: true });
+  const reloaded = session.reopen();
+  assert.deepEqual(reloaded.read().competitions, value);
+  assert.equal(reloaded.read().tasks.length, 2);
+  assert.equal(reloaded.read().tasks[0].originalSourceDate, row.deadline);
+  await assert.rejects(
+    reloaded.dispatch({ type: 'competitions', value: { ...value, active: 'missing' } }),
+  );
+  assert.deepEqual(reloaded.read().competitions, value);
+  const erased = await reloaded.dispatch({ type: 'clear', section: 'competitions' });
+  assert.deepEqual(erased.competitions, defaults());
+  assert.equal(erased.tasks.length, 2);
+  assert.deepEqual(erased.favorites, [task.origin]);
+  assert.equal(session.db.prepare('SELECT count(*) n FROM contest_preferences').get()!.n, 0);
+  await reloaded.dispatch({ type: 'competitions', value });
+  await reloaded.dispatch({ type: 'clear', section: 'all' });
+  assert.deepEqual(session.reopen().read(), initialSnapshot());
+});
+test('contest data: browser upgrades v2 and retains unrelated records on preference removal', async () => {
+  let raw = JSON.stringify({
+    version: 2,
+    state: {
+      ...initialSnapshot(),
+      competitions: undefined,
+      onboarded: true,
+      favorites: ['source:mcm27'],
+    },
+  });
+  const storage = {
+    getItem: () => raw,
+    setItem: (_: string, s: string) => {
+      raw = s;
+    },
+  };
+  const app = webRepository(storage);
+  assert.equal(app.read().competitions.lists.length, 0);
+  const list = readPolicy([{ page: 1, text: '竞赛目录\n1. 自主创新大赛', scan: false }]);
+  await app.dispatch({
+    type: 'competitions',
+    value: { ...defaults(), lists: [list], active: list.id },
+  });
+  assert.equal(JSON.parse(raw).version, 3);
+  const upgraded = webRepository(storage);
+  assert.equal(upgraded.read().competitions.lists[0].rows[0].title, '自主创新大赛');
+  await upgraded.dispatch({ type: 'clear', section: 'competitions' });
+  assert.deepEqual(upgraded.read().favorites, ['source:mcm27']);
+  assert(!raw.includes('自主创新大赛'));
 });
