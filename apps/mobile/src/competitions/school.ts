@@ -1,5 +1,6 @@
-import { parseBeijingTime, type Profile } from '@dut/domain';
-import { compact, type Rule } from './model';
+import { beijingDate, daysBetween, parseBeijingTime, type Profile } from '@dut/domain';
+import { compact, contestText, type Rule } from './model';
+import type { Filter } from './catalogue';
 import type { Source } from '@dut/domain';
 const common = {
   publisher: '大连理工大学创新创业学院',
@@ -67,11 +68,15 @@ export const programming = link(
   '单人校赛。2027 年 1 月 9 日 13:30–17:30 比赛。请提前通过校园网注册 DUT Online Judge 并报名。学校提供比赛电脑。校赛可供集训队选拔参考，不能等同 ICPC 国赛。',
   false,
 );
-export const signUpEnds = parseBeijingTime('2027-01-08', '12:00');
+export const signUpDay = '2027-01-08';
+export const signUpEnds = parseBeijingTime(signUpDay, '12:00');
+function cohortMatches(profile: Profile) {
+  return profile.cohort !== null && profile.cohort >= 2024 && profile.cohort <= 2026;
+}
 export function programmingScope(profile: Profile, now: number) {
   if (now >= signUpEnds) return '报名已截止';
   if (!profile.cohort || profile.campus === 'unknown') return '校区或年级待确认';
-  if (profile.cohort < 2024 || profile.cohort > 2026) return '入学年级不符';
+  if (!cohortMatches(profile)) return '入学年级不符';
   return '校区和年级相符，请确认全日制本科生身份';
 }
 export const schools: CampusReference[] = [
@@ -182,14 +187,38 @@ export function schoolLinks(rule: Rule) {
     }),
   );
 }
+const labels = new Map(schools.map((r) => [r, contestText([r.source.title, ...r.aliases])]));
 export function schoolMatches(q: string) {
   const terms = q
     .split(/[\s,、，]+/)
     .map(compact)
     .filter(Boolean);
   if (terms.some((t) => ['mcm', 'icm', 'mcmicm'].includes(t))) return [];
-  return schools.filter((r) => {
-    const label = compact([r.source.title, ...r.aliases].join(' '));
-    return terms.every((t) => label.includes(t));
+  return schools.filter((r) => terms.every(labels.get(r)!));
+}
+
+export function schoolResults(
+  query: string,
+  options: { profile: Profile; now: number; active: readonly Filter[]; status: string; rules?: Rule[] },
+) {
+  const { profile, now, active, status, rules } = options;
+  const candidates = schoolMatches(query);
+  const linked = rules && new Set(rules.flatMap(schoolLinks));
+  const today = beijingDate(now);
+  return candidates.filter((item) => {
+    if (linked && !linked.has(item)) return false;
+    if (item.source.publishedOn && item.source.publishedOn > today) return false;
+    // Only the programming notice has a verified signup time and scope.
+    const closed = item.historical || (item === programming && now >= signUpEnds);
+    const eligible =
+      item === programming && !closed && profile.campus !== 'unknown' && cohortMatches(profile);
+    const group = closed ? '历史通知' : eligible ? '可加入计划' : '待核对';
+    if (status !== '全部' && group !== status) return false;
+    return active.every((f) => {
+      if (f === '报名候选') return eligible;
+      if (f === '7 天内截止') return eligible && daysBetween(today, signUpDay) <= 7;
+      if (f === '已截止') return closed;
+      return false;
+    });
   });
 }

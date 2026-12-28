@@ -8,6 +8,56 @@ import {
 } from '@dut/domain';
 import type { Task } from './data/types';
 
+/** Show a reminder-only plan on its Beijing day without modifying the saved personal date. */
+export function taskDay(task: Task) {
+  return task.date ?? (task.remindAt === null ? null : beijingDate(task.remindAt));
+}
+
+// An advance reminder is not the time of the event on a later, explicitly chosen day.
+function timeOnDay(task: Task, day: string | null) {
+  const at = task.remindAt;
+  return at !== null && (!task.date || beijingDate(at) === day) ? at : Number.MAX_SAFE_INTEGER;
+}
+
+export function sortTasks(a: Task, b: Task) {
+  const left = taskDay(a);
+  const right = taskDay(b);
+  return (
+    Number(a.done) - Number(b.done) ||
+    (left || 'z').localeCompare(right || 'z') ||
+    timeOnDay(a, left) - timeOnDay(b, right) ||
+    a.title.localeCompare(b.title) ||
+    a.id.localeCompare(b.id)
+  );
+}
+
+export function plansOn(tasks: readonly Task[], day?: string) {
+  return tasks.filter((task) => day === undefined || taskDay(task) === day).sort(sortTasks);
+}
+
+export function pendingDays(tasks: readonly Task[]) {
+  return new Set(
+    tasks
+      .filter((t) => !t.done)
+      .map(taskDay)
+      .filter((day): day is string => !!day),
+  );
+}
+
+export function homePlans(tasks: readonly Task[], today: string) {
+  const next: Task[] = [];
+  const last = addDays(today, 7);
+  let pending = 0;
+  for (const task of tasks) {
+    if (task.done) continue;
+    const day = taskDay(task);
+    if (!day || day < today) pending++;
+    else if (day <= last) next.push(task);
+  }
+  next.sort(sortTasks);
+  return { next, pending };
+}
+
 export const pad = (x: number) => String(x).padStart(2, '0');
 export function parseReminder(date: string, hour: string) {
   // Explicit China offset, only for a user-selected instant. Never supply a notice cutoff time.

@@ -41,6 +41,7 @@ import { LibraryLinks } from '../materials/catalog/Shelf';
 import {
   findFolder,
   findMaterials,
+  searchMaterials,
   isSubject,
   studyKey,
   type StudyFilters,
@@ -107,7 +108,8 @@ export function Library() {
     category: range === '社区目录' ? '目录' : undefined,
   };
   const browse = !q && !count;
-  const results = !browse && type === '全部' ? findMaterials(filter) : [];
+  const { items: results, hint } =
+    !browse && type === '全部' ? searchMaterials(filter) : { items: [], hint: undefined };
   function reset() {
     setQuery('');
     setType('全部');
@@ -181,6 +183,7 @@ export function Library() {
           action="查看全部"
           onPress={() => nav.push('StudyLibrary', filter)}
         >
+          {hint && <Sub>{hint}</Sub>}
           <Entries entries={results.slice(0, 4).map(studyKey)} query={query} />
         </Section>
       )}

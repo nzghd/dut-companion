@@ -221,6 +221,7 @@ import {
   programming,
   schoolLinks,
   schoolMatches,
+  schoolResults,
   signUpEnds,
   schools,
 } from '../src/competitions/school';
@@ -312,4 +313,50 @@ test('four tables, adjacent columns, a continued row and a certificate boundary 
     p.page === 8 ? { ...p, text: p.text.replace(/证书获取时间.*\n/, '') } : p,
   );
   assert.throws(() => readPolicy(missingDate), /证书时间/);
+});
+
+test('程序设计校赛在报名候选、截止日、收录范围和其他筛选间不串场', () => {
+  const options: Parameters<typeof schoolResults>[1] = {
+    profile: { campus: 'lingshui', cohort: 2024, faculty: null },
+    now: Date.parse('2026-12-28T07:30:00+08:00'),
+    active: ['报名候选'],
+    status: '全部',
+  };
+  const results = (overrides: Partial<typeof options> = {}) =>
+    schoolResults('程序设计校赛', { ...options, ...overrides });
+  assert.deepEqual(results(), [programming]);
+  assert.deepEqual(schoolResults('', options), [programming]);
+  assert.deepEqual(results({ status: '可加入计划' }), [programming]);
+  assert.deepEqual(results({ now: signUpEnds - 1 }), [programming]);
+  assert.deepEqual(results({ now: signUpEnds }), []);
+  assert.deepEqual(results({ now: signUpEnds, active: ['已截止'] }), [programming]);
+  assert.deepEqual(results({ active: ['7 天内截止'] }), []);
+  assert.deepEqual(results({ active: ['7 天内截止'], now: Date.parse('2027-01-01T00:00:00+08:00') }), [
+    programming,
+  ]);
+  assert.deepEqual(results({ active: ['7 天内截止'], now: signUpEnds }), []);
+  assert.deepEqual(results({ active: ['报名候选', '有奖金'] }), []);
+  assert.deepEqual(results({ active: ['只看收藏'] }), []);
+  assert.deepEqual(results({ profile: { ...options.profile, cohort: 2023 } }), []);
+  assert.deepEqual(results({ profile: { ...options.profile, campus: 'unknown' } }), []);
+  assert.deepEqual(
+    results({ profile: { ...options.profile, cohort: null }, status: '待核对', active: [] }),
+    [programming],
+  );
+  assert.deepEqual(results({ rules: [] }), []);
+  assert.deepEqual(results({ rules: [{ title: '程序设计校赛', page: 1 }] }), [programming]);
+  assert.deepEqual(schoolResults('蓝桥杯', options), []);
+  assert.deepEqual(results({ now: Date.parse('2026-12-10T12:00:00+08:00') }), []);
+});
+
+test('ACM 不跨词、跨字段或在其他英文单词内命中，保留真实组织名和校赛别名', () => {
+  const cardiac = all.find((c) => c.title.includes('Cardiac MRI'))!;
+  assert(cardiac);
+  assert(!matchesContest(cardiac, 'ACM'));
+  assert(matchesContest(cardiac, 'Cardiac MRI'));
+  assert(!matchesContest({ ...cardiac, id: 'unit-example', title: 'AC', org: 'M' }, 'ACM'));
+  assert(!matchesContest({ ...cardiac, id: 'unit-fake', title: 'Macmillan Press' }, 'ACM'));
+  assert(all.filter((x) => matchesContest(x, 'ＡＣＭ')).some((x) => x.org?.includes('ACM SIG')));
+  assert.deepEqual(schoolMatches('acm'), [programming]);
+  assert.deepEqual(schoolMatches('ACM 集训队'), [programming]);
 });

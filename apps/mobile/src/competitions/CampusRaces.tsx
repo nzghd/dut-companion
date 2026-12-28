@@ -24,6 +24,7 @@ import {
 } from '../ui';
 import { Entries } from '../screens/common';
 import { launcher } from '../platform/browse';
+import { useSchoolTime } from './useSchoolTime';
 import { activeList, compact, type Rule } from './model';
 import { ruleLabel, summaryFor, visibleScope } from './policy';
 import {
@@ -40,12 +41,7 @@ function Official({ item }: { item: CampusReference }) {
   const nav = useNav();
   const { source } = item;
   const isCpc = item === programming;
-  const [now, setNow] = useState(() => clock.now());
-  useEffect(() => {
-    if (!isCpc || now >= signUpEnds) return;
-    const t = setTimeout(() => setNow(clock.now()), Math.min(60000, signUpEnds - now + 20));
-    return () => clearTimeout(t);
-  }, [isCpc, now, clock]);
+  const now = useSchoolTime(isCpc);
   const scope = programmingScope(state.profile, now);
   return (
     <Stack gap={8}>
@@ -82,7 +78,7 @@ function Official({ item }: { item: CampusReference }) {
             kind="soft"
             onPress={() => {
               if (clock.now() >= signUpEnds) {
-                setNow(clock.now());
+                notify('报名已截止');
                 return;
               }
               nav.push('Editor', {
@@ -181,7 +177,8 @@ export function CampusRaces({ route }: NativeStackScreenProps<Routes, 'CampusRac
   useEffect(() => {
     setQuery(route.params?.query || '');
   }, [route.params?.query, setQuery]);
-  const pages = schoolMatches(query);
+  const [only, setOnly] = useState(route.params?.only);
+  const pages = schoolMatches(query).filter((r) => !only || only.includes(r.source.id));
   const priority = (r: Rule) => (result?.linked.has(r) ? 0 : schoolLinks(r).length ? 1 : 2);
   const records = (result?.rows || [])
     .filter((r) => {
@@ -226,6 +223,7 @@ export function CampusRaces({ route }: NativeStackScreenProps<Routes, 'CampusRac
             setQuery(value);
           }}
         />
+        {only && <Button kind="link" label="取消上页筛选" onPress={() => setOnly(undefined)} />}
         {policy && (
           <Row wrap gap={6}>
             {['全部', '有关联', '校方参考', '待查找'].map((f) => (

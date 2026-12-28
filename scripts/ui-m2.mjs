@@ -53,7 +53,7 @@ try {
   await click('清除筛选');
   await see('2027 年美赛大工报名通知');
   await click('全部通知');
-  await see('1 条通知');
+  await see('1 条通知 · 15 份校方参考');
   await click('收起通知');
   await click('返回');
   await tap('campus');

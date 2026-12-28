@@ -20,7 +20,7 @@ import {
   type Source,
 } from '@dut/domain';
 import { entryTitle, useNav, useApp } from '../runtime';
-import { reminderLabel, reminderFields, shortDay } from '../schedule';
+import { taskDay, reminderLabel, reminderFields, shortDay } from '../schedule';
 import type { Task } from '../data/types';
 import {
   useSingleColumn,
@@ -392,29 +392,30 @@ export function PlanRow({ task, compact = false }: { task: Task; compact?: boole
   const { state, commit, seed, today } = useApp();
   const nav = useNav();
   const { hint } = taskNotice(task, seed, state.profile, today);
-  const overdue = !task.done && task.date && task.date < today;
-  const date = task.date === today ? '今天' : task.date || '未定日期';
+  const day = taskDay(task);
+  const overdue = !task.done && day && day < today;
+  const date = day === today ? '今天' : day || '未定日期';
   const status = task.done ? '已完成' : overdue ? '已逾期' : '待办';
-  const days = task.date ? daysBetween(today, task.date) : null;
+  const days = day ? daysBetween(today, day) : null;
   const narrow = useSingleColumn();
   const reminder = task.remindAt !== null ? reminderFields(task.remindAt) : null;
-  const timed = !!reminder && reminder.day === task.date && !task.done && !overdue;
+  const timed = !!reminder && reminder.day === day && !task.done && !overdue;
   const unavailable =
     task.remindAt !== null &&
     !task.done &&
     ['denied', 'unavailable', 'failed'].includes(task.reminderStatus);
   const colors = useColors();
   const relative =
-    task.date && days !== null && days >= 0
+    day && days !== null && days >= 0
       ? days === 0
         ? '今天'
         : days === 1
           ? '明天'
           : days < 7
-            ? '周' + '一二三四五六日'[mondayIndex(task.date)]
-            : task.date.startsWith(today.slice(0, 4))
-              ? shortDay(task.date)
-              : task.date
+            ? '周' + '一二三四五六日'[mondayIndex(day)]
+            : day.startsWith(today.slice(0, 4))
+              ? shortDay(day)
+              : day
       : date;
   const when = task.done
     ? '已完成'
@@ -523,7 +524,4 @@ export function Plans({
       ))}
     </Panel>
   );
-}
-export function sortTasks(a: Task, b: Task) {
-  return Number(a.done) - Number(b.done) || (a.date || 'z').localeCompare(b.date || 'z');
 }

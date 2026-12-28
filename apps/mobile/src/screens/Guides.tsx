@@ -17,6 +17,7 @@ import Plus from 'lucide-react-native/icons/plus';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import { type Guide } from '@dut/domain';
 import { useApp, useNav } from '../runtime';
+import { resumeStep, stepPlan } from '../guideProgress';
 import {
   Favorite,
   CatalogItem,
@@ -95,7 +96,7 @@ export function Guides() {
         {guides.map((g, i) => {
           const [tag, Icon] = kinds[g.id as keyof typeof kinds] ?? ['指南', Compass];
           const done = g.steps.filter((s) => state.steps.includes(s.id)).length;
-          const step = g.steps.find((s) => s.id === state.cursors[g.id]);
+          const step = state.cursors[g.id] || done ? resumeStep(g, state) : undefined;
           const all = done === g.steps.length;
           return (
             <React.Fragment key={g.id}>
@@ -154,16 +155,23 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
   const c = useColors();
   const pos = useRef<Record<string, number>>({});
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const [current, setCurrent] = useState(
-    g.steps.find((s) => s.id === state.cursors[g.id])?.id ??
-      g.steps.find((s) => !state.steps.includes(s.id))?.id ??
-      g.steps[0].id,
-  );
+  const [current, setCurrent] = useState(() => resumeStep(g, state).id);
+  const [kept, setKept] = useState<string[]>([]);
+  const [savingPlan, setSavingPlan] = useState(false);
   const entry = 'guide:' + g.id;
   const selected = g.steps.find((s) => s.id === current) ?? g.steps[0];
   const selectedIndex = g.steps.indexOf(selected);
   const doneCount = g.steps.filter((s) => state.steps.includes(s.id)).length;
-  const existing = state.tasks.find((t) => t.actionId === 'step-' + selected.id && t.origin === entry);
+  const existing = stepPlan(state.tasks, g.id, selected.id);
+  async function completePlan(id: string) {
+    if (savingPlan) return;
+    setSavingPlan(true);
+    try {
+      await commit({ type: 'done', id, done: true }, '已完成关联计划');
+    } finally {
+      setSavingPlan(false);
+    }
+  }
   function select(stepId: string, move = true) {
     setCurrent(stepId);
     void commit({ type: 'cursor', guideId: g.id, stepId });
@@ -237,7 +245,7 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
             }}
           />
         </View>
-        <Sub>当前第 {selectedIndex + 1} 步 · 勾选不代表校方确认，也不影响已建计划。</Sub>
+        <Sub>当前第 {selectedIndex + 1} 步 · 自查仅供个人记录，关联计划需单独确认。</Sub>
       </Stack>
       {g.id === 'recommend' && (
         <Message>本院推荐看入学年级，目标院校接收看招生年度。历史示例只用于查找出处。</Message>
@@ -259,6 +267,10 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
                   done={done}
                   onPress={() => {
                     setCurrent(step.id);
+                    if (done) {
+                      const plan = stepPlan(state.tasks, g.id, step.id);
+                      if (plan) setKept((ids) => ids.filter((id) => id !== plan.id));
+                    }
                     void commit({ type: 'step', stepId: step.id, guideId: g.id, done: !done });
                   }}
                 />
@@ -289,6 +301,29 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
               {active && (
                 <Stack gap={13} style={{ paddingHorizontal: 16, paddingBottom: 15 }}>
                   <Line />
+                  {done && existing && !existing.done && !kept.includes(existing.id) && (
+                    <Stack gap={6}>
+                      <Txt weight="600">同时完成关联计划“{existing.title}”吗？</Txt>
+                      {existing.remindAt !== null && (
+                        <Sub>完成计划会取消它的提醒。撤销自查不会重新开启提醒。</Sub>
+                      )}
+                      <Row wrap gap={6}>
+                        <Button
+                          kind="soft"
+                          label="同时完成计划"
+                          disabled={savingPlan}
+                          onPress={() => void completePlan(existing.id)}
+                        />
+                        <Button
+                          kind="link"
+                          label="保留待办"
+                          disabled={savingPlan}
+                          onPress={() => setKept((ids) => [...ids, existing.id])}
+                        />
+                      </Row>
+                    </Stack>
+                  )}
+                  {existing?.done && <Sub>关联计划已完成，可在“查看计划”中单独撤销。</Sub>}
                   <Txt>{step.hint}</Txt>
                   <Txt weight="600" size={15}>
                     核对出处

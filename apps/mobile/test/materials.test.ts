@@ -6,6 +6,7 @@ import {
   allMaterials,
   findMaterial,
   findMaterials,
+  searchMaterials,
   findFolder,
   materialUrl,
   studyKey,
@@ -181,4 +182,50 @@ test('study launcher: only compiled IDs dispatch externally. Offline, forged IDs
   await client.study('net-ip');
   assert.deepEqual(requests, [url]);
   assert.equal(approvedUrl(url, 'community'), false);
+});
+
+test('资料库按整题优先、汉字和缩写拆分，精确标题可定位全部条目', () => {
+  for (const item of allMaterials)
+    assert.equal(findMaterials({ query: item.title })[0]?.id, item.id, item.title);
+  const ids = (query: string) => findMaterials({ query }).map((x) => x.id);
+  assert.deepEqual(ids('IP计算'), ids('IP 计算'));
+  assert.deepEqual(ids('ＩＰ计算'), ids('IP 计算'));
+  assert(ids('IP计算').includes('practice-ip'));
+  assert.deepEqual(ids('计网ＩＰ'), ids('计网 IP'));
+  assert.equal(ids('高数期末').length, ids('高数').length);
+  for (const query of [
+    '线代救命',
+    '线代速成',
+    '线性代数期末重点',
+    '线代挂科怎么办？',
+    '线代 期末 复习',
+  ]) {
+    const results = findMaterials({ query });
+    assert.equal(results[0].id, 'lin-review');
+    assert(results.every((x) => x.subject === 'linear'));
+  }
+  assert.deepEqual(ids('线代量子物理救命'), []);
+  assert.deepEqual(ids('不存在的课程往年题'), []);
+});
+
+test('没有历年真题时明示替代资料，不突破课程、来源、收藏和类型限制', () => {
+  for (const query of ['线代往年题', '线性代数历年期末试卷', '线代 期末真题', '线代历年真题及答案']) {
+    const { items, hint } = searchMaterials({ query });
+    assert.match(hint ?? '', /暂未收录.*真题/);
+    assert(items.length && items.every((x) => x.subject === 'linear'));
+    assert.deepEqual(findMaterials({ query, subject: 'net' }), []);
+    assert.deepEqual(
+      findMaterials({ query, savedOnly: true }, ['study:lin-review', 'study:net-ip']).map((x) => x.id),
+      ['lin-review'],
+    );
+    assert(
+      findMaterials({ query, channel: '原创', category: '习题' }).every(
+        (x) => x.channel === '原创' && x.category === '习题',
+      ),
+    );
+    assert.equal(searchMaterials({ query, savedOnly: true }).hint, undefined);
+  }
+  assert.match(searchMaterials({ query: '高数期末' }).hint ?? '', /同课复习资料/);
+  assert.equal(searchMaterials({ query: '线代期末重点' }).hint, undefined);
+  assert.equal(searchMaterials({ query: '成绩单' }).items.length, 0);
 });

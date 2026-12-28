@@ -7,7 +7,7 @@ function subject(title: string, group: Group, ...aliases: string[]) {
 
 // Navigation topics are not class IDs. Keep the label supplied by each repository on its own record.
 export const subjects = {
-  linear: subject('线性代数', sections[0], '线代', '线性代数A', '线代A'),
+  linear: subject('线性代数', sections[0], '线代', '线性代数A', '线代A', 'Linear Algebra'),
   calculus: subject(
     '高等数学',
     sections[0],
@@ -17,6 +17,11 @@ export const subjects = {
     '高数',
     '高等数学A2',
     '高数上',
+    '高数下',
+    '高等数学上',
+    '高等数学下',
+    '微积分',
+    'Calculus',
   ),
   prob: subject(
     '概率与统计',
@@ -32,8 +37,8 @@ export const subjects = {
   matrix: subject('矩阵与数值计算', sections[0], '数值分析', '矩阵计算', '计算方法'),
   optim: subject('优化方法', sections[0], '最优化', '优化理论'),
   os: subject('操作系统', sections[1], 'OS', '操统'),
-  net: subject('计算机网络', sections[1], '计网', '网络原理', 'Computer Networking'),
-  db: subject('数据库系统', sections[1], '数据库', 'DBMS', '数据库原理'),
+  net: subject('计算机网络', sections[1], '计网', '计算机网', '网络原理', 'Computer Networking'),
+  db: subject('数据库系统', sections[1], '数据库', 'DBMS', '数据库原理', '数据库概论'),
   algo: subject('算法设计与分析', sections[1], '算法分析与设计', '算法'),
   oop: subject('面向对象程序设计', sections[1], '面向对象', 'OOP'),
   engineering: subject('软件工程', sections[1], '软工', '软件工程概论'),

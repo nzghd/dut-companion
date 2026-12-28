@@ -29,7 +29,7 @@ export type Routes = {
   Pdf: { id: string };
   Competitions: { query?: string; picked?: string } | undefined;
   Policies: undefined;
-  CampusRaces: { query?: string; directory?: boolean } | undefined;
+  CampusRaces: { query?: string; directory?: boolean; only?: string[] } | undefined;
 };
 export function useNav() {
   return useNavigation<NativeStackNavigationProp<Routes>>();
