@@ -4,7 +4,12 @@ const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright-core');
 const { readPolicy, summaryFor } = require('../apps/mobile/src/competitions/policy.ts');
-const { defaults, MAX_PDF, validatePreferences } = require('../apps/mobile/src/competitions/model.ts');
+const {
+  defaults,
+  MAX_PDF,
+  savePolicy,
+  validatePreferences,
+} = require('../apps/mobile/src/competitions/model.ts');
 const { schoolLinks } = require('../apps/mobile/src/competitions/school.ts');
 const { all, phase, updated } = require('../apps/mobile/src/competitions/catalogue.ts');
 const date = '2026-12-28';
@@ -71,6 +76,8 @@ async function run() {
       }
       const draft = readPolicy(result.pages);
       const [list] = validatePreferences({ ...defaults(), active: draft.id, lists: [draft] }).lists;
+      const original = savePolicy(defaults(), draft, '');
+      assert.deepEqual(savePolicy(original, { ...draft, id: 'repeat' }, ''), original);
       const summary = { kind: list.kind, pages: list.pages, scanPages: list.scans, all: count(list) };
       assert.equal(summary.all.byName, 3);
       assert.equal(summary.all.records, 14);

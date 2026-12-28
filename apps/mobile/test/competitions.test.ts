@@ -17,7 +17,13 @@ import {
   updated,
   contestTask,
 } from '../src/competitions/catalogue';
-import { applicableRows, defaults, validatePreferences, type Rule } from '../src/competitions/model';
+import {
+  applicableRows,
+  defaults,
+  savePolicy,
+  validatePreferences,
+  type Rule,
+} from '../src/competitions/model';
 import { readPolicy, summaryFor, visibleScope } from '../src/competitions/policy';
 import { browserLauncher } from '../src/platform/policy';
 
@@ -146,6 +152,34 @@ test('generic policy import: use actual content, keep only named entries, reject
   assert(!JSON.stringify(custom).includes('https'));
   assert.equal(summaryFor(custom, '').ids.size, 1);
 });
+test('identical imports after storage retain one ID, while changes in scope, edits or level need a new name', () => {
+  const fresh = {
+    ...doc,
+    rows: [{ title: '华为 ICT 大赛', level: 'A', section: '表 1', number: 1, page: 1, scan: true }],
+  };
+  const first = savePolicy(defaults(), fresh, '');
+  const incoming = { ...fresh, id: 'second' };
+  const again = savePolicy(first, incoming, '2025-10-26');
+  assert.deepEqual(again.lists, first.lists);
+  assert.equal(again.active, first.active);
+  assert.equal(again.certificate, '2025-10-26');
+  assert.throws(() => savePolicy(first, { ...incoming, faculty: 'math' }, ''), /同名/);
+  assert.throws(
+    () => savePolicy(first, { ...incoming, rows: [{ ...incoming.rows[0], level: 'B' }] }, ''),
+    /同名/,
+  );
+  const edited = savePolicy(
+    first,
+    { ...fresh, rows: [{ ...fresh.rows[0], title: '示例竞赛', edited: true }] },
+    '',
+  );
+  assert.throws(() => savePolicy(edited, incoming, ''), /同名/);
+  const two = savePolicy(edited, { ...incoming, label: '另一份' }, '');
+  assert.equal(two.lists.length, 2);
+  assert.throws(() => savePolicy(two, { ...two.lists[0], label: first.lists[0].label }, ''), /同名/);
+  assert.equal(first.lists[0].rows[0].title, '华为 ICT 大赛');
+});
+
 test('policy state: bounded schema drops embedded text and links, malformed dates, duplicated IDs and orphaned selections fail', () => {
   const source = {
     ...doc,

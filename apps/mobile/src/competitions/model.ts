@@ -89,6 +89,32 @@ export function applicableRows(list: Policy, date: string) {
 
 // Enforce the same bounded, text-only schema after native/web reopens. No
 // document blobs, paths, link targets or unreviewed page text belong here.
+/** Canonicalize both inputs before comparing them. The PDF parser and local
+ * store intentionally construct fields in different orders. A re-import may
+ * reuse the saved ID but cannot overwrite manual edits or a different scope. */
+export function savePolicy(
+  pref: ContestPreferences,
+  draft: Policy,
+  certificate: string,
+): ContestPreferences {
+  const old = validatePreferences(pref);
+  const duplicate = old.lists.find(
+    (p) => p.id !== draft.id && p.label === draft.label && p.purpose === draft.purpose,
+  );
+  if (duplicate && old.lists.some((p) => p.id === draft.id))
+    throw Error('已有同名目录，请使用不同的名字。');
+  const [list] = validatePreferences({
+    ...defaults(),
+    lists: [{ ...draft, id: duplicate?.id ?? draft.id }],
+  }).lists;
+  if (duplicate && JSON.stringify(duplicate) !== JSON.stringify(list)) {
+    throw Error('已有同名目录，请区分名称，或在原目录中编辑。');
+  }
+  const lists = [list, ...old.lists.filter((p) => p.id !== list.id)];
+  if (lists.length > MAX_LISTS) throw Error('已存 8 份目录，移除不用的目录后可继续导入。');
+  return validatePreferences({ ...old, certificate, active: list.id, lists });
+}
+
 export function validatePreferences(v: ContestPreferences) {
   function check(ok: unknown): asserts ok {
     if (!ok) throw Error('竞赛目录记录无效，原有记录已保留。');

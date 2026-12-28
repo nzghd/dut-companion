@@ -27,7 +27,15 @@ import {
   useColors,
   useListQuery,
 } from '../ui';
-import { compact, MAX_LISTS, MAX_ROWS, purposes, type Policy, type Rule } from './model';
+import {
+  compact,
+  savePolicy,
+  MAX_ROWS,
+  purposes,
+  type Policy,
+  type Rule,
+  type ContestPreferences,
+} from './model';
 import { pickPages } from './reader';
 import { readPolicy, summaryFor, notes, ruleLabel, visibleScope } from './policy';
 
@@ -120,24 +128,14 @@ function Review({
     if (hasDates && date && !isDate(date))
       return setError('请填写有效的证书日期，或留空查看各时期目录。');
     const list = { ...draft, label: draft.label.trim(), cohort: year ? Number(year) : null };
-    const duplicate = pref.lists.find(
-      (p) => p.label === list.label && p.purpose === list.purpose && p.id !== list.id,
-    );
-    if (duplicate && JSON.stringify(duplicate.rows) !== JSON.stringify(list.rows))
-      return setError('已有同名目录，请区分名称，或在原目录中编辑。');
-    if (duplicate && pref.lists.some((item) => item.id === draft.id))
-      return setError('已有同名目录，请使用不同的名字。');
-    if (duplicate) list.id = duplicate.id;
-    const lists = [list, ...pref.lists.filter((p) => p.id !== list.id)];
-    if (lists.length > MAX_LISTS) return setError('已存 8 份目录，移除不用的目录后可继续导入。');
+    let value: ContestPreferences;
+    try {
+      value = savePolicy(pref, list, hasDates ? date : pref.certificate);
+    } catch (e) {
+      return setError(e instanceof Error ? e.message : '目录信息有误，请检查后重试。');
+    }
     setBusy(true);
-    const ok = await commit(
-      {
-        type: 'competitions',
-        value: { ...pref, certificate: hasDates ? date : pref.certificate, active: list.id, lists },
-      },
-      '已按所选目录查找',
-    );
+    const ok = await commit({ type: 'competitions', value }, '已按所选目录查找');
     if (ok) onDone();
     else {
       setError('未保存，请检查可用空间后重试。');
