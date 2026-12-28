@@ -47,7 +47,7 @@ import {
   type Filter,
 } from './catalogue';
 import { summaryFor, visibleScope } from './policy';
-import { directory, programming, schoolResults, signUpEnds } from './school';
+import { directory, programming, programmingStatus, schoolResults, signUpEnds } from './school';
 import { useSchoolTime } from './useSchoolTime';
 const groups = [
   ['报名', ['报名候选', '7 天内截止', '预告', '需晋级', '时间待核', '练习评测', '已截止']],
@@ -322,7 +322,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
   );
   const shortcuts: Filter[] = ['报名候选', '7 天内截止', '有奖金'];
   const now = useSchoolTime();
-  const campusRefs = schoolResults(q, {
+  const { matches: campusRefs, needsProfile } = schoolResults(q, {
     profile: state.profile,
     now,
     active,
@@ -331,8 +331,9 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
   });
   const showSchool =
     active.every((f) => ['只看收藏', '报名候选', '7 天内截止', '已截止'].includes(f)) &&
-    (!!campus.length || !!campusRefs.length || !!q || status !== '全部');
+    (needsProfile || !!campus.length || !!campusRefs.length || !!q || status !== '全部');
   const schoolCount = showSchool ? campus.length + campusRefs.length : 0;
+  const hasSchoolNotice = schoolCount > 0 || needsProfile;
   const narrowed = localOnly || active.length > 0 || status !== '全部';
   const programmingOnly = campusRefs.length === 1 && campusRefs[0] === programming;
   function reset() {
@@ -367,9 +368,12 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
         title={q || programmingOnly ? campusRefs[0].source.title : '校内选拔与报名'}
         description={
           programmingOnly
-            ? now >= signUpEnds
-              ? '报名已截止 · 查看校方原文'
-              : '1 月 8 日 12:00 截止 · 需核对全日制本科生身份'
+            ? {
+                closed: '报名已截止 · 查看校方原文',
+                outside: '入学年级不符 · 查看校方原文',
+                incomplete: '1 月 8 日 12:00 截止 · 还需确认校区或入学年级',
+                candidate: '1 月 8 日 12:00 截止 · 需核对全日制本科生身份',
+              }[programmingStatus(state.profile, now)]
             : q
               ? '相关校方资料 ' + campusRefs.length + ' 份'
               : (now < signUpEnds && campusRefs.includes(programming) ? '含程序设计校赛等 ' : '共 ') +
@@ -586,7 +590,14 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
                     <Txt heading weight="700" size={18}>
                       竞赛通知
                     </Txt>
-                    <Sub>{schoolCount} 条通知</Sub>
+                    <Sub>
+                      {[
+                        schoolCount || !needsProfile ? schoolCount + ' 条通知' : '',
+                        needsProfile ? '校赛待核对' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Sub>
                   </Row>
                   {(!!q || status !== '全部') && (
                     <Row wrap gap={7}>
@@ -600,7 +611,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
                       ))}
                     </Row>
                   )}
-                  {(campus.length > 0 || !schoolRow) && (
+                  {(campus.length > 0 || !hasSchoolNotice) && (
                     <Entries
                       entries={campus.map(({ s }) => 'source:' + s.id)}
                       query={q}
@@ -613,12 +624,29 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
                 </Stack>
               )}
               {showSchool && schoolRow && <Panel flat>{schoolRow}</Panel>}
+              {needsProfile && (
+                <Panel flat>
+                  <Item
+                    title={programming.source.title}
+                    description="1 月 8 日 12:00 截止 · 还需确认校区或入学年级"
+                    label="待核对的校赛"
+                    icon={School}
+                    iconTone="teal"
+                    onPress={() => nav.push('CampusRaces', { query: q, only: [programming.source.id] })}
+                  />
+                  <Line inset={16} />
+                  <Row wrap style={{ paddingHorizontal: 16, paddingVertical: 8 }}>
+                    <Sub>暂不计入报名候选</Sub>
+                    <Button kind="link" label="补充校园偏好" onPress={() => nav.push('Profile')} />
+                  </Row>
+                </Panel>
+              )}
             </>
           )}
           <Stack gap={7}>
             <Row wrap style={{ justifyContent: 'space-between' }}>
-              {showRows && schoolCount > 0 && !rows.length ? (
-                <Sub>已匹配校方通知，暂无其他赛题</Sub>
+              {showRows && hasSchoolNotice && !rows.length ? (
+                <Sub>{schoolCount ? '已匹配校方通知，暂无其他赛题' : '暂无其他匹配的赛题'}</Sub>
               ) : (
                 <Txt heading weight="700" size={18}>
                   {showRows ? '赛事库 · ' + rows.length : '校内通知筛选'}
@@ -630,7 +658,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
                 <Button kind="link" label="清除筛选" onPress={reset} />
               )}
             </Row>
-            {showRows && (!schoolCount || !!rows.length) && (
+            {showRows && (!hasSchoolNotice || !!rows.length) && (
               <Sub>
                 {updated} 索引 ·{' '}
                 {active.length || q || localOnly ? order : '全库 ' + candidateTotal + ' 条报名候选'}
@@ -650,7 +678,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
                 ))}
               </Stack>
             ) : null}
-            {showRows && !rows.length && !schoolCount && (
+            {showRows && !rows.length && !hasSchoolNotice && (
               <Panel>
                 <Txt weight="600">未找到匹配的赛题</Txt>
                 <Sub>

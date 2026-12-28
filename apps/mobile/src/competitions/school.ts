@@ -70,14 +70,19 @@ export const programming = link(
 );
 export const signUpDay = '2027-01-08';
 export const signUpEnds = parseBeijingTime(signUpDay, '12:00');
-function cohortMatches(profile: Profile) {
-  return profile.cohort !== null && profile.cohort >= 2024 && profile.cohort <= 2026;
+export function programmingStatus(profile: Profile, now: number) {
+  if (now >= signUpEnds) return 'closed';
+  if (profile.cohort !== null && (profile.cohort < 2024 || profile.cohort > 2026)) return 'outside';
+  if (profile.cohort === null || profile.campus === 'unknown') return 'incomplete';
+  return 'candidate';
 }
 export function programmingScope(profile: Profile, now: number) {
-  if (now >= signUpEnds) return '报名已截止';
-  if (!profile.cohort || profile.campus === 'unknown') return '校区或年级待确认';
-  if (!cohortMatches(profile)) return '入学年级不符';
-  return '校区和年级相符，请确认全日制本科生身份';
+  return {
+    closed: '报名已截止',
+    outside: '入学年级不符',
+    incomplete: '校区或年级待确认',
+    candidate: '校区和年级相符，请确认全日制本科生身份',
+  }[programmingStatus(profile, now)];
 }
 export const schools: CampusReference[] = [
   programming,
@@ -205,20 +210,31 @@ export function schoolResults(
   const candidates = schoolMatches(query);
   const linked = rules && new Set(rules.flatMap(schoolLinks));
   const today = beijingDate(now);
-  return candidates.filter((item) => {
-    if (linked && !linked.has(item)) return false;
-    if (item.source.publishedOn && item.source.publishedOn > today) return false;
+  const eligibility = programmingStatus(profile, now);
+  const bySignup = active.includes('报名候选') || active.includes('7 天内截止');
+  const matches: CampusReference[] = [];
+  let needsProfile = false;
+  for (const item of candidates) {
+    if (linked && !linked.has(item)) continue;
+    if (item.source.publishedOn && item.source.publishedOn > today) continue;
     // Only the programming notice has a verified signup time and scope.
-    const closed = item.historical || (item === programming && now >= signUpEnds);
-    const eligible =
-      item === programming && !closed && profile.campus !== 'unknown' && cohortMatches(profile);
+    const closed = item.historical || (item === programming && eligibility === 'closed');
+    const eligible = item === programming && eligibility === 'candidate';
     const group = closed ? '历史通知' : eligible ? '可加入计划' : '待核对';
-    if (status !== '全部' && group !== status) return false;
-    return active.every((f) => {
-      if (f === '报名候选') return eligible;
-      if (f === '7 天内截止') return eligible && daysBetween(today, signUpDay) <= 7;
+    if (status !== '全部' && group !== status) continue;
+    const fits = active.every((f) => {
+      if (f === '报名候选') return item === programming;
+      if (f === '7 天内截止') return item === programming && daysBetween(today, signUpDay) <= 7;
       if (f === '已截止') return closed;
       return false;
     });
-  });
+    if (!fits) continue;
+    if (bySignup && !eligible) {
+      // Keep an incomplete profile distinct from both a confirmed candidate and no result.
+      if (item === programming && eligibility === 'incomplete') needsProfile = true;
+      continue;
+    }
+    matches.push(item);
+  }
+  return { matches, needsProfile };
 }
