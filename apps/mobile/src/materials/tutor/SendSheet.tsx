@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import {
   Modal,
   Keyboard,
@@ -12,7 +13,7 @@ import X from 'lucide-react-native/icons/x';
 import Send from 'lucide-react-native/icons/send';
 import Info from 'lucide-react-native/icons/info';
 import { Row, Stack, Txt, Sub, Tap, Line, Button, useColors, useSingleColumn } from '../../ui';
-import type { Preview } from './protocol';
+import { tokenLimit, type Preview } from './protocol';
 
 // Render only the reviewed fields from the existing session. Credentials never enter the sheet.
 export function SendSheet({
@@ -20,14 +21,41 @@ export function SendSheet({
   busy,
   onCancel,
   onConfirm,
+  replacesPractice,
 }: {
   preview: Preview;
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  replacesPractice?: boolean;
 }) {
   const { height, fontScale } = useWindowDimensions();
-  const pinned = height / fontScale >= 510;
+  const pinned = height / fontScale >= 430;
+  const short = height / fontScale < 660;
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const layout = useRef({ viewport: 0, content: 0, offset: 0 });
+  const [pageAction, setPageAction] = useState<'下一屏' | '回开头'>();
+  function measure(change: Partial<typeof layout.current>) {
+    const { viewport, content, offset } = Object.assign(layout.current, change);
+    setPageAction(
+      !viewport || content <= viewport + 2
+        ? undefined
+        : offset + viewport >= content - 2
+          ? '回开头'
+          : '下一屏',
+    );
+  }
+  function turnPage() {
+    const { viewport, offset, content } = layout.current;
+    // Keep the last line in view when advancing through a long question.
+    const y =
+      pageAction === '回开头'
+        ? 0
+        : Math.min(content - viewport, offset + Math.max(1, viewport - Math.min(42, viewport / 4)));
+    // Rapid keyboard or button presses can arrive before the next scroll event.
+    measure({ offset: y });
+    scroll.current?.scrollTo({ y, animated: false });
+  }
   const c = useColors(),
     safe = useSafeAreaInsets(),
     narrow = useSingleColumn();
@@ -46,7 +74,9 @@ export function SendSheet({
     >
       <Info size={16} color={c.warm} style={{ marginTop: 1 }} />
       <Txt size={13} tone="warm" style={{ flex: 1 }}>
-        会用你的密钥发送以上内容和模型参数，可能产生费用。请移除个人信息。请求发出后无法撤回。
+        {short
+          ? '请核对全文。发送会使用密钥，可能产生费用且无法撤回。'
+          : '会用你的密钥发送以上内容和模型参数，可能产生费用。请移除个人信息。请求发出后无法撤回。'}
       </Txt>
     </Row>
   );
@@ -96,9 +126,10 @@ export function SendSheet({
             }}
           />
           <Row style={{ paddingHorizontal: 22, paddingBottom: 6 }}>
-            <Txt size={21} weight="700" heading style={{ flex: 1 }}>
+            <Txt size={narrow ? 18 : 21} weight="700" heading style={{ flex: 1 }}>
               {busy ? '正在等待回复' : '发送前确认'}
             </Txt>
+            {pageAction && <Button label={pageAction} kind="link" onPress={turnPage} />}
             <Tap
               label={busy ? '关闭并停止等待' : '关闭确认'}
               onPress={onCancel}
@@ -108,6 +139,12 @@ export function SendSheet({
             </Tap>
           </Row>
           <ScrollView
+            ref={scroll}
+            testID="send-review-scroll"
+            onLayout={(e) => measure({ viewport: e.nativeEvent.layout.height })}
+            onContentSizeChange={(_, content) => measure({ content })}
+            onScroll={(e) => measure({ offset: e.nativeEvent.contentOffset.y })}
+            scrollEventThrottle={16}
             style={{ flexShrink: 1 }}
             contentContainerStyle={{
               paddingHorizontal: 22,
@@ -122,19 +159,28 @@ export function SendSheet({
                 {preview.target.label} · {preview.target.model}
               </Txt>
               <Sub selectable>{preview.target.endpoint}</Sub>
+              <Sub>
+                非流式回复 · 最多 {tokenLimit} tokens
+                {preview.target.provider === 'deepseek' ? ' · 关闭深度思考' : ''}
+              </Sub>
             </Stack>
             <Line />
             <Stack gap={7}>
               <Txt weight="700">
-                {preview.action} · {preview.topic}
+                {preview.hintStep ?? preview.action} · {preview.source === 'own' ? '自带题 · ' : ''}
+                {preview.topic}
               </Txt>
-              <Txt size={15} selectable>
+              {preview.source === 'own' && (
+                <Sub>只发当前题干和本次作答。请确认题目可公开，已去除个人信息。</Sub>
+              )}
+              {replacesPractice && <Sub warn>收到新题后会替换上一道 AI 新题及其作答。</Sub>}
+              <Txt size={15} selectable testID="send-question">
                 {preview.question}
               </Txt>
             </Stack>
             <Stack gap={7}>
               <Txt weight="700">本次作答</Txt>
-              <Txt size={15} selectable>
+              <Txt size={15} selectable testID="send-answer">
                 {preview.answer || '未填写，不发送作答'}
               </Txt>
             </Stack>

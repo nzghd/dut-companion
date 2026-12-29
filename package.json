@@ -35,6 +35,7 @@
     "typecheck": "tsc --noEmit",
     "check": "pnpm content:check && pnpm content:build && pnpm typecheck && pnpm test",
     "test:ui": "pnpm export:web && node scripts/ui-all.mjs",
+    "test:teaching": "pnpm web:build && node --import tsx scripts/ui-teaching.mjs && node --import tsx scripts/ui-scaffold.mjs && node --import tsx scripts/ui-own-tutor.mjs && node scripts/ui-teaching-file.mjs",
     "config:check": "node scripts/native-config.mjs",
     "trial": "node scripts/trial.mjs",
     "trial:dry": "node scripts/trial.mjs --rehearsal",

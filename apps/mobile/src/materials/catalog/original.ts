@@ -130,7 +130,7 @@ export const originals: readonly Material[] = [
   practice('oop', 'dispatch', '重写方法由谁决定？', 'Java 面向对象 继承 多态 动态绑定', {
     concept: 'Java 中可以重写的实例方法会按对象的实际类型分派。编译时仍需先通过引用类型的检查。',
     question:
-      '基类 Card 的实例方法 label() 返回“卡片”。子类 BookCard 重写该方法，返回“图书”。执行 Card c = new BookCard() 后，c.label() 返回什么？',
+      '在 Java 中，基类 Card 的实例方法 label() 返回“卡片”。子类 BookCard 重写该方法，返回“图书”。执行 Card c = new BookCard() 后，c.label() 返回什么？',
     solution:
       '返回“图书”。引用的声明类型是 Card，但它指向 BookCard 的实例，运行时会调用子类重写的方法。',
     check: '若只有 BookCard 声明了 shelf()，直接调用 c.shelf() 能通过编译吗？',
@@ -157,7 +157,7 @@ export const originals: readonly Material[] = [
   practice('arch', 'cache', '缓存行号怎么计算？', 'Cache 直接映射 计算机组成 主存 地址', {
     concept: '在直接映射缓存中，先将字节地址整除块长得到块号，再对行数取余。编号均从 0 开始。',
     question:
-      '某缓存有 8 行，每行 16 字节。主存按字节编址，十进制地址 300 对应哪一行？块内偏移是多少？',
+      '某直接映射缓存有 8 行，从 0 开始编号，每行 16 字节。主存按字节编址，十进制地址 300 对应哪一行？块内偏移是多少？',
     solution: '300 = 18 × 16 + 12，块号是 18，块内偏移是 12 字节。18 除以 8 余 2，映射到第 2 号行。',
     check: '地址 428 会与 300 映射到同一行吗？',
     answer: '会。428 对应块号 26，除以 8 余 2。两个不同的主存块会竞争该行。',
@@ -206,7 +206,8 @@ export const originals: readonly Material[] = [
   }),
   practice('analog', 'opamp', '反相放大器的增益', '模电 运算放大器 电路 反馈', {
     concept: '理想反相放大器在线性负反馈区工作且同相端接地时，电压增益等于负的反馈电阻与输入电阻之比。',
-    question: '输入电阻 10 kΩ，反馈电阻 40 kΩ，输入电压为 0.20 V。假设输出未饱和，求输出电压。',
+    question:
+      '理想反相放大器的同相端接地，输入电阻 10 kΩ，反馈电阻 40 kΩ，输入电压为 0.20 V。假设输出未饱和，求输出电压。',
     solution: '电阻比为 4，反相增益为 −4。输出电压为 −4 × 0.20 V = −0.80 V。',
     check: '仅把反馈电阻改为 20 kΩ，仍在线性区，输出为多少？',
     answer: '增益变成 −2，输出为 −0.40 V。',
