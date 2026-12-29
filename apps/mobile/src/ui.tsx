@@ -27,31 +27,31 @@ import { useApp, useNav } from './runtime';
 
 // A restrained coastal palette, with separate surfaces for each system appearance.
 export const light = {
-  bg: '#F4F7FB',
+  bg: '#F2F6FC',
   paper: '#FFFFFF',
-  ink: '#12263F',
-  muted: '#526880',
-  accent: '#0759B8',
-  soft: '#E8F1FD',
-  softInk: '#084E9C',
-  border: '#D3DFEB',
+  ink: '#102746',
+  muted: '#536983',
+  accent: '#1459BA',
+  soft: '#E8F1FF',
+  softInk: '#1459BA',
+  border: '#CBDCEF',
   line: '#E1E8F1',
-  warm: '#AD450B',
-  warmBg: '#FFF2E8',
-  blue: '#35599C',
-  blueBg: '#ECF1FB',
+  warm: '#AB5106',
+  warmBg: '#FFF1DF',
+  blue: '#535DB0',
+  blueBg: '#ECEFFE',
   selected: '#FFFFFF',
   danger: '#BE1930',
   dangerBg: '#FFEBED',
-  off: '#697F98',
+  off: '#728499',
   chevron: '#93A8BF',
   tint: '#EDF3F9',
-  field: '#EDF3FA',
+  field: '#E4EDF8',
   glass: '#FFFFFF',
   tab: '#E1ECFA',
   rim: '#D9E4F1',
-  teal: '#087368',
-  tealBg: '#E2F5F1',
+  teal: '#00796B',
+  tealBg: '#E2F6F1',
 };
 export const night: typeof light = {
   bg: '#0C1420',
@@ -216,7 +216,7 @@ export function Panel({
           backgroundColor: c.paper,
           borderRadius: 16,
           borderCurve: 'continuous',
-          boxShadow: '0px 2px 9px rgba(31,73,120,0.035)',
+
           padding: flat ? 0 : 18,
         },
         style,
@@ -264,6 +264,7 @@ export function Tap({
       accessibilityHint={hint}
       accessibilityRole={checked !== undefined ? 'checkbox' : 'button'}
       accessibilityState={{ disabled, selected, checked }}
+      aria-pressed={Platform.OS === 'web' && checked === undefined ? selected : undefined}
       disabled={disabled}
       onPress={() => {
         if (alert) notify('');
@@ -289,6 +290,7 @@ export function ToolbarButton({
   icon: Icon,
   label,
   caption,
+  inline = false,
   onPress,
   selected,
   testID,
@@ -296,6 +298,7 @@ export function ToolbarButton({
   icon: LucideIcon;
   label: string;
   caption?: string;
+  inline?: boolean;
   onPress: () => void;
   selected?: boolean;
   testID?: string;
@@ -308,20 +311,27 @@ export function ToolbarButton({
       onPress={onPress}
       testID={testID}
       style={{
-        borderRadius: 13,
-        backgroundColor: selected ? c.soft : c.paper,
-        borderColor: c.rim,
-        borderWidth: StyleSheet.hairlineWidth,
-        boxShadow: '0px 2px 6px rgba(25,20,40,0.045)',
-        alignItems: 'center',
-        paddingHorizontal: caption ? 13 : 0,
         flexShrink: 1,
+        alignItems: label === '返回' ? 'flex-start' : 'center',
+        marginLeft: label === '返回' ? -7 : 0,
       }}
     >
-      <Row gap={5} style={{ paddingVertical: 6 }}>
-        <Icon color={selected ? c.accent : c.ink} size={caption ? 18 : 23} strokeWidth={1.8} />
+      <Row
+        gap={5}
+        style={{
+          paddingVertical: inline ? 7 : 4,
+          paddingHorizontal: inline ? (caption ? 10 : 9) : 1,
+          backgroundColor: inline ? c.soft : 'transparent',
+          borderRadius: 12,
+        }}
+      >
+        <Icon
+          color={label === '返回' ? c.ink : c.accent}
+          size={label === '返回' ? 23 : caption ? 17 : 20}
+          strokeWidth={label === '返回' ? 2 : 1.8}
+        />
         {caption ? (
-          <Txt weight="500" size={15} tone={selected ? 'accent' : 'ink'}>
+          <Txt weight={selected ? '600' : '500'} size={14} tone="accent">
             {caption}
           </Txt>
         ) : null}
@@ -329,6 +339,7 @@ export function ToolbarButton({
     </Tap>
   );
 }
+
 export type ButtonProps = {
   label: string;
   onPress: () => void;
@@ -382,8 +393,8 @@ export function Button({
       style={[
         {
           backgroundColor: bg,
-          borderRadius: 13,
-          paddingVertical: 11,
+          borderRadius: 12,
+          paddingVertical: kind === 'link' ? 7 : 11,
           paddingHorizontal: kind === 'link' ? 4 : 13,
           borderColor: c.border,
           borderWidth: 0,
@@ -420,7 +431,7 @@ export function Chip({
       selected={active}
       onPress={onPress}
       style={{
-        paddingHorizontal: 11,
+        paddingHorizontal: 12,
         paddingVertical: 8,
         flexShrink: 1,
         backgroundColor: active ? c.soft : c.paper,
@@ -440,7 +451,7 @@ export function Tag({
   kind = 'accent',
 }: {
   children: ReactNode;
-  kind?: 'accent' | 'blue' | 'warn' | 'muted';
+  kind?: 'accent' | 'blue' | 'warn' | 'muted' | 'teal';
 }) {
   const c = useColors();
   return (
@@ -448,7 +459,15 @@ export function Tag({
       style={{
         alignSelf: 'flex-start',
         backgroundColor:
-          kind === 'accent' ? c.soft : kind === 'warn' ? c.warmBg : kind === 'blue' ? c.blueBg : c.bg,
+          kind === 'teal'
+            ? c.tealBg
+            : kind === 'accent'
+              ? c.soft
+              : kind === 'warn'
+                ? c.warmBg
+                : kind === 'blue'
+                  ? c.blueBg
+                  : c.bg,
         borderRadius: 6,
         paddingHorizontal: 8,
         paddingVertical: 3,
@@ -459,7 +478,15 @@ export function Tag({
         size={13}
         weight="600"
         tone={
-          kind === 'warn' ? 'warm' : kind === 'blue' ? 'blue' : kind === 'muted' ? 'muted' : 'softInk'
+          kind === 'teal'
+            ? 'teal'
+            : kind === 'warn'
+              ? 'warm'
+              : kind === 'blue'
+                ? 'blue'
+                : kind === 'muted'
+                  ? 'muted'
+                  : 'softInk'
         }
       >
         {children}
@@ -471,79 +498,104 @@ export function Section({
   title,
   action,
   onPress,
+  accessory,
   children,
 }: {
   title: string;
   action?: string;
   onPress?: () => void;
+  accessory?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <Stack gap={action ? 3 : 10}>
+    <Stack gap={action ? 3 : 11}>
       <Row style={{ justifyContent: 'space-between', paddingHorizontal: 2 }}>
         <Txt size={18} heading weight="700">
           {title}
         </Txt>
-        {action && onPress ? <Button label={action} kind="link" onPress={onPress} /> : null}
+        {accessory ??
+          (action && onPress ? <Button label={action} kind="link" onPress={onPress} /> : null)}
       </Row>
       {children}
     </Stack>
   );
 }
-// Keep small metadata on the title line. The description can then use the full
-// text column even at 360 dp with enlarged fonts and a saved/progress marker.
-export function CatalogItem({
+
+export type Accent = 'accent' | 'teal' | 'blue' | 'warm';
+export function Glyph({
   icon: Icon,
+  tone = 'accent',
+  size = 36,
+}: {
+  icon: LucideIcon;
+  tone?: Accent;
+  size?: number;
+}) {
+  const c = useColors();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size * 0.28),
+        backgroundColor:
+          tone === 'accent'
+            ? c.soft
+            : tone === 'teal'
+              ? c.tealBg
+              : tone === 'blue'
+                ? c.blueBg
+                : c.warmBg,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Icon size={Math.round(size * 0.53)} strokeWidth={1.85} color={c[tone]} />
+    </View>
+  );
+}
+export function CatalogItem({
+  icon,
   title,
   description,
   detail,
-  children,
+  tone = 'accent',
 }: {
   icon: LucideIcon;
   title: string;
   description: string;
   detail?: ReactNode;
-  children?: ReactNode;
+  tone?: Accent;
 }) {
-  const c = useColors();
+  const c = useColors(),
+    narrow = useSingleColumn();
   return (
-    <Stack gap={2}>
-      <Row gap={9}>
-        <View
-          style={{
-            backgroundColor: c.soft,
-            borderRadius: 9,
-            width: 28,
-            height: 28,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon size={18} color={c.accent} strokeWidth={1.8} />
-        </View>
-        <Txt weight="600" size={17} style={{ flex: 1 }}>
+    <Row gap={narrow ? 8 : 12}>
+      <Glyph icon={icon} tone={tone} size={narrow ? 31 : 36} />
+      <Stack gap={3} style={{ flex: 1 }}>
+        <Txt size={16} weight="700">
           {title}
         </Txt>
-        <Row gap={5}>
-          {detail}
-          <ChevronRight size={16} strokeWidth={2.1} color={c.chevron} />
-        </Row>
-      </Row>
-      <Stack gap={2} style={{ marginLeft: 36 }}>
-        <Txt size={14} tone="muted" testID="catalog-description">
+        <Txt size={13} tone="muted" testID="catalog-description">
           {description}
         </Txt>
-        {children}
+        {narrow ? detail : null}
       </Stack>
-    </Stack>
+      <Row gap={5}>
+        {narrow ? null : detail}
+        <ChevronRight size={16} strokeWidth={2} color={c.chevron} />
+      </Row>
+    </Row>
   );
 }
+
 export function Item({
   title,
   emphasis,
   description,
   onPress,
   icon: Icon,
+  iconTone,
   style,
   badge,
   detail,
@@ -556,6 +608,7 @@ export function Item({
   description?: string;
   onPress: () => void;
   icon?: LucideIcon;
+  iconTone?: Accent;
   style?: StyleProp<ViewStyle>;
   badge?: ReactNode;
   detail?: ReactNode;
@@ -576,16 +629,21 @@ export function Item({
       testID={testID}
     >
       <Row gap={11}>
-        {Icon && <Icon color={c.accent} size={23} strokeWidth={1.65} />}
+        {Icon &&
+          (iconTone ? (
+            <Glyph icon={Icon} tone={iconTone} />
+          ) : (
+            <Icon color={c.accent} size={21} strokeWidth={1.75} />
+          ))}
         <Stack gap={2} style={{ flex: 1 }}>
           {badge}
-          <Txt size={17} weight={description ? '500' : '400'}>
+          <Txt size={16} weight={description ? '600' : '400'}>
             {emphasis ?? title}
           </Txt>
           {description ? <Sub>{description}</Sub> : null}
         </Stack>
         {detail}
-        {!disabled && <ChevronRight color={c.chevron} size={17} strokeWidth={2.6} />}
+        {!disabled && <ChevronRight color={c.chevron} size={16} strokeWidth={1.9} />}
       </Row>
     </Tap>
   );
@@ -619,7 +677,7 @@ export function Field({
             paddingVertical: 12,
             paddingHorizontal: 13,
             borderRadius: 12,
-            borderWidth: 0,
+            borderWidth: 1,
             borderColor: c.border,
           },
           rest.style,
@@ -652,12 +710,19 @@ export function SearchBox({
 }) {
   const c = useColors();
   const [focused, setFocused] = React.useState(false);
+  const narrow = useSingleColumn();
+  const compact: Record<string, string> = {
+    '搜索课程、指南、比赛、服务': '搜课程、指南、比赛…',
+    '搜索课程、知识点或工具': '搜课程、知识点或工具',
+    '搜索课程、知识点或文件名': '搜课程、知识点、文件',
+    '搜比赛、主办方、方向或赛题': '搜比赛、主办方或赛题',
+  };
   return (
     <Row
       gap={8}
       style={{
         borderWidth: 1,
-        borderColor: focused ? c.accent : c.rim,
+        borderColor: focused ? c.accent : c.border,
         borderRadius: 13,
         paddingLeft: 14,
         backgroundColor: c.paper,
@@ -669,7 +734,7 @@ export function SearchBox({
         accessibilityLabel={label}
         value={value}
         onChangeText={onChange}
-        placeholder={placeholder}
+        placeholder={narrow ? (compact[placeholder] ?? placeholder) : placeholder}
         placeholderTextColor={c.muted}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
@@ -682,7 +747,7 @@ export function SearchBox({
             fontSize: scaled(16),
             flex: 1,
             minWidth: 0,
-            minHeight: 43,
+            minHeight: 45,
             color: c.ink,
             paddingVertical: 8,
             paddingRight: 5,
@@ -716,16 +781,12 @@ export function Favorite({ entry }: { entry: string }) {
         )
       }
       style={{
-        paddingHorizontal: 11,
-        backgroundColor: c.glass,
-        borderRadius: 25,
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: c.rim,
+        paddingHorizontal: 1,
       }}
     >
       <Row gap={4}>
         <Bookmark size={20} color={c.accent} fill={on ? c.accent : 'none'} />
-        <Txt size={14} tone="accent" weight="600">
+        <Txt size={14} tone="accent" weight="500">
           {on ? '已收藏' : '收藏'}
         </Txt>
       </Row>
@@ -743,11 +804,11 @@ export function Tick({ title, done, onPress }: { title: string; done: boolean; o
     >
       <View
         style={{
-          width: 23,
-          height: 23,
+          width: 20,
+          height: 20,
           borderRadius: 14,
           borderWidth: 1.55,
-          borderColor: done ? c.accent : c.off,
+          borderColor: done ? c.accent : c.chevron,
           backgroundColor: done ? c.accent : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
@@ -776,8 +837,10 @@ export function Page({
   footer,
   children,
   root = false,
+  banner,
   scrollRef,
   testID,
+  onScroll,
   padded = true,
 }: {
   onBack?: () => void;
@@ -787,15 +850,16 @@ export function Page({
   footer?: ReactNode;
   children: ReactNode;
   root?: boolean;
+  banner?: ReactNode;
   scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   testID?: string;
   padded?: boolean;
+  onScroll?: React.ComponentProps<typeof ScrollView>['onScroll'];
 }) {
   const c = useColors();
   const nav = useNav();
   const safe = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const padding = width < 380 ? 16 : 18;
+  const padding = 16;
   const focused = useIsFocused();
   return (
     <KeyboardAvoidingView
@@ -811,10 +875,25 @@ export function Page({
         paddingTop: safe.top,
       }}
     >
+      {safe.top > 0 && (banner || (title && !root)) ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            height: safe.top,
+            backgroundColor: c.paper,
+          }}
+        />
+      ) : null}
       {!!title && !root && (
         <Row
           style={{
-            backgroundColor: c.bg,
+            backgroundColor: c.paper,
+            borderBottomWidth: StyleSheet.hairlineWidth,
+            borderBottomColor: c.line,
             paddingHorizontal: padding,
             paddingVertical: 5,
             minHeight: 55,
@@ -831,6 +910,7 @@ export function Page({
       )}
       <ScrollView
         ref={scrollRef}
+        onScroll={onScroll}
         testID={testID || 'page-scroll'}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -839,12 +919,13 @@ export function Page({
           alignSelf: 'center',
           width: '100%',
           paddingHorizontal: padded ? padding : 0,
-          paddingBottom: 36 + (!root && !footer ? safe.bottom : 0),
-          paddingTop: padded ? 12 : 0,
-          gap: root ? 16 : 18,
+          paddingBottom: 36,
+          paddingTop: banner ? 0 : padded ? 15 : 0,
+          gap: 16,
         }}
       >
-        {title && root ? (
+        {banner}
+        {!banner && title && root ? (
           <Stack gap={3}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Txt size={28} weight="700" heading>
@@ -857,13 +938,22 @@ export function Page({
         ) : null}
         {children}
       </ScrollView>
+      {!footer && !root && safe.bottom > 0 && (
+        <View
+          testID="page-safe-bottom"
+          pointerEvents="none"
+          style={{ height: safe.bottom, backgroundColor: c.paper }}
+        />
+      )}
       {footer ? (
         <View
           style={{
-            paddingTop: 9,
+            paddingTop: 12,
+            borderTopColor: c.line,
+            borderTopWidth: StyleSheet.hairlineWidth,
             paddingBottom: Math.max(14, safe.bottom),
             paddingHorizontal: padding,
-            backgroundColor: c.bg,
+            backgroundColor: c.paper,
           }}
         >
           <View style={{ width: '100%', alignSelf: 'center', maxWidth: 725 }}>{footer}</View>
@@ -896,14 +986,20 @@ export function Segment<T extends string>({
             flex: 1,
             backgroundColor: item === value ? c.paper : 'transparent',
             borderRadius: 24,
-            boxShadow: item === value ? '0px 1px 4px rgba(20,18,38,0.1)' : 'none',
+            minHeight: 38,
+            boxShadow: item === value ? '0px 1px 2px rgba(20,50,95,0.08)' : 'none',
             paddingHorizontal: 3,
             paddingVertical: 7,
           }}
           selected={item === value}
           label={item}
         >
-          <Txt center size={14} weight={item === value ? '600' : '400'}>
+          <Txt
+            center
+            size={14}
+            tone={item === value ? 'accent' : 'muted'}
+            weight={item === value ? '600' : '400'}
+          >
             {item}
           </Txt>
         </Tap>

@@ -32,7 +32,7 @@ export async function openUI(
     zone = 'Asia/Shanghai',
     at = '2026-12-27T08:00:00Z',
     dark = false,
-    scale = 1,
+    scale = 1, pixelRatio=1,
     video = false,
     interactive = false,
     serviceWorker = true,
@@ -93,7 +93,7 @@ export async function openUI(
     });
   const ctx = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: pixelRatio,
     colorScheme: dark ? 'dark' : 'light',
     timezoneId: zone,
     locale: 'zh-CN',

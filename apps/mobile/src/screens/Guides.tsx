@@ -1,3 +1,5 @@
+import { CampusHeader } from '../CampusHeader';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
 import React, { useRef, useState } from 'react';
 import { View, ScrollView } from 'react-native';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -42,6 +44,12 @@ const kinds = {
   study: ['课程学习', BookOpen],
   'software-use': ['正版软件', MonitorDown],
 } as const;
+// Keep the original search and detail titles while short summaries fit the guide list.
+const summaries: Record<string, string> = {
+  保研要分别查哪两类文件: '查推荐与接收两类文件',
+  考研先核对招生年度和报考要求: '核对招生年度和报考要求',
+  从找到第一篇论文到插入引用: '从第一篇论文到正确引用',
+};
 export function Guides() {
   const { seed, state } = useApp();
   const nav = useNav();
@@ -54,15 +62,35 @@ export function Guides() {
   return (
     <Page
       root
-      title="成长指南"
       testID="guides-scroll"
-      subtitle="勾选步骤，记录自己的进度。"
-      right={
-        <Txt tone="accent" size={15} weight="600">
-          {finished} / {total.length} 步
-        </Txt>
-      }
+      banner={<CampusHeader scene="guides" title="成长指南" subtitle="记录自己的每一步" />}
     >
+      <Panel style={{ padding: 16, gap: 12 }}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <Txt size={15} weight="700">
+            自查进度
+          </Txt>
+          <Txt tone="accent" size={15} weight="600" testID="progress-count">
+            {finished} / {total.length} 步
+          </Txt>
+        </Row>
+        <View
+          style={{ height: 7, backgroundColor: c.field, borderRadius: 6, overflow: 'hidden' }}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel="成长指南自查进度"
+          accessibilityValue={{ min: 0, max: total.length, now: finished }}
+        >
+          <View
+            style={{
+              height: 7,
+              borderRadius: 6,
+              width: ((total.length ? (100 * finished) / total.length : 0) + '%') as `${number}%`,
+              backgroundColor: c.accent,
+            }}
+          />
+        </View>
+      </Panel>
       <Panel flat>
         {guides.map((g, i) => {
           const [tag, Icon] = kinds[g.id as keyof typeof kinds] ?? ['指南', Compass];
@@ -72,7 +100,7 @@ export function Guides() {
           return (
             <React.Fragment key={g.id}>
               {i > 0 && (
-                <View style={{ marginLeft: 51 }}>
+                <View style={{ marginLeft: 63, marginRight: 15 }}>
                   <Line />
                 </View>
               )}
@@ -80,28 +108,33 @@ export function Guides() {
                 label={tag + '，' + g.title + '，已完成 ' + done + ' / ' + g.steps.length}
                 onPress={() => nav.push('Entry', { entry: 'guide:' + g.id })}
                 testID={'guide-' + g.id}
-                style={{ paddingHorizontal: 15, paddingVertical: 12, borderRadius: 16 }}
+                style={{ paddingHorizontal: 15, paddingVertical: 12, minHeight: 71, borderRadius: 16 }}
               >
                 <CatalogItem
                   title={tag}
+                  tone={(['accent', 'blue', 'teal', 'warm', 'accent', 'teal', 'blue'] as const)[i % 7]}
                   icon={Icon}
-                  description={step && !all ? '继续 · ' + step.task : g.title}
+                  description={step && !all ? '继续 · ' + step.task : (summaries[g.title] ?? g.title)}
                   detail={
                     <Row gap={7}>
-                      <Row gap={3}>
-                        {g.steps.map((s) => (
-                          <View
-                            key={s.id}
-                            style={{
-                              width: 8,
-                              height: 8,
-                              borderRadius: 4,
-                              backgroundColor: state.steps.includes(s.id) ? c.teal : c.border,
-                            }}
-                          />
-                        ))}
-                      </Row>
-                      <Txt size={14} tone={done ? 'teal' : 'muted'} weight="500">
+                      {all ? (
+                        <CircleCheck size={16} color={c.teal} strokeWidth={1.8} />
+                      ) : (
+                        <Row gap={3}>
+                          {g.steps.map((s) => (
+                            <View
+                              key={s.id}
+                              style={{
+                                width: 7,
+                                height: 7,
+                                borderRadius: 4,
+                                backgroundColor: state.steps.includes(s.id) ? c.teal : c.border,
+                              }}
+                            />
+                          ))}
+                        </Row>
+                      )}
+                      <Txt size={13} tone={done ? 'teal' : 'muted'} weight="500">
                         {all ? '已完成' : done + ' / ' + g.steps.length}
                       </Txt>
                     </Row>

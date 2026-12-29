@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import { CampusHeader } from '../CampusHeader';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Plus from 'lucide-react-native/icons/plus';
@@ -168,7 +170,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   );
 }
 export function Home() {
-  const { seed, state, today, warning, dark } = useApp();
+  const { seed, state, today, warning } = useApp();
   const c = useColors();
   const nav = useNav();
   const { query, setQuery, scrollRef } = useListQuery();
@@ -205,8 +207,9 @@ export function Home() {
       onPress={() => nav.push('Profile')}
       style={{ paddingHorizontal: 2 }}
     >
-      <Row gap={2}>
-        <Txt size={14} weight="600" tone="accent">
+      <Row gap={4}>
+        <MapPin color={c.accent} size={16} strokeWidth={1.9} />
+        <Txt size={14} weight="500" tone="accent">
           {campus}
         </Txt>
         <ChevronDown color={c.accent} size={14} />
@@ -214,41 +217,81 @@ export function Home() {
     </Tap>
   );
   return (
-    <Page root testID="home-scroll" scrollRef={scrollRef}>
-      <Stack gap={8}>
-        <Row gap={2} style={{ minHeight: 96 }}>
-          <Stack gap={1} style={{ flex: 1 }}>
-            <Row gap={5} wrap>
-              <Txt size={28} weight="700" heading>
-                大工同行
-              </Txt>
-              {!singleColumn && campusButton}
+    <Page
+      root
+      testID="home-scroll"
+      scrollRef={scrollRef}
+      banner={
+        <CampusHeader
+          scene="home"
+          title="大工同行"
+          subtitle={
+            <Stack gap={0} style={{ alignItems: 'flex-start' }}>
+              {campusButton}
+              <Row gap={singleColumn ? 5 : 10} wrap style={{ maxWidth: singleColumn ? '90%' : '63%' }}>
+                <Txt size={14} testID="today">
+                  {+m === 1 && +d === 1
+                    ? year + ' 年 1 月 1 日'
+                    : +m + '月' + +d + '日 周' + '一二三四五六日'[mondayIndex(today)]}
+                </Txt>
+                <View style={{ height: 14, width: 1, backgroundColor: c.border }} />
+                <Txt size={14} weight="600" tone="accent">
+                  {term.label.split(' · ').at(-1)}
+                </Txt>
+              </Row>
+            </Stack>
+          }
+          control={<SearchBox value={query} onChange={setQuery} />}
+        >
+          {!query.trim() ? (
+            <Row
+              gap={0}
+              style={{
+                paddingTop: 10,
+                paddingBottom: 11,
+                paddingHorizontal: 16,
+                alignItems: 'stretch',
+              }}
+            >
+              {quick.map(([title, key, Icon], index) => (
+                <Tap
+                  label={title}
+                  key={key}
+                  onPress={() =>
+                    key === 'contest' ? nav.push('Competitions') : nav.push('Entry', { entry: key })
+                  }
+                  style={{ flex: 1, paddingVertical: 5, minWidth: 0 }}
+                >
+                  <Stack gap={6} style={{ alignItems: 'center' }}>
+                    <View
+                      style={{
+                        width: 41,
+                        height: 40,
+                        borderRadius: 12,
+                        backgroundColor: [c.soft, c.tealBg, c.blueBg, c.warmBg][index],
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon
+                        size={22}
+                        strokeWidth={1.8}
+                        color={[c.accent, c.teal, c.blue, c.warm][index]}
+                      />
+                    </View>
+                    <Txt center size={13} weight="500">
+                      {title}
+                    </Txt>
+                  </Stack>
+                </Tap>
+              ))}
             </Row>
-            <Txt size={14} tone="muted" testID="today">
-              {year} 年 {+m} 月 {+d} 日 周{'一二三四五六日'[mondayIndex(today)]}
-            </Txt>
-            <Txt size={14} weight="600" tone="accent">
-              {term.label}
-            </Txt>
-          </Stack>
-          <Stack
-            gap={0}
-            style={{ width: singleColumn ? '31%' : '39%', maxWidth: 184, alignItems: 'center' }}
-          >
-            {singleColumn && campusButton}
-            <Image
-              testID="coast-art"
-              accessible={false}
-              source={
-                dark ? require('../../assets/bay-dark.png') : require('../../assets/bay-light.png')
-              }
-              resizeMode="contain"
-              style={{ height: singleColumn ? 62 : 92, width: '100%' }}
-            />
-          </Stack>
-        </Row>
-        <SearchBox value={query} onChange={setQuery} />
-      </Stack>
+          ) : (
+            <View style={{ height: 14 }} />
+          )}
+        </CampusHeader>
+      }
+    >
       {warning ? <Message warn>{warning}</Message> : null}
       {query.trim() ? (
         <Results query={query} reset={() => setQuery('')} />
@@ -392,8 +435,9 @@ export function Home() {
                   }}
                   style={{ flex: 1, paddingHorizontal: 5 }}
                 >
-                  <Row gap={10}>
-                    <Txt size={15} weight="500">
+                  <Row gap={5}>
+                    <CalendarDays size={16} color={c.accent} strokeWidth={1.8} />
+                    <Txt size={14} tone="muted" weight="500">
                       {weekOpen ? '收起日期' : '一周安排'}
                     </Txt>
                     {weekOpen ? (
@@ -414,10 +458,10 @@ export function Home() {
                   style={{ flexShrink: 1 }}
                 >
                   <Row gap={3}>
-                    <Txt size={15} tone="muted">
+                    <Txt size={14} tone="accent">
                       {active ? '查看这一天' : '查看日历'}
                     </Txt>
-                    <ChevronRight size={17} strokeWidth={2.5} color={c.chevron} />
+                    <ChevronRight size={17} strokeWidth={2} color={c.accent} />
                   </Row>
                 </Tap>
               </Row>
@@ -431,6 +475,15 @@ export function Home() {
               />
             )}
           </Stack>
+          {recent.length > 0 && (
+            <Section
+              title="最近读过"
+              action="全部记录"
+              onPress={() => nav.push('Collection', { list: 'recent' })}
+            >
+              <Entries entries={recent.slice(0, 3)} />
+            </Section>
+          )}
           {source && due && (
             <Section title="即将截止">
               <Panel flat>
@@ -486,44 +539,6 @@ export function Home() {
               </Panel>
             </Section>
           )}
-          <Section title="常用入口" action="全部服务" onPress={() => nav.push('Services')}>
-            <Panel flat>
-              <Row gap={0} style={{ paddingVertical: 6, paddingHorizontal: 4, alignItems: 'stretch' }}>
-                {quick.map(([title, key, Icon], index) => (
-                  <Tap
-                    label={title}
-                    key={key}
-                    onPress={() =>
-                      key === 'contest' ? nav.push('Competitions') : nav.push('Entry', { entry: key })
-                    }
-                    style={{ flex: 1, paddingVertical: 5 }}
-                  >
-                    <Stack gap={6} style={{ alignItems: 'center' }}>
-                      <View
-                        style={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: 12,
-                          backgroundColor: [c.soft, c.tealBg, c.blueBg, c.warmBg][index],
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                      >
-                        <Icon
-                          size={21}
-                          strokeWidth={1.8}
-                          color={[c.accent, c.teal, c.blue, c.warm][index]}
-                        />
-                      </View>
-                      <Txt center size={14} weight="500">
-                        {title}
-                      </Txt>
-                    </Stack>
-                  </Tap>
-                ))}
-              </Row>
-            </Panel>
-          </Section>
           {guide && guideCount < guide.steps.length && (
             <Section title="继续上次的指南">
               <Panel flat>
@@ -541,15 +556,6 @@ export function Home() {
                   onPress={() => nav.push('Entry', { entry: 'guide:' + guide.id })}
                 />
               </Panel>
-            </Section>
-          )}
-          {recent.length > 0 && (
-            <Section
-              title="最近读过"
-              action="全部记录"
-              onPress={() => nav.push('Collection', { list: 'recent' })}
-            >
-              <Entries entries={recent.slice(0, 3)} />
             </Section>
           )}
           {recent.length === 0 && (
@@ -571,6 +577,21 @@ export function Home() {
               </Panel>
             </Section>
           )}
+          <Tap
+            label="全部服务"
+            onPress={() => nav.push('Services')}
+            style={{ paddingHorizontal: 12, backgroundColor: c.paper, borderRadius: 14 }}
+          >
+            <Row>
+              <Txt size={15} weight="600" style={{ flex: 1 }}>
+                常用入口
+              </Txt>
+              <Txt size={14} tone="accent">
+                全部服务
+              </Txt>
+              <ChevronRight size={16} color={c.chevron} />
+            </Row>
+          </Tap>
           <Txt center size={13} tone="muted">
             学生维护 · 本地资料核对至 {seed.asOf}
           </Txt>

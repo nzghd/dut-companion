@@ -1,11 +1,12 @@
 import { useState, useRef } from 'react';
-import { View, Switch } from 'react-native';
+import { View, Switch, useWindowDimensions } from 'react-native';
 import { type NativeStackScreenProps } from '@react-navigation/native-stack';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Check from 'lucide-react-native/icons/check';
 import Undo2 from 'lucide-react-native/icons/undo-2';
 import Trash2 from 'lucide-react-native/icons/trash';
 import FileText from 'lucide-react-native/icons/file-text';
+import Info from 'lucide-react-native/icons/info';
 import Bell from 'lucide-react-native/icons/bell';
 import { isDate, addDays, calendarAt, beijingDate } from '@dut/domain';
 import { useApp, entryTitle, type Routes } from '../runtime';
@@ -21,7 +22,9 @@ import {
   Txt,
   Button,
   Field,
-  Chip,
+  Tap,
+  Line,
+  useSingleColumn,
   useColors,
 } from '../ui';
 import { taskNotice } from './common';
@@ -62,6 +65,8 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   const [changedAlarm, setChangedAlarm] = useState(false);
   const guard = useRef(false);
   const c = useColors();
+  const narrow = useSingleColumn();
+  const compact = useWindowDimensions().height <= 760;
   const origin = task?.origin || route.params.origin;
   const info = task && taskNotice(task, seed, state.profile, today);
   const validOrigin = origin && entryTitle(seed, origin) && !info?.missing;
@@ -170,6 +175,7 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
           {error ? <Message warn>{error}</Message> : null}
           <Button
             label={task ? '保存修改' : '保存计划'}
+            icon={Check}
             disabled={saving}
             onPress={() => void save()}
           />
@@ -236,9 +242,13 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
           </Panel>
         </Section>
       )}
-      <Stack>
+      <Panel
+        style={{ paddingHorizontal: 16, paddingVertical: compact ? 10 : 16, gap: compact ? 7 : 14 }}
+      >
         <Field
           label="计划名称"
+          style={{ minHeight: 48, paddingVertical: 10 }}
+          numberOfLines={1}
           multiline
           scrollEnabled={false}
           maxLength={100}
@@ -249,24 +259,42 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
           }}
           placeholder="写下下一步要做什么"
         />
-        <Row style={{ alignItems: 'flex-end' }}>
-          <View style={{ flex: 1 }}>
-            <Field
-              label="个人日期（选填）"
-              placeholder="YYYY-MM-DD"
-              keyboardType="number-pad"
-              maxLength={10}
-              value={date}
-              onChangeText={(v) => chooseDate(calendarDateValue(v))}
+        <Stack gap={8}>
+          <Row>
+            <Txt size={15} weight="600">
+              个人日期
+            </Txt>
+            <Txt size={13} tone="muted">
+              选填
+            </Txt>
+          </Row>
+          <Stack
+            gap={9}
+            style={{
+              flexDirection: narrow ? 'column' : 'row',
+              alignItems: narrow ? 'stretch' : 'center',
+            }}
+          >
+            <View style={narrow ? undefined : { flex: 1 }}>
+              <Field
+                hideLabel
+                label="个人日期（选填）"
+                style={{ minHeight: 48 }}
+                placeholder="YYYY-MM-DD"
+                keyboardType="number-pad"
+                maxLength={10}
+                value={date}
+                onChangeText={(v) => chooseDate(calendarDateValue(v))}
+              />
+            </View>
+            <Button
+              label={month ? '收起' : '选日期'}
+              kind="soft"
+              icon={CalendarDays}
+              onPress={() => setMonth(!month)}
             />
-          </View>
-          <Button
-            label={month ? '收起' : '选日期'}
-            kind="soft"
-            icon={CalendarDays}
-            onPress={() => setMonth(!month)}
-          />
-        </Row>
+          </Stack>
+        </Stack>
         {month && <MonthGrid plain date={isDate(date) ? date : today} select={chooseDate} />}
         <Row wrap>
           {[
@@ -275,12 +303,41 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
             ['一周后', addDays(today, 7)],
             ['不设日期', ''],
           ].map(([name, value]) => (
-            <Chip key={name} label={name} active={date === value} onPress={() => chooseDate(value)} />
+            <Tap
+              key={name}
+              label={name}
+              selected={date === value}
+              onPress={() => chooseDate(value)}
+              style={{
+                flexGrow: 1,
+                flexBasis: narrow ? '44%' : name.length * 14 + 18,
+                borderRadius: 24,
+                paddingHorizontal: 6,
+                backgroundColor: date === value ? c.soft : c.paper,
+                borderColor: date === value ? c.accent : c.border,
+                borderWidth: 1,
+              }}
+            >
+              <Txt
+                center
+                size={14}
+                tone={date === value ? 'accent' : 'muted'}
+                weight={date === value ? '600' : '400'}
+              >
+                {name}
+              </Txt>
+            </Tap>
           ))}
         </Row>
-        {date && isDate(date) ? <Sub>{calendarAt(seed, date).label} · 只修改个人安排。</Sub> : null}
-      </Stack>
-      <Panel>
+        {date && isDate(date) ? (
+          <Txt tone="muted" size={13}>
+            {calendarAt(seed, date).label}，仅调整个人安排。
+          </Txt>
+        ) : null}
+      </Panel>
+      <Panel
+        style={{ paddingHorizontal: 16, paddingVertical: compact ? 10 : 16, gap: compact ? 8 : 12 }}
+      >
         <Row gap={9}>
           <Bell size={20} color={c.accent} strokeWidth={1.65} />
           <Txt style={{ flex: 1 }} weight="600">
@@ -296,6 +353,8 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
               setError('');
               setChangedAlarm(true);
             }}
+            {...{ activeThumbColor: '#FFFFFF' }}
+            thumbColor="#FFFFFF"
             trackColor={{ true: c.accent, false: c.border }}
           />
         </Row>
@@ -307,52 +366,102 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
               <Message warn>改期将取消旧提醒。如有需要，请重新选择时间。</Message>
             )}
             {alarm && (
-              <Stack gap={12}>
-                <Field
-                  style={{ backgroundColor: c.tint }}
-                  label="提醒日期（北京时间）"
-                  testID="reminder-date"
-                  keyboardType="number-pad"
-                  value={reminderDate}
-                  maxLength={10}
-                  placeholder="YYYY-MM-DD"
-                  onChangeText={(v) => {
-                    setReminderDate(calendarDateValue(v));
-                    setChangedAlarm(true);
-                    setError('');
-                  }}
-                />
-                <Field
-                  style={{ backgroundColor: c.tint }}
-                  label="提醒时刻（24 小时制）"
-                  testID="reminder-time"
-                  maxLength={5}
-                  keyboardType="number-pad"
-                  placeholder="HH:MM"
-                  value={time}
-                  onChangeText={(v) => {
-                    setTime(calendarTimeValue(v));
-                    setChangedAlarm(true);
-                    setError('');
-                  }}
-                />
-                <Row wrap>
+              <Stack gap={compact ? 7 : 14}>
+                <Line />
+                <Stack gap={10} style={{ flexDirection: narrow ? 'column' : 'row' }}>
+                  <Stack gap={6} style={narrow ? undefined : { flex: 1.2 }}>
+                    <Txt tone="muted" size={13}>
+                      提醒日期
+                    </Txt>
+                    <Field
+                      hideLabel
+                      style={{
+                        backgroundColor: c.tint,
+                        minHeight: 44,
+                        borderWidth: 0,
+                        paddingVertical: 9,
+                      }}
+                      label="提醒日期（北京时间）"
+                      testID="reminder-date"
+                      keyboardType="number-pad"
+                      value={reminderDate}
+                      maxLength={10}
+                      placeholder="YYYY-MM-DD"
+                      onChangeText={(v) => {
+                        setReminderDate(calendarDateValue(v));
+                        setChangedAlarm(true);
+                        setError('');
+                      }}
+                    />
+                  </Stack>
+                  <Stack gap={6} style={narrow ? undefined : { flex: 1 }}>
+                    <Txt tone="muted" size={13}>
+                      时刻（北京时间）
+                    </Txt>
+                    <Field
+                      hideLabel
+                      style={{
+                        backgroundColor: c.tint,
+                        minHeight: 44,
+                        borderWidth: 0,
+                        fontWeight: '600',
+                        paddingVertical: 9,
+                      }}
+                      label="提醒时刻（24 小时制）"
+                      testID="reminder-time"
+                      maxLength={5}
+                      keyboardType="number-pad"
+                      placeholder="HH:MM"
+                      value={time}
+                      onChangeText={(v) => {
+                        setTime(calendarTimeValue(v));
+                        setChangedAlarm(true);
+                        setError('');
+                      }}
+                    />
+                  </Stack>
+                </Stack>
+                <Row gap={8} wrap>
                   {[5, 30, 60].map((n) => (
-                    <Button
+                    <Tap
                       key={n}
                       label={n + ' 分钟后'}
-                      kind="soft"
+                      style={{
+                        flexGrow: 1,
+                        flexBasis: narrow ? '45%' : 80,
+                        backgroundColor: c.soft,
+                        paddingVertical: 6,
+                      }}
                       onPress={() => pickTime(Math.ceil(clock.now() / 60000) * 60000 + n * 60000)}
-                    />
+                    >
+                      <Txt weight="600" size={15} center tone="softInk">
+                        {n} 分钟后
+                      </Txt>
+                    </Tap>
                   ))}
                 </Row>
-                <Sub>自选时间与官方截止时间无关。系统节电策略可能让提醒稍晚送达。</Sub>
               </Stack>
             )}
-            <Sub>只在开启提醒并保存时申请通知权限。拒绝后待办照常保存。</Sub>
+            {!alarm && <Sub>开启提醒并保存时申请通知权限。拒绝后待办照常保存。</Sub>}
           </>
         )}
       </Panel>
+      {alarm && !task?.done && (
+        <Row
+          style={{
+            alignItems: 'flex-start',
+            paddingHorizontal: 14,
+            paddingVertical: compact ? 9 : 14,
+            backgroundColor: c.soft,
+            borderRadius: 12,
+          }}
+        >
+          <Info size={16} strokeWidth={1.8} color={c.softInk} style={{ marginTop: 2 }} />
+          <Txt size={13} tone="softInk" style={{ flex: 1 }}>
+            自选时间与校方截止时间无关。保存时申请通知权限，即使拒绝也会保留待办。
+          </Txt>
+        </Row>
+      )}
       {task &&
         (confirm ? (
           <Panel>

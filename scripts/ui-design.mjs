@@ -121,12 +121,23 @@ for (const [name, options] of [
     assert.equal((await state()).tasks.length, 2);
     await click('返回');
     await click('清空搜索');
-    await see('4 天后');
+    for (const action of ['register', 'pay']) {
+      const row = id('task-mcm27-' + action);
+      await row.waitFor();
+      assert((await row.getAttribute('aria-label')).includes('2026-12-31'));
+      assert((await row.textContent()).includes('周四 截止'));
+    }
     await snap('06-planned');
     await click('展开一周日期');
     await click('12 月 31 日，有个人待办，有公开事项');
     await click('查看这一天');
-    await see('2026-12-31 · 校历原文');
+    await see('2026-12-31');
+    await see('校历原文');
+    await page
+      .getByRole('button', { name: /2026-12-31 · 校历原文/ })
+      .filter({ visible: true })
+      .first()
+      .waitFor();
     await snap('07-calendar');
     await tap('tab-Library');
     await see('课程包');

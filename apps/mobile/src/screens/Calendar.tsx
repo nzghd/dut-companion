@@ -1,3 +1,6 @@
+import { CampusHeader } from '../CampusHeader';
+import { mondayIndex } from '@dut/domain';
+import { Glyph, useSingleColumn } from '../ui';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
@@ -29,7 +32,7 @@ import {
   Field,
 } from '../ui';
 import { sortTasks, Plans, Entries } from './common';
-import { monthCells, shiftMonth, calendarDateValue, shortDay } from '../schedule';
+import { reminderLabel, monthCells, shiftMonth, calendarDateValue, shortDay } from '../schedule';
 
 function DateControl({
   label,
@@ -183,26 +186,43 @@ function Academic({ date }: { date: string }) {
   useEffect(() => setExample(state.profile.campus), [state.profile.campus]);
   const period = period7(seed, example);
   const cal = calendarAt(seed, date);
+  const narrow = useSingleColumn();
   const source = seed.calendar.sourceId;
   return (
     <Stack gap={9}>
       <Panel flat>
         <Item
           icon={CalendarDays}
+          iconTone="accent"
           title={cal.label}
-          description={date + ' · 校历原文'}
+          label={cal.label + '，' + date + ' · 校历原文'}
+          description={date + (narrow ? '\n校历原文' : ' 周' + '一二三四五六日'[mondayIndex(date)])}
+          detail={
+            narrow ? undefined : (
+              <Txt size={13} tone="accent">
+                校历原文
+              </Txt>
+            )
+          }
           onPress={() => nav.push('Entry', { entry: 'source:' + source })}
         />
-        <View style={{ paddingLeft: 15 }}>
-          <Line />
-        </View>
-        <Tap label="学期与第 7 节示例" onPress={() => setExpand(!expand)} style={{ padding: 15 }}>
-          <Row>
-            <Clock3 color={c.accent} size={21} strokeWidth={1.65} />
-            <Txt weight="500" style={{ flex: 1 }}>
-              学期与第 7 节示例
-            </Txt>
-            <ChevronDown size={18} color={c.off} />
+        <Line inset={64} />
+        <Tap
+          label="学期与第 7 节示例"
+          onPress={() => setExpand(!expand)}
+          style={{ paddingHorizontal: 18, paddingVertical: 13 }}
+        >
+          <Row gap={11}>
+            <Glyph icon={Clock3} />
+            <Stack gap={2} style={{ flex: 1 }}>
+              <Txt weight="600">学期与第 7 节示例</Txt>
+              <Sub>查看各校区的节次时间</Sub>
+            </Stack>
+            {expand ? (
+              <ChevronDown color={c.chevron} size={16} />
+            ) : (
+              <ChevronRight color={c.chevron} size={16} />
+            )}
           </Row>
         </Tap>
         {expand && (
@@ -280,26 +300,35 @@ export function Calendar() {
   const pause = seed.calendar.breaks.find((t) => t.from === current);
   return (
     <Page
-      title="日历"
       root
       testID="calendar-scroll"
-      right={
-        <ToolbarButton
-          label="新建计划"
-          caption="新建"
-          icon={Plus}
-          onPress={() => nav.push('Editor', { date: all ? undefined : date })}
+      banner={
+        <CampusHeader
+          scene="calendar"
+          title="日历"
+          subtitle={calendarAt(seed, current).label}
+          action={
+            <ToolbarButton
+              inline
+              label="新建计划"
+              caption="新建"
+              icon={Plus}
+              onPress={() => nav.push('Editor', { date: all ? undefined : date })}
+            />
+          }
+          control={
+            <Segment<ViewMode>
+              items={['全部', '月历', '单日']}
+              value={mode}
+              onChange={(m) => {
+                setMode(m);
+                setGo(false);
+              }}
+            />
+          }
         />
       }
     >
-      <Segment<ViewMode>
-        items={['全部', '月历', '单日']}
-        value={mode}
-        onChange={(m) => {
-          setMode(m);
-          setGo(false);
-        }}
-      />
       {!all && (
         <Stack gap={9}>
           <Row style={{ justifyContent: 'space-between' }}>
@@ -358,9 +387,37 @@ export function Calendar() {
           {pause.name} · {pause.from} 至 {pause.through}
         </Message>
       ) : null}
-      <Section title={all ? '个人计划' : shortDay(date) + '的计划'}>
+      <Section
+        title={all ? '个人计划' : shortDay(date) + '的计划'}
+        accessory={
+          tasks.length ? (
+            <Txt size={13} tone="accent">
+              {tasks.filter((t) => !t.done).length} 项待办
+            </Txt>
+          ) : null
+        }
+      >
         {tasks.length ? (
-          <Plans tasks={tasks} />
+          <Stack gap={7}>
+            <Plans tasks={tasks} />
+            {[
+              ...new Set(
+                tasks
+                  .filter(
+                    (t) =>
+                      !t.done &&
+                      t.date &&
+                      t.remindAt !== null &&
+                      ['denied', 'failed', 'unavailable'].includes(t.reminderStatus),
+                  )
+                  .map(reminderLabel),
+              ),
+            ].map((m) => (
+              <Sub key={m} warn>
+                {m}
+              </Sub>
+            ))}
+          </Stack>
         ) : (
           <Panel>
             <Sub>{all ? '尚无个人计划。可以留空日期，之后再安排。' : '这天还没有个人安排。'}</Sub>
@@ -374,6 +431,7 @@ export function Calendar() {
       </Section>
       <Section title={all ? '近期公开事项' : '当天公开事项'}>
         <Entries
+          calendar
           day={all ? undefined : date}
           entries={ids.map((s) => 'source:' + s)}
           empty="本地资料未收录这一天的公开事项。"

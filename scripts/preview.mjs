@@ -23,7 +23,7 @@ let js = script.replace(/"\/(assets\/[a-z0-9@_.\/-]+\.png)"/gi, (_, f) => JSON.s
 for (const id of ['linear', 'os', 'net', 'physics'])
   assert([...files].some((x) => x.startsWith('assets/assets/cards/' + id + '.')));
 assert([...files].some((x) => x.startsWith('assets/assets/icon.')));
-for (const scene of ['bay-light', 'bay-dark'])
+for (const scene of ['bay-light', 'bay-dark', 'campus-scenes'])
   assert([...files].some((x) => x.startsWith('assets/assets/' + scene + '.')));
 assert(js.includes('dut-companion:personal') && js.includes('dut-companion:content'));
 assert(!js.includes('DutApi36') && !js.includes('loadFixture'));
@@ -42,7 +42,7 @@ const html = `<!doctype html><html lang="zh-CN" data-dut-preview="paper"><head>
 <style>
 html,body{width:100%;height:100%;margin:0;overflow:hidden;color-scheme:only light;background:#fff}
 body{display:flex;align-items:center;justify-content:center}
-#root{display:flex;flex:1;width:100%;height:100%;min-height:0;position:relative;background:#f4f7fb}
+#root{display:flex;flex:1;width:100%;height:100%;min-height:0;position:relative;background:#f2f6fc}
 @media(min-width:600px){
  #root{max-width:390px;height:calc(100% - 36px);max-height:844px;border-radius:28px;overflow:hidden;outline:1px solid #dce5ee;box-shadow:0 12px 38px #142e4814}
 }
