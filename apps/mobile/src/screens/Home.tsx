@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import { CampusHeader } from '../CampusHeader';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
@@ -124,12 +124,16 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   const mocks = filter === '全部' ? mockCourses({ query }) : [];
   const mock = mocks.length > 0;
   const resultCount = shown.length + races.length + campusRaces.length + study.length + notices.length;
+  // Keep the first filtered hit above tall suggestions without counting or paging it twice.
+  const first = holiday || recommend || intent || mock || notices.length ? shown[0] : undefined;
   const groups = new Map<SearchHit['type'], string[]>();
   const reasons = new Map<string, string>();
   for (const h of shown.slice(0, limit)) {
-    if (h.reason) reasons.set(h.type + ':' + h.id, h.reason);
+    const key = h.type + ':' + h.id;
+    if (h.reason) reasons.set(key, h.reason);
+    if (h === first) continue;
     if (!groups.has(h.type)) groups.set(h.type, []);
-    groups.get(h.type)!.push(h.type + ':' + h.id);
+    groups.get(h.type)!.push(key);
   }
   return (
     <Stack gap={14}>
@@ -143,6 +147,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         条本地结果
         {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
       </Sub>
+      {first && <Entries entries={[first.type + ':' + first.id]} query={query} reasons={reasons} />}
       {holiday && <StudentDates focus={holiday} view="home" panjin={query.includes('盘锦')} />}
       {recommend && <Recommendation compact profile={recommend} key={query} />}
       {intent && <SearchHelp key={query} query={query} intent={intent} />}
@@ -227,6 +232,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
 }
 export function Home() {
   const { split } = useWorkspaceLayout();
+  const { height, fontScale } = useWindowDimensions();
   const { seed, state, today, warning } = useApp();
   const c = useColors();
   const nav = useNav();
@@ -331,6 +337,7 @@ export function Home() {
       banner={
         <CampusHeader
           scene="home"
+          compact={!!query.trim() && height / Math.max(1, fontScale) < 620}
           title="大工同行"
           action={
             <Tap

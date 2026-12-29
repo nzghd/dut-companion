@@ -104,6 +104,42 @@ for (const name of requested.length ? requested : Object.keys(profiles)) {
     await click('数学科学学院');
     await field('入学年级（选填）').fill('2024');
     await click('开始使用');
+    // A locator can be "visible" below the fold. Check before any click or screenshot can scroll.
+    const checkFirst = async (query, key) => {
+      await home(query);
+      const hit = id(key);
+      await hit.waitFor();
+      assert.equal(await page.getByTestId(key).count(), 1, query + ' 首条结果不重复');
+      assert.ok(
+        await hit.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          return [r.top + 1, r.bottom - 1].every((y) => el.contains(document.elementFromPoint(x, y)));
+        }),
+        query + ' 首条结果应在首屏完整可点',
+      );
+    };
+    for (const [query, key] of [
+      ['复试', 'link-guide:exam'],
+      ['新生', 'link-source:arrival26'],
+    ]) {
+      await checkFirst(query, key);
+      await id('results-notices').waitFor();
+      if (query === '复试') await id('help-admission').waitFor();
+      await click('已收藏');
+      await id(key).waitFor({ state: 'hidden' });
+      await click('全部');
+      await id(key).waitFor();
+    }
+    if (name === 'chromium') {
+      await click('清空搜索');
+      await page.setViewportSize({ width: 320, height: 568 });
+      await checkFirst('美赛', 'link-source:mcm27');
+      assert.ok(await field('全局搜索').evaluate((el) => el === document.activeElement));
+      await click('清空搜索');
+      await id('campus').waitFor();
+      await page.setViewportSize({ width, height });
+    }
     await home('招聘');
     await tap('results-notices');
     await id('notice-result-0').waitFor();
