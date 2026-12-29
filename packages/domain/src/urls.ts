@@ -1,4 +1,5 @@
 import type { Source } from './model';
+import { departmentPages } from './recommendation';
 
 // Review changes to this allowlist in code. Content files may not add hosts.
 const universityHosts = new Set([
@@ -37,7 +38,8 @@ function parseEntry(input: string, kind?: Source['kind']) {
     if (host === 'github.com' && !/^\/(?:libdlut\/libdlut|zhg1997\/ssdut)\/?$/.test(url.pathname))
       return null;
     const allowed =
-      (kind !== 'community' && universityHosts.has(host)) ||
+      (kind !== 'community' &&
+        (universityHosts.has(host) || Object.values(departmentPages).some((url) => input === url))) ||
       (kind !== 'official' && communityHosts.has(host));
     if (!allowed) return null;
     const path = decodeURIComponent(url.pathname);

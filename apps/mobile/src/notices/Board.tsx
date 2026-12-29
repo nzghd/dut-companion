@@ -9,6 +9,7 @@ import Check from 'lucide-react-native/icons/check';
 import { byHost, topics, type Area } from '@dut/content/src/notices/sources';
 import {
   filter,
+  noticeMatch,
   initialFilters,
   modes,
   mark,
@@ -56,6 +57,10 @@ import {
 } from '../ui';
 import { matchNotice, sync, updatePrefs, useNotices } from './store';
 import { visit } from './open';
+import { StudentDates } from '../campus/StudentDates';
+import { requestedCampus, studentIntent } from '../campus/help';
+import { SearchHelp } from '../campus/SearchHelp';
+import { holidayQuery, leaveScope, preferLeave } from '../campus/dates';
 
 const areas: Area[] = ['全校', '凌水', '开发区', '盘锦'];
 const batch = 15;
@@ -86,10 +91,24 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
   const summary = useMemo(() => stats(feed), [feed]);
   const following = useMemo(() => watchSummary(items, prefs, today), [items, prefs, today]);
   const preferred = f.mode === '最新' && !chosen && !query.trim() && !f.topic;
-  const list = useMemo(
+  const [titlesOnly, setTitlesOnly] = useState(false);
+  const related = useMemo(
     () => focusFilter(filter(items, { ...f, q: query }, prefs, today), preferred && student, prefs),
     [items, prefs, today, query, f, preferred, student],
   );
+  const direct = useMemo(
+    () => (query.trim() ? related.filter((n) => noticeMatch(n, query) === 'title') : related),
+    [query, related],
+  );
+  const matches = titlesOnly ? direct : related;
+  const holiday =
+    f.mode === '最新' && !f.topic && !f.major && !f.grade && matches.some(leaveScope)
+      ? holidayQuery(query, today)
+      : null;
+  const list = holiday
+    ? preferLeave(matches, requestedCampus(query + f.area, state.profile.campus))
+    : matches;
+  useEffect(() => setTitlesOnly(false), [query, f]);
   useEffect(() => {
     void sync('auto', state.profile.faculty);
   }, [state.profile.faculty]);
@@ -97,6 +116,8 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
     more(batch);
   }, [f, student, query]);
   const openSettings = () => nav.push('NoticeSettings');
+  const intent = f.mode === '最新' ? studentIntent(query) : undefined;
+  const offerSource = !!intent && !list.length;
   const patch = (change: Partial<Filters>) => set((prev) => ({ ...prev, ...change }));
   function clear() {
     set(initialFilters());
@@ -258,9 +279,14 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
             <Sub>
               按标题和来源匹配。校区指信息来源，具体适用范围请看原文。年级仅匹配标题写明的“某某级”。
             </Sub>
+            {offerSource && <Sub>近期索引没有匹配的通知，仍可查校方公开页面。</Sub>}
             <Row>
               <Button label="重置" kind="border" grow onPress={clear} />
-              <Button label={'查看 ' + list.length + ' 条'} grow onPress={() => picking(false)} />
+              <Button
+                label={offerSource ? '查看校方入口' : '查看 ' + list.length + ' 条'}
+                grow
+                onPress={() => picking(false)}
+              />
             </Row>
           </Panel>
         )}
@@ -314,18 +340,47 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
           </Row>
         )}
         {f.mode === '快截止' && (
-          <Sub>仅列出今天至 7 天后能识别到明确日期的通知。具体时刻和适用范围请核对原文。</Sub>
+          <Sub>仅列出今天至 7 天后能识别到明确截止日的通知。活动开场时间请另查原文。</Sub>
+        )}
+        {direct.length < related.length && (
+          <Row wrap gap={7}>
+            <Chip
+              label={'全部相关 ' + related.length}
+              active={!titlesOnly}
+              onPress={() => setTitlesOnly(false)}
+            />
+            <Chip
+              label={'仅标题 ' + direct.length}
+              active={titlesOnly}
+              onPress={() => setTitlesOnly(true)}
+            />
+          </Row>
         )}
       </Stack>
+      {holiday && (
+        <StudentDates focus={holiday} view="board" panjin={f.host === 'panjin' || f.area === '盘锦'} />
+      )}
+      {intent && !pick && (
+        <SearchHelp
+          key={query + f.area + f.host}
+          query={query}
+          host={f.host}
+          area={f.area}
+          intent={intent}
+          onQuery={setQuery}
+        />
+      )}
       {list.length > 0 ? (
         <Panel flat>
           {list.slice(0, limit).map((n, i) => (
             <React.Fragment key={n.key}>
               {!!i && <Line inset={16} />}
-              <NoticeRow n={n} index={i} />
+              <NoticeRow n={n} index={i} query={query} />
             </React.Fragment>
           ))}
         </Panel>
+      ) : offerSource ? (
+        !pick && <Button kind="link" label="查看最新通知" onPress={clear} />
       ) : (
         <Panel>
           <Txt size={17} weight="600">
@@ -340,8 +395,11 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
               ? '关注院系或主题，集中查看你关心的消息。'
               : f.mode === '已收藏'
                 ? '点开通知右上角的收藏，就能在这里找到它。'
-                : '试着减少关键词，或直接到校方原站查阅。'}
+                : '近期公开索引可能未覆盖该项，请减少关键词或到校方原站查阅。'}
           </Sub>
+          {f.mode === '快截止' && studentIntent(query) === 'lecture' && (
+            <Button label="按开讲时间找讲座" kind="soft" onPress={() => patch({ mode: '最新' })} />
+          )}
           <Button
             label={f.mode === '关注' ? '管理关注' : '查看最新通知'}
             kind="soft"
@@ -361,7 +419,7 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
   );
 }
 
-function NoticeRow({ n, index }: { n: Notice; index: number }) {
+function NoticeRow({ n, index, query }: { n: Notice; index: number; query: string }) {
   const { today } = useApp(),
     nav = useNav(),
     c = useColors(),
@@ -369,9 +427,11 @@ function NoticeRow({ n, index }: { n: Notice; index: number }) {
   const read = marked(n, prefs.read),
     saved = marked(n, prefs.saved);
   const soon = !!n.due && n.due >= today;
+  const reason = noticeMatch(n, query);
+  const matchLabel = reason === 'source' ? '来源匹配 · ' : reason === 'topic' ? '主题相关 · ' : '';
   return (
     <Tap
-      label={(read ? '已读，' : '未读，') + n.title + '，' + metadata(n)}
+      label={(read ? '已读，' : '未读，') + n.title + '，' + matchLabel + metadata(n)}
       testID={'notice-result-' + index}
       onPress={() => nav.push('NoticeDetail', { id: n.key })}
       style={{ paddingVertical: 15, paddingHorizontal: 16 }}
@@ -402,6 +462,7 @@ function NoticeRow({ n, index }: { n: Notice; index: number }) {
         </Row>
         <Row gap={8} wrap>
           <Txt size={12} tone={read ? 'muted' : 'teal'}>
+            {matchLabel}
             {n.topic}
           </Txt>
           {soon ? (
@@ -447,6 +508,7 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
       </Page>
     );
   const stored = marked(n, prefs.saved);
+  const scope = leaveScope(n);
   const entry = seed.sources.find(
     (s) =>
       s.kind === 'official' &&
@@ -519,7 +581,9 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
           {n.date ? (n.refs.length > 1 ? '最近发布 ' : '发布于 ') + n.date : '发布日期待核实'}
         </Sub>
       </Stack>
-      {entry ? (
+      {scope ? (
+        <StudentDates focus="undergrad" view="detail" panjin={scope === 'panjin'} />
+      ) : entry ? (
         <Panel flat>
           <Item
             title="已核对的校方事项"

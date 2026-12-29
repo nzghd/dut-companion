@@ -1,4 +1,6 @@
 import { CampusHeader } from '../CampusHeader';
+import { MockEntry } from '../materials/mock/MockEntry';
+import { mockCourses } from '../materials/mock/courses';
 import { useState } from 'react';
 import { View } from 'react-native';
 import BookOpen from 'lucide-react-native/icons/book-open';
@@ -110,6 +112,7 @@ export function Library() {
     category: range === '社区目录' ? '目录' : undefined,
   };
   const browse = !q && !count;
+  const mocks = type === '全部' && !!q ? mockCourses(filter) : [];
   const { items: results, hint } =
     !browse && type === '全部' ? searchMaterials(filter) : { items: [], hint: undefined };
   function reset() {
@@ -179,13 +182,17 @@ export function Library() {
         </Row>
       )}
       {browse && !expanded && <LibraryLinks />}
+      {!!mocks.length && hint && <Sub>{hint}</Sub>}
+      {mocks.map((course) => (
+        <MockEntry key={course} course={course} />
+      ))}
       {results.length > 0 && (
         <Section
           title={'学习资料 · ' + results.length}
           action="查看全部"
           onPress={() => nav.push('StudyLibrary', filter)}
         >
-          {hint && <Sub>{hint}</Sub>}
+          {!mocks.length && hint && <Sub>{hint}</Sub>}
           <Entries entries={results.slice(0, 4).map(studyKey)} query={query} />
         </Section>
       )}
@@ -292,7 +299,7 @@ export function Library() {
           <Entries entries={resources.map((s) => 'source:' + s.id)} />
         </Section>
       )}
-      {!resources.length && !courses.length && !results.length && (
+      {!resources.length && !courses.length && !results.length && !mocks.length && (
         <Panel>
           <Txt weight="600">没有匹配的资料</Txt>
           <Sub>试试「线代」「计网」等简称，或换一个资料类型。</Sub>

@@ -385,8 +385,32 @@ export function withSaved(items: Notice[], p: Preferences) {
   }
   return [...items, ...archived];
 }
+const tokenize = (q: string) => q.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
+const priority = { title: 0, source: 1, topic: 2 };
+function matchFields(n: Notice, terms: string[], title: string) {
+  let reason: keyof typeof priority = 'title';
+  for (const term of terms) {
+    // “开题报告提交通知” contains the characters 交通 across a word boundary.
+    const field = term.startsWith('交通') ? title.replace(/提交(?=通知|通告|通报)/g, '提') : title;
+    if (field.includes(term)) continue;
+    if (
+      n.refs.some(
+        ({ source }) =>
+          normalize(source.name).includes(term) || normalize(source.section).includes(term),
+      )
+    ) {
+      if (reason === 'title') reason = 'source';
+    } else if (n.topic.includes(term)) reason = 'topic';
+    else return null;
+  }
+  return reason;
+}
+export function noticeMatch(n: Notice, q: string) {
+  return matchFields(n, tokenize(q), normalize(n.title));
+}
 export function filter(items: Notice[], f: Filters, p: Preferences, today: string) {
-  const query = f.q.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const query = tokenize(f.q);
+  const ranks = new Map<Notice, number>();
   const limit = addDays(today, 7);
   const list = items.filter((n) => {
     if (n.archived && f.mode !== '已收藏') return false;
@@ -407,12 +431,25 @@ export function filter(items: Notice[], f: Filters, p: Preferences, today: strin
     )
       return false;
     if (f.grade && !text.includes(normalize(f.grade).replace(/级$/, '') + '级')) return false;
-    const sources = normalize(n.refs.map((r) => r.source.name + ' ' + r.source.section).join(' '));
-    if (f.major && !text.includes(normalize(f.major)) && !sources.includes(normalize(f.major)))
-      return false;
-    return query.every((term) => (text + sources + n.topic).includes(term));
+    if (f.major) {
+      const major = normalize(f.major);
+      if (
+        !text.includes(major) &&
+        !n.refs.some(
+          ({ source }) =>
+            normalize(source.name).includes(major) || normalize(source.section).includes(major),
+        )
+      )
+        return false;
+    }
+    if (!query.length) return true;
+    const reason = matchFields(n, query, text);
+    if (!reason) return false;
+    ranks.set(n, priority[reason]);
+    return true;
   });
-  return f.mode === '快截止' ? list.sort((a, b) => a.due!.localeCompare(b.due!)) : list;
+  if (f.mode === '快截止') return list.sort((a, b) => a.due!.localeCompare(b.due!));
+  return query.length ? list.sort((a, b) => ranks.get(a)! - ranks.get(b)!) : list;
 }
 export function stats(feed: Feed) {
   const batches = channels.filter((c) => feed.channels[c.id]?.rows.length);

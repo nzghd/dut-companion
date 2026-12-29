@@ -7,6 +7,7 @@ import ExternalLink from 'lucide-react-native/icons/external-link';
 import Copy from 'lucide-react-native/icons/copy';
 import { useApp, useNav } from '../runtime';
 import { launcher } from '../platform/browse';
+import { participation } from './catalogue';
 import {
   Button,
   Favorite,
@@ -102,6 +103,7 @@ export function Detail({ id }: { id: string }) {
       </Page>
     );
   const status = phase(c, today);
+  const rules = participation(c);
   const pref = state.competitions;
   const score = fit(c, pref, today);
   const ratio = quota(c, today);
@@ -175,6 +177,22 @@ export function Detail({ id }: { id: string }) {
           {c.city && c.city !== c.mode ? ' · ' + c.city : ''}
         </Sub>
       </Stack>
+      {rules && (
+        <Panel>
+          <Txt weight="600" size={16}>
+            参赛资格与组队
+          </Txt>
+          <Sub warn>{rules.scope}</Sub>
+          <Sub>{rules.detail}</Sub>
+          <Button
+            kind="soft"
+            icon={ExternalLink}
+            label="核对主办方参赛规则"
+            onPress={() => void open(rules.url)}
+          />
+          <Sub>核对日期 {rules.reviewed} · 报名候选仅表示赛事时间可能合适。</Sub>
+        </Panel>
+      )}
       <Panel>
         <Stack gap={5}>
           <Sub>收录的截止日</Sub>
@@ -197,6 +215,11 @@ export function Detail({ id }: { id: string }) {
                 : '索引按北京时间比较日期，请核对原站时区、报名和提交截止。加入计划不会代为报名。'}
         </Sub>
         {!!c.corrected && <Sub>已采用核验记录更正的赛程。</Sub>}
+        {!rules && c.category === '黑客松' && (
+          <Sub>
+            组队规则待核对。请在主办方的 Rules 或 Eligibility 中查居住地、年龄、团队人数与跨校限制。
+          </Sub>
+        )}
       </Panel>
       <PolicyEvidence contest={c} />
       <Section title="奖励与参与情况">

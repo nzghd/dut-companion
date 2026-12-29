@@ -7,3 +7,4 @@ export * from './reminderTime';
 export { normalizeQuery, splitQuery } from './terms';
 export { highlightRanges } from './mark';
 export * from './urls';
+export * from './recommendation';

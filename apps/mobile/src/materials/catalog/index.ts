@@ -145,7 +145,9 @@ export function searchMaterials(
   favorites: readonly string[] = [],
 ): { items: Material[]; hint?: string } {
   const text = normalizeQuery(query);
-  const intent = reviewIntent(text, subject);
+  // 数据结构 is a subtopic of the algorithm shelf, not a synonym for every slide there.
+  const ds = /^(?:(?:软院|软件学院)的?)?数据结构(?:与算法)?/.exec(text);
+  const intent = ds ? reviewIntent(text.slice(ds[0].length), 'algo') : reviewIntent(text, subject);
   const terms = [
     ...new Set(query.normalize('NFKC').trim().split(/\s+/u).map(normalizeQuery).filter(Boolean)),
   ];
@@ -168,6 +170,8 @@ export function searchMaterials(
     }
     if (intent) {
       if (!intent.courses.includes(item.subject)) continue;
+      if (ds && !row.title.includes('数据结构') && !row.tags.some((tag) => tag.includes('数据结构')))
+        continue;
       // A historical exercise or a folder is not evidence of an exam paper.
       if (intent.paper && !/真题|往年试题|历年试题|期末试卷/.test(item.title)) {
         suggestions.push(item);

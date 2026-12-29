@@ -143,7 +143,16 @@ async function run([engine, label, width, height], i) {
     await click('返回');
     await see('近期安排');
     mark('单条日历文件下载和内容核对');
-    await field('全局搜索').fill('IP计算');
+    // Scroll restoration can finish after the search field has received focus.
+    // Reproduce a late scroll during an English-to-Chinese keyboard switch.
+    const search = field('全局搜索');
+    await search.click();
+    await page.keyboard.type('IP');
+    await id('home-scroll').dispatchEvent('scroll');
+    await page.waitForTimeout(180);
+    assert.equal(await search.evaluate((el) => el === document.activeElement), true, '滚动后失去搜索焦点');
+    await page.keyboard.insertText('计算');
+    assert.equal(await search.inputValue(), 'IP计算');
     await see('学习资料 · 4');
     await field('全局搜索').fill('');
     await nav('Library');
@@ -241,5 +250,5 @@ async function run([engine, label, width, height], i) {
     fs.writeFileSync(out + 'web.json', JSON.stringify(results, null, 2) + '\n');
   }
 }
-for (let i = 0; i < cases.length; i += 2)
-  await Promise.all(cases.slice(i, i + 2).map((v, j) => run(v, i + j)));
+// Keep local cross-browser checks within a single browser process group.
+for (const [index, profile] of cases.entries()) await run(profile, index);

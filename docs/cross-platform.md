@@ -46,4 +46,5 @@ pnpm test:ui
 
 - `web:check` 在 Chromium、WebKit、Firefox 的六种窗口中检查根目录与子目录部署、搜索、五栏导航、日历文件下载、浏览器返回和尺寸切换。停止每个测试的独立 HTTP 服务后再刷新，核对本地计划、资料、比赛和 PDF 识别。另测单文件打开和完整、失败两种更新。
 - `web:embed` 启动本地示例宿主页和通知子页，验证搜索、查看双来源和返回，需本机 18861 与 18862 端口空闲。这两条命令的截图及结果在 `artifacts/cross-platform/proof/`。
+- 单文件体验版支持浏览器后退与前进。双击打开文件，搜索“招聘”，进入通知列表后用浏览器返回，确认首页仍有搜索词。执行 `node scripts/ui-student-iteration.mjs` 可复测这条路径及其他[学生反馈场景](student-iteration.md)。多浏览器测试会依次运行。
 - `notices:check` 和 `test:ui` 保留原有子页和应用回归。浏览器窗口模拟无法验证苹果设备上的签名、后台提醒、Vision 识别或实际安装体验。未对外部署网站。

@@ -2,7 +2,7 @@ import { originals } from '../catalog/original';
 import { recheck } from './evidence';
 import { coach, hasAttempt, needs, type Coaching, type Need, type Problem } from './scaffold';
 import type { Topic, HintStep, Action } from './protocol';
-import { rank, probability, subnet, sql, force } from './lessons';
+import { rank, probability, subnet, sql, force, radicalLimit } from './lessons';
 
 export type PracticeTopic = Topic | 'AI 新题';
 export type LocalTopic = Exclude<PracticeTopic, 'AI 新题'>;
@@ -26,6 +26,15 @@ type Lesson = {
 
 // The parallel problems are independent of the model. They never replace a catalog ID.
 const lessons = new Map<string, Lesson>([
+  [
+    'practice-limit',
+    {
+      question: '当 x 趋于 0，求 (√(9 + 2x) − 3) / x 的极限，写出约分的条件。',
+      solution:
+        '分子分母同乘 √(9 + 2x) + 3。分子化简为 2x，在 x ≠ 0 时约去 x，剩下 2 / (√(9 + 2x) + 3)，极限是 2/6 = 1/3。',
+      diagnose: radicalLimit,
+    },
+  ],
   [
     'practice-rank',
     {

@@ -14,6 +14,7 @@ import {
   initialFilters,
   marked,
   mark,
+  noticeMatch,
   preferences,
   stats,
   withSaved,
@@ -201,6 +202,33 @@ test('matching republications merge citations and expose conflicting deadlines',
   s.channels.www.rows.push({ ...row, url: 'https://www.dlut.edu.cn/info/1001/3344.htm' });
   assert.equal(collect(s).length, 2);
 });
+test('ordinary words match whole fields, with direct titles ahead of topic-only hits', () => {
+  const n = collect(base())[0];
+  const talk = { ...n, title: '志愿者招募', topic: '活动讲座' as const };
+  const direct = { ...talk, title: '数学讲座报名' };
+  const traffic = { ...n, title: '校区交通服务', topic: '校园服务' as const };
+  const submit = { ...n, title: '开题报告提交通知', topic: '教务考试' as const };
+  const list = [talk, submit, traffic, direct];
+  const find = (q: string) => filter(list, { ...initialFilters(), q }, defaults(), day);
+  assert.deepEqual(find(' 讲座 '), [direct, talk]);
+  assert.deepEqual(find('讲座 数学'), [direct]);
+  assert.equal(noticeMatch(talk, '讲座'), 'topic');
+  assert.equal(noticeMatch(direct, '讲座'), 'title');
+  assert.equal(noticeMatch(talk, source.name), 'source');
+  assert.equal(noticeMatch(talk, '招募' + source.name), null);
+  assert.deepEqual(find('交通'), [traffic]);
+  assert.deepEqual(find('提交'), [submit]);
+  assert.deepEqual(find(''), list);
+  const due = [
+    { ...talk, due: day },
+    { ...direct, due: '2026-12-29' },
+  ];
+  assert.deepEqual(
+    filter(due, { ...initialFilters(), q: '讲座', mode: '快截止' }, defaults(), day),
+    due,
+  );
+});
+
 test('filtering respects multi-term search, grade, unit, area and archived status', () => {
   const n = collect(paired())[0],
     xs = [n],
