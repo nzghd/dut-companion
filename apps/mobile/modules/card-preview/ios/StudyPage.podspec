@@ -5,7 +5,10 @@ Pod::Spec.new do |spec|
   spec.author = '大工同行项目组'
   spec.homepage = 'file://' + File.expand_path('../../../../../README.md', __dir__)
   spec.source = { :path => '.' }
-  spec.license = { :type => 'UNLICENSED', :text => 'Internal app component. No separate license is provided by this podspec.' }
+  spec.license = {
+    :type => 'LicenseRef-MITNC-1.0',
+    :text => File.read(File.expand_path('../../../../../LICENSE', __dir__), encoding: 'UTF-8')
+  }
   spec.platform = :ios, '16.4'
   spec.swift_version = '5.9'
   spec.static_framework = true

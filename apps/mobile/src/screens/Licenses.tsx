@@ -4,12 +4,19 @@ import { Button, Item, Line, Page, Panel, Stack, Sub, Txt, Field } from '../ui';
 
 type Notice = { name: string; version: string; license: string; text: string };
 function notices() {
-  return require('../licenses.json') as Notice[];
+  const project: Notice = {
+    name: '大工同行',
+    version: '原创代码',
+    license: 'MITNC-1.0',
+    text: (require('../project-license.json') as string[]).join('\n'),
+  };
+  return [project, ...(require('../licenses.json') as Notice[])];
 }
 export function Licenses() {
   const [search, setSearch] = useState('');
   const [item, setItem] = useState<Notice | null>(null);
-  const rows = notices().filter((x) => x.name.toLowerCase().includes(search.toLowerCase().trim()));
+  const query = search.trim().toLowerCase();
+  const rows = notices().filter((x) => (x.name + ' ' + x.license).toLowerCase().includes(query));
   return (
     <Page key={item?.name ?? 'index'} title="许可与致谢">
       {item ? (
@@ -31,15 +38,15 @@ export function Licenses() {
         <>
           <Panel>
             <Txt size={18} heading weight="600">
-              感谢开源贡献者
+              项目许可与第三方声明
             </Txt>
-            <Txt>大工同行由学生维护。下方可以查阅应用使用的开源组件和许可原文。</Txt>
-            <Sub>校方及社区链接中的内容归各自权利人所有。</Sub>
+            <Txt>大工同行的原创代码采用 MITNC-1.0，使用和分发时请查看第 2 条的限制。</Txt>
+            <Sub>第三方组件各依其许可。插画、课程资料和校方通知不在代码授权范围内。</Sub>
           </Panel>
           <Field
             label="按组件名称查找"
             hideLabel
-            placeholder="查找组件"
+            placeholder="查找项目、组件或许可"
             value={search}
             onChangeText={setSearch}
             maxLength={80}

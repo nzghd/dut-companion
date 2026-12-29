@@ -481,6 +481,21 @@ nav button[aria-pressed='true']:after {
   text-align: center;
   margin-top: 25px;
 }
+.code-license {
+  margin: 12px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.code-license summary {
+  cursor: pointer;
+  text-align: center;
+  padding: 10px;
+}
+.code-license pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
 .more {
   margin-top: 12px;
   background: var(--paper);

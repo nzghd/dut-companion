@@ -9,6 +9,11 @@ import { checkFeed, collect, stats } from '../../packages/content/src/notices/mo
 
 const folder = resolve('artifacts/notice-center');
 const kit = resolve(process.argv[2] || folder + '/kit');
+const license = readFileSync('LICENSE', 'utf8');
+assert.equal(readFileSync(resolve(kit, 'LICENSE'), 'utf8'), license);
+assert.ok(readFileSync(resolve(kit, 'notices/index.html'), 'utf8').includes(license));
+if (!process.argv[2])
+  assert.ok(readFileSync(resolve(folder, '校园通知中心.html'), 'utf8').includes(license));
 const proof = folder + '/proof';
 mkdirSync(proof, { recursive: true });
 const hash = (b: Buffer) => createHash('sha256').update(b).digest('hex');
@@ -90,6 +95,7 @@ try {
     assert.equal((await fetch(base + path)).status, 200);
   for (const path of [
     'server.mjs',
+    'LICENSE',
     'THIRD-PARTY.txt',
     '.notice-cache/latest.json',
     'feed.json?extra=1',

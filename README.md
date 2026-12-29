@@ -1,5 +1,7 @@
 # 大工同行
 
+学生维护的非官方校园工具　·　[源码许可 MITNC-1.0](LICENSE)　·　[授权范围](#代码和授权)
+
 **[下载安卓版 APK（约 78 MB）](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-android.apk)**　·　[版本说明与文件校验](https://github.com/nzghd/dut-companion/releases/latest)
 
 Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android.apk`。如果微信没有开始下载，可在右上角选择用系统浏览器打开。iPhone 暂无安装包。
@@ -112,5 +114,7 @@ pnpm web
 ## 代码和授权
 
 - 自 1.0.1 起，原先改编的 9 个文件均已退出应用。新版自行实现离线搜索与高亮、导出名称、北京时间、内容包比较和 iOS 复习卡预览。详见[替换记录](docs/independence.md)和[依赖声明](docs/third-party.md)。可用 `node scripts/independence.mjs` 核查当前文件。
-- 本仓库没有为所有原创代码统一指定对外许可。原作者保留相应权利。第三方代码、字体、图标和链接内容各依其许可。此仓库不授予校务系统权限。
+- 本项目有权授权的原创代码采用 [MIT + NO CLAUDE 1.0](LICENSE)（`LicenseRef-MITNC-1.0`）。这是源码可见许可，含特定主体排除条款，不属于标准 MIT 或 OSI 认可的开源许可。
+- 未被排除的使用者可以修改、再分发和商用。分发时请保留版权、许可声明和第 2 条，衍生作品继续受第 2 条约束。第 2 条排除 Anthropic 及条款所列的关联方、代理和系统。独立使用者可为自己的非 Anthropic 目的选择工具，工具提供方不会因此获得保留代码或用于训练等权利。具体范围以[许可原文](LICENSE)为准。
+- 第三方组件、字体、图标及上游赛事资料保留各自的许可和署名，详见[第三方声明](docs/third-party.md)和[赛事来源声明](third_party/ai-contest-hub/NOTICE)。校园插画、课件、复习卡、公开通知及链接内容不在本项目代码授权范围内。此许可不授予校务系统访问权。
 - 提交前检查变更。不要纳入账号、会话、授权文件、签名密钥、本地数据库、测评日志、同学的信息或未经允许分发的材料。
