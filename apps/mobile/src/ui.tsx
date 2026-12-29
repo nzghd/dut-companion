@@ -929,7 +929,9 @@ export function Page({
         onScroll={onScroll}
         testID={testID || 'page-scroll'}
         keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
+        // The web scroll view also emits scroll events for focus and history
+        // restoration. They must not blur the next field the user is typing in.
+        keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
         contentContainerStyle={{
           maxWidth: wide && root ? 1040 : 760,
           alignSelf: 'center',
