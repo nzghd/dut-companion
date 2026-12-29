@@ -52,6 +52,18 @@ for (const retired of [
 }
 const cards = JSON.parse(readFileSync('apps/mobile/src/materials/files.json', 'utf8'));
 for (const [id, data] of Object.entries(cards)) assert.ok(embedded(data), 'offline PDF missing ' + id);
+let campusRows = 0;
+if (target === 'release') {
+  const feed = JSON.parse(readFileSync('packages/content/src/notices/snapshot.json', 'utf8'));
+  for (const [channel, latest] of Object.entries(feed.channels)) {
+    if (latest.at) assert.ok(embedded(latest.at), 'outdated notice column ' + channel);
+    for (const row of latest.rows) {
+      assert.ok(embedded(row.url) && embedded(row.title), 'outdated notice index ' + channel);
+      campusRows++;
+    }
+  }
+  assert.ok(campusRows > 0, 'empty notice index');
+}
 const seed = JSON.parse(readFileSync('packages/content/dut-campus.seed.json', 'utf8'));
 for (const item of [...seed.sources, ...seed.courses, ...seed.guides, ...seed.deadlines]) {
   assert.ok(embedded(item.id) && embedded(item.title), 'missing content ' + item.id);
@@ -64,6 +76,7 @@ console.log(
     iconModules: icons.length,
     localModules: appNames.length,
     embeddedSeed: true,
+    campusRows,
     embeddedPdfs: true,
     licenseNotices: true,
     oldCampusSdk: false,

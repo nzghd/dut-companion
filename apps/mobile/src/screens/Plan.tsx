@@ -237,7 +237,20 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
               disabled={!validOrigin}
               icon={FileText}
               kind="border"
-              onPress={() => origin && nav.push('Entry', { entry: origin })}
+              onPress={() => {
+                if (!origin) return;
+                if (origin.startsWith('notice:')) {
+                  const previous = nav.getState().routes.at(-2);
+                  if (
+                    previous?.name === 'NoticeDetail' &&
+                    previous.params &&
+                    'id' in previous.params &&
+                    previous.params.id === origin.slice(7)
+                  )
+                    nav.goBack();
+                  else nav.push('NoticeDetail', { id: origin.slice(7) });
+                } else nav.push('Entry', { entry: origin });
+              }}
             />
           </Panel>
         </Section>

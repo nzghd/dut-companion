@@ -18,6 +18,9 @@ export type Routes = {
   TutorSettings: undefined;
   Profile: undefined;
   Editor: { taskId?: string; title?: string; date?: string; origin?: string };
+  Notices: { query?: string; savedOnly?: boolean } | undefined;
+  NoticeDetail: { id: string };
+  NoticeSettings: undefined;
   Services: undefined;
   Collection: { list: 'recent' | 'favorites' | 'files' };
   Privacy: undefined;
@@ -38,6 +41,9 @@ export function load() {
   return { seed, warning, initial: repo.read(), repo };
 }
 export function entryTitle(seed: Seed, entry: string) {
+  if (entry.startsWith('notice:'))
+    return (require('./notices/store') as typeof import('./notices/store')).matchNotice(entry.slice(7))
+      ?.title;
   const [type, id] = entry.split(':');
   if (type === 'study' && entry === 'study:' + id)
     return (require('./materials/catalog') as typeof import('./materials/catalog')).findMaterial(id)

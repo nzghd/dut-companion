@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+<title>校园通知 · 大工同行</title>
+<link rel="stylesheet" href="./notice.css">
+</head><body>
+<div id="app">
+<header><div class="wrap bar">
+<div class="brand"><span id="logo"></span><div><h1>校园通知</h1><p class="muted" id="sub">大工同行 · 公开栏目</p></div></div>
+<div class="tools"><button id="sources" type="button" data-do="directory">来源</button><button id="update" type="button" data-do="update">更新</button></div>
+</div></header>
+<main class="wrap">
+<div class="content">
+<section class="controls" aria-label="查找通知"><div class="searchrow">
+<div class="search"><span id="find"></span><input type="search" placeholder="搜通知、学院、专业或年级" id="q" maxlength="100" autocomplete="off" aria-label="搜索通知"></div>
+<button class="soft" id="filter" type="button" data-do="filters">筛选</button>
+</div>
+<nav id="modes" aria-label="通知分类"></nav></section>
+<div id="topics" class="pills" aria-label="按主题筛选"></div>
+<div id="summary"></div>
+<section id="stream" aria-label="通知列表"></section>
+<p id="fine">大工同行 · 学生维护的公开索引，具体要求请核对原文。</p>
+</div>
+<aside id="side"></aside>
+</main>
+</div>
+<dialog id="dialog" aria-labelledby="heading"><div class="d-top"><h2 id="heading"></h2><button data-do="close" aria-label="关闭" type="button" id="close"></button></div><div id="sheet"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div><noscript>请允许 JavaScript 以查看本地通知索引。</noscript>
+<script src="./notice.js"></script>
+</body></html>

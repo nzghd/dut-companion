@@ -43,6 +43,7 @@ try {
     & (Join-Path $PSScriptRoot 'android-incremental.ps1')
     $arguments = @(':app:assembleRelease','--max-workers=4','--console=plain',
         ('-PreactNativeArchitectures=' + ($Abi -join ',')), '-Pandroid.enableMinifyInReleaseBuilds=false')
+    $arguments += @('--init-script','../../../scripts/notices/inputs.gradle')
     if ($Offline) { $arguments += '--offline' }
     if ($testOnly) { $arguments += @('--init-script','../../../scripts/android-benchmark.gradle') }
     if ($Target -eq 'clock') { $arguments += '-PdutClock=true' }

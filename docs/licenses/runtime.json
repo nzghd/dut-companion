@@ -47,11 +47,6 @@
       "version": "7.25.3"
     },
     {
-      "path": "node_modules/@react-navigation/core/node_modules/react-is",
-      "name": "react-is",
-      "version": "19.3.1"
-    },
-    {
       "path": "node_modules/@react-navigation/elements",
       "name": "@react-navigation/elements",
       "version": "2.9.49"
@@ -110,6 +105,31 @@
       "path": "node_modules/color-string",
       "name": "color-string",
       "version": "1.9.1"
+    },
+    {
+      "path": "node_modules/dom-serializer",
+      "name": "dom-serializer",
+      "version": "2.0.0"
+    },
+    {
+      "path": "node_modules/domelementtype",
+      "name": "domelementtype",
+      "version": "2.3.0"
+    },
+    {
+      "path": "node_modules/domhandler",
+      "name": "domhandler",
+      "version": "5.0.3"
+    },
+    {
+      "path": "node_modules/domutils",
+      "name": "domutils",
+      "version": "3.2.2"
+    },
+    {
+      "path": "node_modules/entities",
+      "name": "entities",
+      "version": "4.5.0"
     },
     {
       "path": "node_modules/escape-string-regexp",
@@ -197,6 +217,11 @@
       "version": "0.0.6"
     },
     {
+      "path": "node_modules/htmlparser2",
+      "name": "htmlparser2",
+      "version": "9.1.0"
+    },
+    {
       "path": "node_modules/invariant",
       "name": "invariant",
       "version": "2.2.4"
@@ -240,6 +265,11 @@
       "path": "node_modules/react-freeze",
       "name": "react-freeze",
       "version": "1.0.4"
+    },
+    {
+      "path": "node_modules/react-is",
+      "name": "react-is",
+      "version": "19.3.1"
     },
     {
       "path": "node_modules/react-native",

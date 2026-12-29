@@ -1,0 +1,18 @@
+// Metro also reads workspace files outside the mobile package. Include them in
+// the release task's up-to-date checks, including a change of feed origin.
+gradle.beforeProject { p ->
+    if (p.path == ':app' && p.rootDir.parentFile.name == 'mobile') {
+        p.tasks.configureEach { task ->
+            if (task.name == 'createBundleReleaseJsAndAssets') {
+                def notices = p.file('../../../../packages/content/src/notices')
+                if (!new File(notices, 'snapshot.json').isFile()) {
+                    throw new GradleException('Missing campus notice index')
+                }
+                task.inputs.dir(notices).withPropertyName('dutPublicNotices')
+                    .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+                task.inputs.property('dutNoticeOrigin',
+                    p.providers.environmentVariable('EXPO_PUBLIC_DUT_NOTICE_ORIGIN').orElse(''))
+            }
+        }
+    }
+}

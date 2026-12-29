@@ -4,10 +4,10 @@
 
 | 范围 | 本次核对 | 明细 |
 | --- | --- | --- |
-| npm 安装 | 589 个安装位置，合并为 532 个包名与版本组合，均在锁文件中找到 | [逐包路径和许可](licenses/npm.md) · [原文件索引](licenses/npm.json) |
-| Metro | Android release 应用入口，源映射引用 61 个安装位置 | [包名与版本](licenses/runtime.json) |
+| npm 安装 | 566 个安装位置，合并为 533 个包名与版本组合，均在锁文件中找到 | [逐包路径和许可](licenses/npm.md) · [原文件索引](licenses/npm.json) |
+| Metro | Android release 应用入口，源映射引用 67 个安装位置 | [包名与版本](licenses/runtime.json) |
 | Android 原生 | 8 个项目模块，200 个解析后的 Maven 坐标。5 项由父 POM 提供许可声明 | [坐标和声明](licenses/android.md) · [原文件索引](licenses/android.json) |
-| 应用内许可 | 74 项组件与数据来源声明 | [按需加载的数据](../apps/mobile/src/licenses.json) |
+| 应用内许可 | 80 项组件与数据来源声明 | [按需加载的数据](../apps/mobile/src/licenses.json) |
 
 应用内清单包含移动端与内容包的直接依赖、Metro 源映射中出现的包，以及 Gradle 项目和 Expo 本地 Maven 仓库能对应到的 npm 包。该范围也涵盖部分 Web 适配组件。开发工具与更多传递依赖可在上面的完整安装清单查询。
 
@@ -15,7 +15,7 @@
 
 - 校园功能的[独立实现与验证](independence.md)和[外部参考记录](references.md)单独列出。
 - Lucide React Native 的许可同时包含 Lucide Icons and Contributors 的 ISC 文本、派生图标名单和 Cole Bemis 的 Feather MIT 声明。应用内保留完整文件。
-- React、React Native、Expo、React Navigation、Zod 等组件按实际安装版本列出。相同字节的许可与声明只在文档目录保留一份，用 SHA-256 区分。共归档 251 个不同的非空文本文件。以下表格列出移动端清单，完整原文可直接打开。
+- React、React Native、Expo、React Navigation、Zod 等组件按实际安装版本列出。相同字节的许可与声明只在文档目录保留一份，用 SHA-256 区分。共归档 252 个不同的非空文本文件。以下表格列出移动端清单，完整原文可直接打开。
 
 | 名称 | 版本 | 包声明 | 收录依据 | 原文 |
 | --- | --- | --- | --- | --- |
@@ -50,6 +50,11 @@
 | `color-convert` | `2.0.1` | MIT | Android JS | [LICENSE](licenses/text/693866fc419c6f61c8570438ec00659d156ec2b4d4a4d04091711f5f11a365d4.txt) |
 | `color-name` | `1.1.4` | MIT | Android JS | [LICENSE](licenses/text/c064f7a3e353bc1bc977f3c897941c75ef763f44f41677e0a15370ca0853d6e2.txt) |
 | `color-string` | `1.9.1` | MIT | Android JS | [LICENSE](licenses/text/8984783ab2478bbee455f0eb6c375b5b62c57c86d4a55f6bf96dfd08e8d48a10.txt) |
+| `dom-serializer` | `2.0.0` | MIT | Android JS | [LICENSE](licenses/text/94cfe87de9b178e8fee313a19178e625129e2ce559db32e772e7bd95114ee6ff.txt) |
+| `domelementtype` | `2.3.0` | BSD-2-Clause | Android JS | [LICENSE](licenses/text/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) |
+| `domhandler` | `5.0.3` | BSD-2-Clause | Android JS | [LICENSE](licenses/text/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) |
+| `domutils` | `3.2.2` | BSD-2-Clause | Android JS | [LICENSE](licenses/text/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) |
+| `entities` | `4.5.0` | BSD-2-Clause | Android JS | [LICENSE](licenses/text/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) |
 | `escape-string-regexp` | `4.0.0` | MIT | Android JS | [license](licenses/text/5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3.txt) |
 | `event-target-shim` | `5.0.1` | MIT | Android JS | [LICENSE](licenses/text/97d87142793695cd73243de7258694abe85b3b6060fca7f247b0a2afa8219678.txt) |
 | `expo-application` | `58.1.2` | MIT | Android JS、Android 原生 | [LICENSE](licenses/text/fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt) |
@@ -67,6 +72,7 @@
 | `expo-web-browser` | `58.1.0` | MIT | 直接依赖、Android JS、Android 原生 | [LICENSE](licenses/text/fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt) |
 | `fast-deep-equal` | `3.1.5` | MIT | Android JS | [LICENSE](licenses/text/7bf9b2de73a6b356761c948d0e9eeb4be6c1270bd04c79cd489c1e400ffdfc1a.txt) |
 | `flow-enums-runtime` | `0.0.6` | MIT | Android JS | [LICENSE](licenses/text/52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85.txt) |
+| `htmlparser2` | `9.1.0` | MIT | 直接依赖、Android JS | [LICENSE](licenses/text/204cfa747341660e4da64cd23e8c876c6b20279d247f48564993d3fc4a2eab47.txt) |
 | `invariant` | `2.2.4` | MIT | Android JS | [LICENSE](licenses/text/f657f99d3fb9647db92628e96007aabb46e5f04f33e49999075aab8e250ca7ce.txt) |
 | `is-arrayish` | `0.3.4` | MIT | Android JS | [LICENSE](licenses/text/92b07a2e5b0e051d37dde85042c736d6d551cfcbc0983f39d7ef903b3986bbc1.txt) |
 | `memoize-one` | `5.2.1` | MIT | Android JS | [LICENSE](licenses/text/b1c501095de70182748cb8e8d97ac5577701a4ef3b755ba30d59fd87b24bdb0f.txt) |
@@ -91,10 +97,10 @@
 
 ## 缺口与复核边界
 
-- 467 个 npm 包版本在包根目录提供了可归档的许可或声明文件。2 个版本的完整许可取自 README 末尾。11 个子包引用同仓同版本的主包文本，已在索引标明。另有 52 个包版本只读到声明，没有找到包根目录原文。它们未进入本次应用内清单。
+- 468 个 npm 包版本在包根目录提供了可归档的许可或声明文件。2 个版本的完整许可取自 README 末尾。11 个子包引用同仓同版本的主包文本，已在索引标明。另有 52 个包版本只读到声明，没有找到包根目录原文。它们未进入本次应用内清单。
 - 38 个 Maven 坐标从 JAR、AAR 或 AAR 内的 classes.jar 提取到许可或声明文件。其余条目保留 POM 中的许可声明。归档保留原字节，少量第三方通知可能使用非 UTF-8 编码。
 - 当前清单未核对 iOS 构建产生的 CocoaPods 和系统组件，未从二进制文件推断所有嵌套依赖。课程卡中的字体子集与系统字体不属于 npm 包扫描范围。正式发布前应核对目标平台的最终构建、附带字体和原生库的授权及声明。
-- 清单按本机依赖快照生成。锁文件 SHA-256 为 `855aa156129fa23d8ccea56325c449f3464f36b467e16c2a62f6a64cc622a005`。源映射只证明该次构建实际引用的包。如果标记为性能测试、跨年测试或未确认入口，请在正式构建完成后重新生成。
+- 清单按本机依赖快照生成。锁文件 SHA-256 为 `c979dcb998f023a3c4e314fad7219854143524a15d2db788aa2eb1e2b72273ef`。源映射只证明该次构建实际引用的包。如果标记为性能测试、跨年测试或未确认入口，请在正式构建完成后重新生成。
 
 ### 仅记录许可声明的 npm 版本
 

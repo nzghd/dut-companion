@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { type ClearSection } from '../data/types';
-import { useApp } from '../runtime';
+import { useApp, useNav } from '../runtime';
 import { Button, Item, Line, Message, Page, Panel, Row, Section, Sub, Txt } from '../ui';
 import { files } from '../materials/files';
 import { cardIds } from '../materials/model';
@@ -20,11 +20,12 @@ const categories: Record<ClearSection, [string, string]> = {
   profile: ['校园偏好', '清除校区、学院、入学年级和外观设置。下次可重新选择或跳过。'],
   all: [
     '全部个人记录',
-    '删除本机偏好、竞赛目录、收藏、浏览、下载、步骤和所有计划，同时取消相关提醒。应用自带资料仍可使用。',
+    '删除通知记录和缓存、本机偏好、竞赛目录、收藏、浏览、下载、步骤和所有计划，同时取消相关提醒。应用自带资料仍可使用。',
   ],
 };
 export function Privacy() {
-  const { commit, state } = useApp();
+  const { commit, state, notify } = useApp();
+  const nav = useNav();
   const session = useTutor();
   const [target, setTarget] = useState<ClearSection | null>(null);
   const [busy, setBusy] = useState(false);
@@ -36,6 +37,7 @@ export function Privacy() {
     if (section === 'all') tutor.disable();
     const previous = cardIds.filter((id) => state.files.includes(id));
     const erase = section === 'files' || section === 'all';
+    let committed = false;
     try {
       if (erase) for (const id of cardIds) files.remove(id);
       const saved = await commit({ type: 'clear', section }, '已清除' + categories[section][0]);
@@ -44,10 +46,19 @@ export function Privacy() {
         setFailure('未能完成清除。请检查文件、通知权限和本机存储后重试。');
         return;
       }
+      committed = true;
+      const notices = require('../notices/store') as typeof import('../notices/store');
+      if (section === 'all') notices.clearNotices();
+      else if (section === 'favorites' || section === 'recent')
+        notices.clearMarks(section === 'favorites' ? 'saved' : 'read');
       setTarget(null);
     } catch {
-      if (erase) await Promise.allSettled(previous.map((id) => files.save(id)));
-      setFailure('部分本地文件暂时无法清除，请稍后再试。');
+      if (erase && !committed) await Promise.allSettled(previous.map((id) => files.save(id)));
+      const msg = committed
+        ? '其他记录已清除。通知记录未完全清除，可到“来源与更新”重试。'
+        : '部分本地文件暂时无法清除，请稍后再试。';
+      setFailure(msg);
+      if (committed) notify(msg);
     } finally {
       setBusy(false);
     }
@@ -114,6 +125,15 @@ export function Privacy() {
               密钥仅在会话内存中使用，作答和回复不写入学习记录。服务商可能收费并保留已发送的数据，本机清除不能撤回请求。
             </Sub>
             {session && <Button label="关闭并清除密钥" kind="danger" onPress={() => tutor.disable()} />}
+          </Panel>
+          <Panel>
+            <Txt weight="600" size={18}>
+              校园通知
+            </Txt>
+            <Sub>
+              已读、收藏、关注只保存在本机。手机上手动更新或开启自动更新后，会向学校公开网站请求栏目及部分原文。原站会收到网络地址等正常访问数据，不发送账号、搜索词或个人计划。
+            </Sub>
+            <Button label="通知来源与清除" kind="soft" onPress={() => nav.push('NoticeSettings')} />
           </Panel>
           <Section title="分项清除">
             <Panel flat>
