@@ -109,6 +109,7 @@ for (const [p, data] of files) {
 }
 for (const file of ['serve.mjs', 'README.md'])
   fs.copyFileSync('scripts/web/' + file, path.join(output, file));
+fs.copyFileSync('LICENSE', path.join(output, 'LICENSE'));
 console.log(
   '网页版',
   version,

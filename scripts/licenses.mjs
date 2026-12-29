@@ -43,7 +43,7 @@ const sensitive =
 function output(file, contents) {
   if (
     !file.startsWith('docs/licenses/') &&
-    !['docs/third-party.md', 'apps/mobile/src/licenses.json'].includes(file)
+    !['docs/third-party.md', 'apps/mobile/src/licenses.json', 'apps/mobile/src/project-license.json'].includes(file)
   )
     throw Error('Unexpected output');
   const bytes = Buffer.isBuffer(contents) ? contents : Buffer.from(contents, 'utf8');
@@ -472,6 +472,8 @@ mobile.push(
 if (!mobile.some((row) => row.name === 'lucide-react-native' && row.text.includes('Cole Bemis')))
   throw Error('Missing Feather attribution');
 const mobilePath = 'apps/mobile/src/licenses.json';
+// Keep the first-party notice out of the third-party package inventory.
+outputJson('apps/mobile/src/project-license.json', read('LICENSE').toString('utf8').split('\n'));
 outputJson(mobilePath, mobile, 0);
 outputJson('docs/licenses/npm.json', rows);
 const code = (x) =>

@@ -5,6 +5,7 @@ import { preview } from '../../artifacts/cross-platform/web/serve.mjs';
 import { sample } from '../ios/fixture.mjs';
 
 const out = 'artifacts/cross-platform/proof/';
+assert.equal(fs.readFileSync('artifacts/cross-platform/web/LICENSE', 'utf8'), fs.readFileSync('LICENSE', 'utf8'));
 fs.mkdirSync(out, { recursive: true });
 const cases = [
   ['webkit', 'phone', 390, 844],

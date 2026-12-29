@@ -1,6 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { compareReleasePackages } from './license-layout.mjs';
+
+test('原创代码许可 · 应用内原文和各工作区的许可路径与仓库一致', () => {
+  const root = new URL('../', import.meta.url);
+  const read = (name) => readFileSync(new URL(name, root), 'utf8');
+  const license = read('LICENSE');
+  assert.match(license, /^MIT \+ NO CLAUDE License \(MITNC-1\.0\)\nSPDX-License-Identifier: LicenseRef-MITNC-1\.0\n/);
+  assert.equal(JSON.parse(read('apps/mobile/src/project-license.json')).join('\n'), license);
+  for (const dir of ['', 'apps/mobile/', 'packages/domain/', 'packages/content/']) {
+    const pkg = JSON.parse(read(dir + 'package.json'));
+    assert.match(pkg.license, /^SEE LICENSE IN /);
+    const ref = new URL(dir + pkg.license.slice('SEE LICENSE IN '.length), root);
+    assert.equal(ref.href, new URL('LICENSE', root).href);
+  }
+});
+
 const pkg = (v, paths, hash = 'a') => ({
   name: 'lib',
   version: v,

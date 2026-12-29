@@ -122,6 +122,15 @@ try {
   await click('返回');
   await click('许可与致谢');
   const filter = page.getByLabel('按组件名称查找');
+  await filter.fill('MITNC-1.0');
+  await click(/大工同行/);
+  await see('LicenseRef-MITNC-1.0');
+  const project = await readFile('LICENSE', 'utf8');
+  const normalize = (s) => s.trim().replace(/\s+/g, ' ');
+  assert.ok(normalize(await page.locator('body').innerText()).includes(normalize(project)));
+  await shot('05-project-license');
+  await click('返回组件列表');
+  note('可按 MITNC-1.0 查到大工同行原创代码许可，原文与仓库一致。');
   await filter.fill('learnX');
   await see('没有匹配的组件。');
   await filter.fill('lucide');

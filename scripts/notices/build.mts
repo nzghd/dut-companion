@@ -14,7 +14,10 @@ if (stats(snap).usable < 1) throw Error('缺少有效的通知索引');
 const css = (
   await transform(await readFile(src + 'notice.css', 'utf8'), { loader: 'css', minify: true })
 ).code;
-const shell = await readFile(src + 'shell.html', 'utf8');
+const projectLicense = await readFile('LICENSE', 'utf8');
+const shell = (await readFile(src + 'shell.html', 'utf8')).replace('<!--PROJECT_LICENSE-->', () =>
+  projectLicense.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+);
 const files = await build({
   entryPoints: [src + 'main.ts'],
   write: false,
@@ -34,6 +37,7 @@ const offline = shell
   );
 await copyFile(src + 'example.html', join(folder, 'example.html'));
 await copyFile('scripts/notices/KIT.md', join(folder, 'README.md'));
+await copyFile('LICENSE', join(folder, 'LICENSE'));
 await writeFile(
   join(folder, 'demo.cmd'),
   [
