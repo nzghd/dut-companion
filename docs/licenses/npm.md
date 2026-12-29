@@ -190,7 +190,7 @@
 | `babel-preset-expo` | `58.0.32` | MIT | 传递依赖 | [LICENSE](text/fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt) | `node_modules/babel-preset-expo` |
 | `badgin` | `1.2.3` | MIT | 传递依赖 | 仅声明 | `node_modules/badgin` |
 | `balanced-match` | `4.0.4` | MIT | 传递依赖 | [LICENSE.md](text/d408f38ffa3355c5faec517153295338892eb0f1ea43f57874bb23c6075979b5.txt) | `node_modules/balanced-match` |
-| `base64-js` | `1.5.1` | MIT | Android JS | [LICENSE](text/5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1.txt) | `node_modules/base64-js` |
+| `base64-js` | `1.5.1` | MIT | 直接依赖、Android JS | [LICENSE](text/5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1.txt) | `node_modules/base64-js` |
 | `baseline-browser-mapping` | `2.11.46` | Apache-2.0 | 传递依赖 | [LICENSE.txt](text/c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt) | `node_modules/baseline-browser-mapping` |
 | `big-integer` | `1.6.52` | Unlicense | 传递依赖 | [LICENSE](text/e9b0e94f628e00b5ed98046cfa041696ff89eebbbdd54108ee350625bc6d0363.txt) | `node_modules/big-integer` |
 | `boolbase` | `1.0.0` | ISC | 传递依赖 | 仅声明 | `node_modules/boolbase` |
@@ -217,8 +217,8 @@
 | `color-name` | `1.1.4` | MIT | Android JS | [LICENSE](text/c064f7a3e353bc1bc977f3c897941c75ef763f44f41677e0a15370ca0853d6e2.txt) | `node_modules/color-name` |
 | `color-string` | `1.9.1` | MIT | Android JS | [LICENSE](text/8984783ab2478bbee455f0eb6c375b5b62c57c86d4a55f6bf96dfd08e8d48a10.txt) | `node_modules/color-string` |
 | `color` | `4.2.3` | MIT | Android JS | [LICENSE](text/4c0844caafd3db9a4b643ea493558873710f4e9c8b257887ba066e5e80557848.txt) | `node_modules/color` |
-| `commander` | `12.1.0` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/commander` |
-| `commander` | `2.20.3` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/terser/node_modules/commander` |
+| `commander` | `12.1.0` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/@react-native/community-cli-plugin/node_modules/commander` |
+| `commander` | `2.20.3` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/commander` |
 | `commander` | `7.2.0` | MIT | 传递依赖 | [LICENSE](text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt) | `node_modules/expo-modules-autolinking/node_modules/commander` |
 | `compressible` | `2.0.18` | MIT | 传递依赖 | [LICENSE](text/b6be1b6c4e8c0441448a70fc6517c8d1ad62ad6a614b1fd049f74aa86c8b9820.txt) | `node_modules/compressible` |
 | `compression` | `1.8.2` | MIT | 传递依赖 | [LICENSE](text/23d466b1b134b415b66fa50c6526b4cf3e7b9258554da88d3abb371721e7ce68.txt) | `node_modules/compression` |
@@ -292,11 +292,11 @@
 | `fetch-nodeshim` | `0.4.12` | MIT | 传递依赖 | [LICENSE.md](text/540c425a30eea428eb24cc9d6884982783eb89403f443db1a4ad61eb78003f04.txt) | `node_modules/fetch-nodeshim` |
 | `finalhandler` | `1.1.2` | MIT | 传递依赖 | [LICENSE](text/24973d5320410e565ec92f18f73f12af7d97c634d414ba170d119fe3f98904c8.txt) | `node_modules/finalhandler` |
 | `flow-enums-runtime` | `0.0.6` | MIT | Android JS | [LICENSE](text/52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85.txt) | `node_modules/flow-enums-runtime` |
-| `flow-estree` | `0.327.0` | MIT | 传递依赖 | 仅声明 | `node_modules/flow-estree` |
-| `flow-estree` | `0.336.0` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/flow-estree` |
-| `flow-estree` | `0.340.0` | MIT | 传递依赖 | 仅声明 | `node_modules/flow-parser/node_modules/flow-estree` |
+| `flow-estree` | `0.327.0` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/codegen/node_modules/flow-estree`<br>`node_modules/react-native/node_modules/flow-estree` |
+| `flow-estree` | `0.336.0` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/flow-estree` |
+| `flow-estree` | `0.340.0` | MIT | 传递依赖 | 仅声明 | `node_modules/flow-estree` |
 | `flow-parser` | `0.327.0` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/codegen/node_modules/flow-parser`<br>`node_modules/react-native/node_modules/flow-parser` |
-| `flow-parser` | `0.336.0` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/flow-parser` |
+| `flow-parser` | `0.336.0` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/flow-parser` |
 | `flow-parser` | `0.340.0` | MIT | 传递依赖 | 仅声明 | `node_modules/flow-parser` |
 | `fresh` | `0.5.2` | MIT | 传递依赖 | [LICENSE](text/a0ec0dab16b3666f24950f86d257930ac2ad475557b4bfe245620e0817d8a45d.txt) | `node_modules/fresh` |
 | `function-bind` | `1.1.2` | MIT | 传递依赖 | [LICENSE](text/773e131a7684726005a7e4688a80b4620033bc08499bc1404dd1a1eb3bca725e.txt) | `node_modules/function-bind` |
@@ -348,34 +348,34 @@
 | `memoize-one` | `5.2.1` | MIT | Android JS | [LICENSE](text/b1c501095de70182748cb8e8d97ac5577701a4ef3b755ba30d59fd87b24bdb0f.txt) | `node_modules/memoize-one` |
 | `memoize-one` | `6.0.0` | MIT | 传递依赖 | [LICENSE](text/b1c501095de70182748cb8e8d97ac5577701a4ef3b755ba30d59fd87b24bdb0f.txt) | `node_modules/react-native-web/node_modules/memoize-one` |
 | `merge-stream` | `2.0.0` | MIT | 传递依赖 | [LICENSE](text/2cee71bf4612fc2efe1c6261e3f2b21f3c7259ef8a4f3593b095ae7a7bd65ad9.txt) | `node_modules/merge-stream` |
-| `metro-babel-transformer` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-babel-transformer` |
+| `metro-babel-transformer` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-babel-transformer` |
 | `metro-babel-transformer` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-babel-transformer` |
-| `metro-cache-key` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-cache-key` |
+| `metro-cache-key` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-cache-key` |
 | `metro-cache-key` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-cache-key` |
-| `metro-cache` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-cache` |
+| `metro-cache` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-cache` |
 | `metro-cache` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-cache` |
-| `metro-config` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-config` |
+| `metro-config` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-config` |
 | `metro-config` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-config` |
-| `metro-core` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-core` |
+| `metro-core` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-core` |
 | `metro-core` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-core` |
-| `metro-file-map` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-file-map` |
+| `metro-file-map` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-file-map` |
 | `metro-file-map` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-file-map` |
-| `metro-minify-terser` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-minify-terser` |
+| `metro-minify-terser` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-minify-terser` |
 | `metro-minify-terser` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-minify-terser` |
-| `metro-resolver` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-resolver` |
+| `metro-resolver` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-resolver` |
 | `metro-resolver` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-resolver` |
 | `metro-runtime` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-runtime` |
-| `metro-runtime` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/@expo/metro/node_modules/metro-runtime`<br>`node_modules/metro-config/node_modules/metro-runtime`<br>`node_modules/metro-transform-worker/node_modules/metro-runtime` |
-| `metro-source-map` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-source-map` |
-| `metro-source-map` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/@expo/metro/node_modules/metro-source-map`<br>`node_modules/metro-config/node_modules/metro-source-map`<br>`node_modules/metro-symbolicate/node_modules/metro-source-map`<br>`node_modules/metro-transform-worker/node_modules/metro-source-map` |
-| `metro-symbolicate` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-symbolicate`<br>`node_modules/metro-source-map/node_modules/metro-symbolicate` |
+| `metro-runtime` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/@expo/metro/node_modules/metro-runtime`<br>`node_modules/metro/node_modules/metro-runtime` |
+| `metro-source-map` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-source-map`<br>`node_modules/react-native/node_modules/metro-source-map` |
+| `metro-source-map` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-source-map` |
+| `metro-symbolicate` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-symbolicate`<br>`node_modules/react-native/node_modules/metro-symbolicate` |
 | `metro-symbolicate` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-symbolicate` |
-| `metro-transform-plugins` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-transform-plugins` |
+| `metro-transform-plugins` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-transform-plugins` |
 | `metro-transform-plugins` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-transform-plugins` |
-| `metro-transform-worker` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro/node_modules/metro-transform-worker` |
+| `metro-transform-worker` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro-transform-worker` |
 | `metro-transform-worker` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro-transform-worker` |
-| `metro` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/metro` |
-| `metro` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/@expo/metro/node_modules/metro`<br>`node_modules/metro-config/node_modules/metro`<br>`node_modules/metro-transform-worker/node_modules/metro` |
+| `metro` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/metro` |
+| `metro` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/metro` |
 | `mime-db` | `1.52.0` | MIT | 传递依赖 | [LICENSE](text/cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b.txt) | `node_modules/@expo/cli/node_modules/mime-db` |
 | `mime-db` | `1.54.0` | MIT | 传递依赖 | [LICENSE](text/cc1dfd4dafa27271e8212cd3b274eeb3f262e40a6fdab36ddc3f9696f706f58b.txt) | `node_modules/mime-db` |
 | `mime-types` | `2.1.35` | MIT | 传递依赖 | [LICENSE](text/71f83c4c0621102a56d9853812777b85751bce7e9726f686f5b056c1f8a4b0e6.txt) | `node_modules/@expo/cli/node_modules/mime-types` |
@@ -398,8 +398,8 @@
 | `npm-package-arg` | `11.0.3` | ISC | 传递依赖 | [LICENSE](text/898c2bcff663681498ad1ca8235d45b6e70b10cdf1f869a5b5e69f6e46efedd3.txt) | `node_modules/npm-package-arg` |
 | `nth-check` | `2.1.1` | BSD-2-Clause | 传递依赖 | [LICENSE](text/cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164.txt) | `node_modules/nth-check` |
 | `nullthrows` | `1.1.1` | MIT | Android JS | [LICENSE](text/dd5f97aa25431e25fea6654f12f4ce167dc19b3148ab515cc271aa8efe6eb0be.txt) | `node_modules/nullthrows` |
-| `ob1` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/ob1` |
-| `ob1` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/@expo/metro/node_modules/ob1`<br>`node_modules/metro-config/node_modules/ob1`<br>`node_modules/metro-symbolicate/node_modules/ob1`<br>`node_modules/metro-transform-worker/node_modules/ob1` |
+| `ob1` | `0.87.4` | MIT | 传递依赖 | 仅声明 | `node_modules/@react-native/community-cli-plugin/node_modules/ob1`<br>`node_modules/react-native/node_modules/ob1` |
+| `ob1` | `0.88.2` | MIT | 传递依赖 | 仅声明 | `node_modules/ob1` |
 | `object-assign` | `4.1.1` | MIT | 传递依赖 | [license](text/6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c.txt) | `node_modules/object-assign` |
 | `on-finished` | `2.3.0` | MIT | 传递依赖 | [LICENSE](text/8089bcc08845ec143e5761f4a101a65b8c792a0dedbfeeb90a15560c0b77f768.txt) | `node_modules/on-finished` |
 | `on-finished` | `2.4.2` | MIT | 传递依赖 | [LICENSE](text/8089bcc08845ec143e5761f4a101a65b8c792a0dedbfeeb90a15560c0b77f768.txt) | `node_modules/send/node_modules/on-finished` |
@@ -407,7 +407,7 @@
 | `onetime` | `2.0.1` | MIT | 传递依赖 | [license](text/6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c.txt) | `node_modules/onetime` |
 | `open` | `8.4.2` | MIT | 传递依赖 | [license](text/5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3.txt) | `node_modules/open` |
 | `ora` | `3.4.0` | MIT | 传递依赖 | [license](text/48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0.txt) | `node_modules/ora` |
-| `pako` | `1.0.11` | (MIT AND Zlib) | 传递依赖 | [LICENSE](text/a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539.txt) | `node_modules/pako` |
+| `pako` | `1.0.11` | (MIT AND Zlib) | 直接依赖、Android JS | [LICENSE](text/a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539.txt) | `node_modules/pako` |
 | `parse-png` | `2.1.0` | MIT | 传递依赖 | [license](text/69dee148a2cc470554dfa7142e830662062394d0fe67cddd379aba90dc60d6b3.txt) | `node_modules/parse-png` |
 | `parseurl` | `1.3.3` | MIT | 传递依赖 | [LICENSE](text/11d017c3b9f1ee3f44caf7203035f0461d5b57e0db8ce1bc03a9af34fa7d3f6b.txt) | `node_modules/parseurl` |
 | `path-key` | `3.1.1` | MIT | 传递依赖 | [license](text/48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0.txt) | `node_modules/path-key` |
@@ -433,8 +433,8 @@
 | `react-devtools-core` | `6.1.5` | MIT | 传递依赖 | 仅声明 | `node_modules/react-devtools-core` |
 | `react-dom` | `19.3.0` | MIT | 直接依赖 | [LICENSE](text/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt) | `node_modules/react-dom` |
 | `react-freeze` | `1.0.4` | MIT | Android JS | [LICENSE](text/19ba4296d3501ae3a71920bc9872a5c50ce94105bbf4c2a21d5172658cedd6ae.txt) | `node_modules/react-freeze` |
-| `react-is` | `18.3.1` | MIT | 传递依赖 | [LICENSE](text/52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85.txt) | `node_modules/pretty-format/node_modules/react-is` |
-| `react-is` | `19.3.1` | MIT | Android JS | [LICENSE](text/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt) | `node_modules/react-is` |
+| `react-is` | `18.3.1` | MIT | 传递依赖 | [LICENSE](text/52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85.txt) | `node_modules/react-is` |
+| `react-is` | `19.3.1` | MIT | Android JS | [LICENSE](text/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt) | `node_modules/@react-navigation/core/node_modules/react-is` |
 | `react-native-safe-area-context` | `5.11.1` | MIT | 直接依赖、Android JS、Android 原生 | [LICENSE](text/f5c7a4d527258e11fdfe3d84eb73cd14fe6d64224ef051e59f6ee21fe378800c.txt) | `node_modules/react-native-safe-area-context` |
 | `react-native-screens` | `4.31.0` | MIT | 直接依赖、Android JS、Android 原生 | [LICENSE](text/95b52e497653b738fd50e4bd3a8197dc41593c63129acb4f8069dbf49530ef82.txt) | `node_modules/react-native-screens` |
 | `react-native-svg` | `15.16.0` | MIT | 直接依赖、Android JS、Android 原生 | [LICENSE](text/1bc2aa7dad15097cd71308d9ae013ff14d11a84357b170c1554f4035fb8a3acb.txt) | `node_modules/react-native-svg` |

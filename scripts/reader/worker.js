@@ -4,6 +4,7 @@ import { WorkerMessageHandler } from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import TesseractCore from 'tesseract.js-core/tesseract-core-lstm.js';
 import { data } from 'dut:local-data';
+import { imageType, paintPhoto } from '../../apps/mobile/src/materials/tutor/study/photo';
 globalThis.pdfjsWorker = { WorkerMessageHandler };
 const bytes = (s) => {
   const raw = atob(s),
@@ -107,7 +108,75 @@ function readLines(content, width) {
     .join('\n');
 }
 let ocr;
-async function recognize(page) {
+async function recognize(page, study) {
+  const size = page.getViewport({ scale: 1 });
+  const view = page.getViewport({ scale: Math.min(1170 / size.width, 1660 / size.height) });
+  const canvas = new OffscreenCanvas(Math.ceil(view.width), Math.ceil(view.height));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  await page.render({
+    canvas,
+    canvasContext: ctx,
+    viewport: view,
+    background: 'white',
+    annotationMode: 0,
+  }).promise;
+  return words(canvas, ctx, !study);
+}
+async function words(canvas, ctx, table) {
+  const w = canvas.width,
+    h = canvas.height;
+  let ys = [],
+    xs = [];
+  if (table) {
+    // Suppress horizontal and vertical table rules, retain the characters.
+    const pixels = ctx.getImageData(0, 0, w, h),
+      p = pixels.data;
+    const across = new Uint32Array(h),
+      down = new Uint32Array(w);
+    // A tilted scan can spread a single grid rule over several pixel rows.
+    // Count columns covered within a small band, rather than black pixels alone.
+    const span = 5;
+    const previous = new Int32Array(w).fill(-100);
+    for (let y = 0, k = 0; y < h; y++) {
+      let last = -100;
+      for (let x = 0; x < w; x++, k += 4) {
+        if (p[k] < 126) {
+          for (
+            let cy = Math.max(0, y - span, previous[x] + span + 1);
+            cy < Math.min(h, y + span + 1);
+            cy++
+          )
+            across[cy]++;
+          for (let cx = Math.max(0, x - span, last + span + 1); cx < Math.min(w, x + span + 1); cx++)
+            down[cx]++;
+          previous[x] = y;
+          last = x;
+        }
+      }
+    }
+    const cuts = (counts, min) => {
+      const positions = [];
+      for (let i = 0; i < counts.length; i++) {
+        if (counts[i] < min) continue;
+        const start = i;
+        while (i < counts.length && counts[i] >= min) i++;
+        if (i - start < 19) positions.push(Math.round((start + i - 1) / 2));
+      }
+      return positions;
+    };
+    ys = cuts(across, w * 0.65);
+    xs = ys.length >= 5 ? cuts(down, (ys.at(-1) - ys[0]) * 0.93) : [];
+    for (let y = 0, k = 0; y < h; y++)
+      for (let x = 0; x < w; x++, k += 4) {
+        if (p[k] - p[k + 1] > 50) p[k] = p[k + 1] = p[k + 2] = 255;
+      }
+    ctx.putImageData(pixels, 0, 0);
+  }
+  const image = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer());
+  canvas.width = canvas.height = 0;
+  return recognizeImage(image, table, w, h, ys, xs);
+}
+async function recognizeImage(image, table = false, w = 0, h = 0, ys = [], xs = []) {
   if (!ocr) {
     const m = await TesseractCore({
       wasmBinary: bytes(data.wasm),
@@ -122,64 +191,6 @@ async function recognize(page) {
     ocr = { m, api };
   }
   const { m, api } = ocr;
-  const size = page.getViewport({ scale: 1 });
-  const view = page.getViewport({ scale: Math.min(1170 / size.width, 1660 / size.height) });
-  const canvas = new OffscreenCanvas(Math.ceil(view.width), Math.ceil(view.height));
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  await page.render({
-    canvas,
-    canvasContext: ctx,
-    viewport: view,
-    background: 'white',
-    annotationMode: 0,
-  }).promise;
-  const w = canvas.width,
-    h = canvas.height;
-  // Suppress horizontal and vertical table rules, retain the characters.
-  const pixels = ctx.getImageData(0, 0, w, h),
-    p = pixels.data;
-  const across = new Uint32Array(h),
-    down = new Uint32Array(w);
-  // A tilted scan can spread a single grid rule over several pixel rows.
-  // Count columns covered within a small band, rather than black pixels alone.
-  const span = 5;
-  const previous = new Int32Array(w).fill(-100);
-  for (let y = 0, k = 0; y < h; y++) {
-    let last = -100;
-    for (let x = 0; x < w; x++, k += 4) {
-      if (p[k] < 126) {
-        for (
-          let cy = Math.max(0, y - span, previous[x] + span + 1);
-          cy < Math.min(h, y + span + 1);
-          cy++
-        )
-          across[cy]++;
-        for (let cx = Math.max(0, x - span, last + span + 1); cx < Math.min(w, x + span + 1); cx++)
-          down[cx]++;
-        previous[x] = y;
-        last = x;
-      }
-    }
-  }
-  const cuts = (counts, min) => {
-    const positions = [];
-    for (let i = 0; i < counts.length; i++) {
-      if (counts[i] < min) continue;
-      const start = i;
-      while (i < counts.length && counts[i] >= min) i++;
-      if (i - start < 19) positions.push(Math.round((start + i - 1) / 2));
-    }
-    return positions;
-  };
-  const ys = cuts(across, w * 0.65);
-  const xs = ys.length >= 5 ? cuts(down, (ys.at(-1) - ys[0]) * 0.93) : [];
-  for (let y = 0, k = 0; y < h; y++)
-    for (let x = 0; x < w; x++, k += 4) {
-      if (p[k] - p[k + 1] > 50) p[k] = p[k + 1] = p[k + 2] = 255;
-    }
-  ctx.putImageData(pixels, 0, 0);
-  const image = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer());
-  canvas.width = canvas.height = 0;
   m.FS.writeFile('/input', image);
   if (api.SetImageFile(1, 0) === 1) throw Error('scan');
   let result;
@@ -206,12 +217,65 @@ async function recognize(page) {
   } else result = api.GetUTF8Text();
   api.Clear();
   m.FS.unlink('/input');
-  return result;
+  return table
+    ? result
+    : result.replace(
+        /([\p{Script=Han}，。？！、：；（）])[\t ]+(?=[\p{Script=Han}，。？！、：；（）])/gu,
+        '$1',
+      );
 }
 const LIMIT = 16 * 1024 * 1024;
-async function run(input) {
+async function photograph(bytes, ready) {
+  const type = imageType(bytes);
+  self.postMessage({ type: 'progress', n: 1, count: 1, scanned: true });
+  if (ready) {
+    if (type !== 'image/png') throw Error('image');
+    return { text: await recognizeImage(bytes).catch(() => '') };
+  }
+  const photo = await createImageBitmap(new Blob([bytes], { type }));
+  try {
+    const canvas = new OffscreenCanvas(1, 1);
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    paintPhoto(ctx, photo, photo.width, photo.height);
+    // Keep only a bounded re-encoded preview, without the source EXIF or filename.
+    const thumbnail = await canvas
+      .convertToBlob({ type: 'image/jpeg', quality: 0.76 })
+      .catch(() => null);
+    let preview;
+    if (thumbnail && thumbnail.type === 'image/jpeg' && thumbnail.size <= 1350000) {
+      const raw = new Uint8Array(await thumbnail.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < raw.length; i += 16384)
+        binary += String.fromCharCode(...raw.subarray(i, i + 16384));
+      preview = { jpeg: btoa(binary), width: canvas.width, height: canvas.height };
+    }
+    const text = await words(canvas, ctx, false).catch(() => {
+      if (!preview) throw Error('scan');
+      return '';
+    });
+    return { text, photo: preview };
+  } finally {
+    photo.close();
+  }
+}
+async function run(message) {
+  const study = message?.study === true;
+  const input = study ? message.input : message;
+
   const pdf = typeof input === 'string' ? bytes(input) : new Uint8Array(input);
   if (pdf.byteLength > LIMIT) throw Error('size');
+  if (study && message.kind === 'image') {
+    const { text, photo } = await photograph(pdf, message.ready);
+    if (text.length > 18000) throw Error('dense');
+    self.postMessage({
+      type: 'result',
+      kind: 'image',
+      pages: [{ page: 1, text, scan: true }],
+      total: 1,
+      photo,
+    });
+    return;
+  }
   if (!new TextDecoder().decode(pdf.subarray(0, 1024)).includes('%PDF-')) throw Error('format');
   const task = getDocument({
     data: pdf,
@@ -232,19 +296,26 @@ async function run(input) {
   });
   try {
     const doc = await task.promise;
-    if (doc.numPages > 50) throw Error('pages');
+    if (!study && doc.numPages > 50) throw Error('pages');
+    const first = study ? message.first : 1;
+    if (!Number.isSafeInteger(first) || first < 1 || first > doc.numPages) throw Error('range');
+    const last = study ? Math.min(first + 39, doc.numPages) : doc.numPages;
     const pages = [];
-    for (let n = 1; n <= doc.numPages; n++) {
+    for (let n = first; n <= last; n++) {
       const page = await doc.getPage(n);
-      let raw = readLines(await page.getTextContent(), page.view[2] - page.view[0]);
-      const scanned = raw.replace(/[^\p{Letter}]/gu, '').length < 8;
-      self.postMessage({ type: 'progress', n, count: doc.numPages, scanned });
-      if (scanned) raw = await recognize(page);
+      const content = await page.getTextContent();
+      let raw = study
+        ? content.items.map((i) => (i.str || '') + (i.hasEOL ? '\n' : '')).join('')
+        : readLines(content, page.view[2] - page.view[0]);
+      const scanned = study ? !raw.trim() : raw.replace(/[^\p{Letter}]/gu, '').length < 8;
+      self.postMessage({ type: 'progress', n, count: last, scanned });
+      if (scanned && (!study || typeof OffscreenCanvas !== 'undefined'))
+        raw = await recognize(page, study);
       if (raw.length > 18000) throw Error('dense');
       pages.push({ page: n, text: raw, scan: scanned });
       page.cleanup();
     }
-    self.postMessage({ type: 'result', pages });
+    self.postMessage({ type: 'result', pages, ...(study ? { kind: 'pdf', total: doc.numPages } : {}) });
   } finally {
     await task.destroy();
   }
@@ -254,7 +325,7 @@ self.onmessage = ({ data: input }) =>
     const reason =
       e.name === 'PasswordException'
         ? 'password'
-        : ['size', 'pages', 'dense', 'format'].includes(e.message)
+        : ['size', 'pages', 'dense', 'format', 'range', 'image'].includes(e.message)
           ? e.message
           : ocr
             ? 'scan'

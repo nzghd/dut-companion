@@ -80,7 +80,7 @@
   ],
   "implemented": {
     "apps/mobile/modules/card-preview/expo-module.config.json": "9cffa8ef949c49870538108d0a4d1e5d0f09e3987c494cebf425e788cd42db57",
-    "apps/mobile/modules/card-preview/ios/StudyPage.podspec": "58fd999d9c7f2fdf8b66de7e39ec569fad650d72c1839ee77ecbbc2482b5d78c",
+    "apps/mobile/modules/card-preview/ios/StudyPage.podspec": "81d1f2c2a31394ea306fa4b5899d0ca583f551e4aedd048d64ea017f838e8fa4",
     "apps/mobile/modules/card-preview/ios/StudyPageModule.swift": "c3e3384e0db8d579dbe2de3fad99cc356132785531ef9f5b06e4e784111cdcba",
     "apps/mobile/src/materials/StudyPage.ios.tsx": "308cd417250f568cd6c21b1a0208cb78747749d8e5014a25ff5b36ab7ccb9616",
     "apps/mobile/src/materials/StudyPage.tsx": "a069b4c3b326ab9fffc9f1257bb241515df0252facf407fe311f4a84100ab12f",
@@ -110,8 +110,8 @@
       ]
     }
   },
-  "appFiles": 123,
-  "applicationNotices": 80,
+  "appFiles": 134,
+  "applicationNotices": 81,
   "contractSha256": "88fdf9ab4ed745a58381cc18dcdb746159c30696013f6a8901c4730a7304c6aa",
   "checkedDigests": 16
 }

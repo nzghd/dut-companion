@@ -12,6 +12,7 @@
       "bundleIdentifier": "org.studenttrail.dutcompanion",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "拍摄你选择的题目或笔记，在本机识别文字，供你核对和练习。",
         "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false, "NSAllowsLocalNetworking": true }
       }
     },

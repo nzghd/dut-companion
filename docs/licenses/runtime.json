@@ -47,6 +47,11 @@
       "version": "7.25.3"
     },
     {
+      "path": "node_modules/@react-navigation/core/node_modules/react-is",
+      "name": "react-is",
+      "version": "19.3.1"
+    },
+    {
       "path": "node_modules/@react-navigation/elements",
       "name": "@react-navigation/elements",
       "version": "2.9.49"
@@ -252,6 +257,11 @@
       "version": "1.1.1"
     },
     {
+      "path": "node_modules/pako",
+      "name": "pako",
+      "version": "1.0.11"
+    },
+    {
       "path": "node_modules/promise",
       "name": "promise",
       "version": "8.3.0"
@@ -265,11 +275,6 @@
       "path": "node_modules/react-freeze",
       "name": "react-freeze",
       "version": "1.0.4"
-    },
-    {
-      "path": "node_modules/react-is",
-      "name": "react-is",
-      "version": "19.3.1"
     },
     {
       "path": "node_modules/react-native",

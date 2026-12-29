@@ -51,6 +51,14 @@ assert.equal(exp.android.allowBackup, false);
 assert.equal(exp.updates.enabled, false);
 assert.equal(cfg.ios.expoPlist.EXUpdatesEnabled, false);
 assert.equal(cfg.ios.infoPlist.NSAppTransportSecurity.NSAllowsArbitraryLoads, false);
+assert.ok(cfg.ios.infoPlist.NSCameraUsageDescription?.trim(), 'Missing iOS study camera description');
+// A missing FileProvider resource otherwise fails late during Android resource linking.
+const photoRoot = 'apps/mobile/modules/card-preview/android/src/main/';
+const manifest = fs.readFileSync(at(photoRoot + 'AndroidManifest.xml'), 'utf8');
+assert.ok(manifest.includes('android:resource="@xml/study_photos"'));
+const photoXML = fs.readFileSync(at(photoRoot + 'res/xml/study_photos.xml'), 'utf8');
+assert.deepEqual(photoXML.match(/<[\w-]+-path\b/g), ['<cache-path']);
+assert.match(photoXML, /<cache-path\b[^>]*\bpath="study-photos\/"/);
 assert.ok(!cfg.ios.entitlements['aps-environment']);
 assert.ok(!JSON.stringify(cfg).match(/\b(learnx|tsinghua|coursex)\b/i));
 const output = {

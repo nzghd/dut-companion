@@ -167,21 +167,42 @@ export function SendSheet({
             <Line />
             <Stack gap={7}>
               <Txt weight="700">
-                {preview.hintStep ?? preview.action} · {preview.source === 'own' ? '自带题 · ' : ''}
+                {preview.goal ?? preview.hintStep ?? preview.action}
+                {preview.goal && preview.hintStep ? ' · ' + preview.hintStep : ''} ·{' '}
+                {preview.source === 'own' ? '自带题 · ' : ''}
                 {preview.topic}
               </Txt>
               {preview.source === 'own' && (
                 <Sub>只发当前题干和本次作答。请确认题目可公开，已去除个人信息。</Sub>
               )}
+              {preview.source === 'study' && (
+                <Stack gap={8}>
+                  <Sub>
+                    只发送下列选段文字、已填写的问题与本次作答。原文件、图片、文件名及其他段落留在本机。请确认内容可分享且已去除个人信息。
+                  </Sub>
+                  {preview.excerpts?.map((text, i) => (
+                    <Stack gap={4} key={i}>
+                      <Txt weight="600">选段 [{i + 1}]</Txt>
+                      <Txt size={15} selectable testID={'send-excerpt-' + (i + 1)}>
+                        {text}
+                      </Txt>
+                    </Stack>
+                  ))}
+                  {!!preview.question && <Txt weight="600">问题</Txt>}
+                </Stack>
+              )}
               {replacesPractice && <Sub warn>收到新题后会替换上一道 AI 新题及其作答。</Sub>}
-              <Txt size={15} selectable testID="send-question">
-                {preview.question}
-              </Txt>
+              {!!preview.question && (
+                <Txt size={15} selectable testID="send-question">
+                  {preview.question}
+                </Txt>
+              )}
             </Stack>
             <Stack gap={7}>
               <Txt weight="700">本次作答</Txt>
               <Txt size={15} selectable testID="send-answer">
-                {preview.answer || '未填写，不发送作答'}
+                {preview.answer ||
+                  (preview.source === 'study' ? '本次不发送作答' : '未填写，不发送作答')}
               </Txt>
             </Stack>
             <Stack gap={7}>
