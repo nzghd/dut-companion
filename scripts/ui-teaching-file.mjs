@@ -39,6 +39,42 @@ for (const [engine, width, height] of [
     assert.equal(await page.getByLabel('API 密钥', { exact: true }).count(), 0);
     await capture('offline');
     await click('返回');
+    const studyFile = async (name, action = '选择本机文件') => {
+      await click(action === '从相册选择' ? '拍照或选图' : '导入课件或文档');
+      const selected = page.waitForEvent('filechooser');
+      await click(action);
+      await (await selected).setFiles(out + '示例资料/' + name);
+      await page.getByTestId('study-sections').waitFor({ timeout: 55000 });
+    };
+    await studyFile('生产节拍.pptx');
+    await see('第 1 张幻灯片');
+    await page.getByTestId('study-block-2').click();
+    await click('下一页');
+    await page.getByTestId('study-block-4').click();
+    await page.getByTestId('study-next').click();
+    await click('开始学习');
+    await see('此离线版只在本机学习');
+    assert.equal(await page.getByRole('button', { name: '请 AI 辅导', exact: true }).count(), 0);
+    assert.equal(await page.getByLabel('API 密钥', { exact: true }).count(), 0);
+    await capture('study-offline');
+    await click('遮住原文回忆');
+    await page.getByLabel('我的理解', { exact: true }).fill('找出比较慢的工位。');
+    await click('看原文核对');
+    await see('逐句对照原文');
+    await click('清空本次学习');
+    await studyFile('生产节拍.docx');
+    await see('生产节拍由耗时最长的工位决定');
+    await click('清空本次学习');
+    await studyFile('生产节拍.pdf');
+    await see('第 1 页');
+    await click('下一页');
+    await see('决定生产节拍');
+    await click('清空本次学习');
+    await studyFile('课堂作业.png', '从相册选择');
+    await see('识别可能有误');
+    await see('四分钟');
+    await see('六分钟');
+    await click('清空本次学习');
     await click('用自己的题练');
     const own = (label) => page.getByLabel(label, { exact: true }).filter({ visible: true }).first();
     await own('题目').fill('展览只采访了志愿者。能代表所有观众的意见吗？');
@@ -108,6 +144,7 @@ for (const [engine, width, height] of [
       network,
       errors,
       revision: true,
+      study: ['pptx', 'docx', 'pdf', 'image', 'recall'],
     });
     console.log(
       'PASS ' +
@@ -116,7 +153,7 @@ for (const [engine, width, height] of [
         width +
         ' × ' +
         height +
-        ' 单文件断网，自带题和解析、改答、自测、变式和刷新。HTTP(S) 请求为零。',
+        ' 单文件断网，跨页资料、图片识别、回忆、自带题和解析、改答、自测、变式和刷新。HTTP(S) 请求为零。',
     );
   } finally {
     await browser.close();
@@ -131,6 +168,8 @@ writeFileSync(
       results,
       checked: [
         '无密钥输入',
+        '断网读 PPTX、DOCX、PDF 和印刷体图片',
+        '跨页选段、遮住回忆和核对，无联网 AI 入口',
         '自带题无联网入口',
         '自带题分步预测与对照',
         '自带题改答理由、自测隔离和退出',

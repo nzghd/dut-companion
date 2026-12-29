@@ -80,6 +80,11 @@ async function validate() {
     assert(read('app/' + f).includes('Expo'));
   }
   const info = plist.parse(read('app/Info.plist'));
+  assert.equal(
+    info.NSCameraUsageDescription,
+    config.ios.infoPlist.NSCameraUsageDescription,
+    'Sync the study camera usage description from app.json to app/Info.plist before testing photos.',
+  );
   assert.equal(info.CFBundleDisplayName, config.name);
   assert.equal(info.CFBundleShortVersionString, config.version);
   assert.equal(info.CFBundleVersion, config.ios.buildNumber);

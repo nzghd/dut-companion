@@ -4,10 +4,10 @@
 
 | 范围 | 本次核对 | 明细 |
 | --- | --- | --- |
-| npm 安装 | 566 个安装位置，合并为 533 个包名与版本组合，均在锁文件中找到 | [逐包路径和许可](licenses/npm.md) · [原文件索引](licenses/npm.json) |
-| Metro | Android release 应用入口，源映射引用 67 个安装位置 | [包名与版本](licenses/runtime.json) |
+| npm 安装 | 560 个安装位置，合并为 533 个包名与版本组合，均在锁文件中找到 | [逐包路径和许可](licenses/npm.md) · [原文件索引](licenses/npm.json) |
+| Metro | Android release 应用入口，源映射引用 68 个安装位置 | [包名与版本](licenses/runtime.json) |
 | Android 原生 | 8 个项目模块，200 个解析后的 Maven 坐标。5 项由父 POM 提供许可声明 | [坐标和声明](licenses/android.md) · [原文件索引](licenses/android.json) |
-| 应用内许可 | 80 项组件与数据来源声明 | [按需加载的数据](../apps/mobile/src/licenses.json) |
+| 应用内许可 | 81 项组件与数据来源声明 | [按需加载的数据](../apps/mobile/src/licenses.json) |
 
 应用内清单包含移动端与内容包的直接依赖、Metro 源映射中出现的包，以及 Gradle 项目和 Expo 本地 Maven 仓库能对应到的 npm 包。该范围也涵盖部分 Web 适配组件。开发工具与更多传递依赖可在上面的完整安装清单查询。
 
@@ -45,7 +45,7 @@
 | `@ungap/structured-clone` | `1.4.1` | ISC | Android JS | [LICENSE](licenses/text/dc6d4961d8b6ee747231582ae9c53ce1d66bf76bc9f5a28f554c0e97210953bf.txt) |
 | `abort-controller` | `3.0.0` | MIT | Android JS | [LICENSE](licenses/text/dbbf03317f0101fed5643cd87ca80fb769e358fa4f428445bf2315deeb23a154.txt) |
 | `await-lock` | `2.2.2` | MIT | Android JS | [LICENSE](licenses/text/396eefd21683c5f4de3640e7627638d07be75126f896d3ee0cf924cbff64e0a2.txt) |
-| `base64-js` | `1.5.1` | MIT | Android JS | [LICENSE](licenses/text/5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1.txt) |
+| `base64-js` | `1.5.1` | MIT | 直接依赖、Android JS | [LICENSE](licenses/text/5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1.txt) |
 | `color` | `4.2.3` | MIT | Android JS | [LICENSE](licenses/text/4c0844caafd3db9a4b643ea493558873710f4e9c8b257887ba066e5e80557848.txt) |
 | `color-convert` | `2.0.1` | MIT | Android JS | [LICENSE](licenses/text/693866fc419c6f61c8570438ec00659d156ec2b4d4a4d04091711f5f11a365d4.txt) |
 | `color-name` | `1.1.4` | MIT | Android JS | [LICENSE](licenses/text/c064f7a3e353bc1bc977f3c897941c75ef763f44f41677e0a15370ca0853d6e2.txt) |
@@ -78,6 +78,7 @@
 | `memoize-one` | `5.2.1` | MIT | Android JS | [LICENSE](licenses/text/b1c501095de70182748cb8e8d97ac5577701a4ef3b755ba30d59fd87b24bdb0f.txt) |
 | `nanoid` | `3.3.20` | MIT | Android JS | [LICENSE](licenses/text/da4db1480d9beea3483a2eda5c53b22238d0827d57da162b48f122e04d2d9987.txt) |
 | `nullthrows` | `1.1.1` | MIT | Android JS | [LICENSE](licenses/text/dd5f97aa25431e25fea6654f12f4ce167dc19b3148ab515cc271aa8efe6eb0be.txt) |
+| `pako` | `1.0.11` | (MIT AND Zlib) | 直接依赖、Android JS | [LICENSE](licenses/text/a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539.txt) |
 | `promise` | `8.3.0` | MIT | Android JS | [LICENSE](licenses/text/5e733eb92ed0c571da3f27c5da203e0a9f975b4f96e7692c9fa3660ca54820ec.txt) |
 | `react-dom` | `19.3.0` | MIT | 直接依赖 | [LICENSE](licenses/text/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt) |
 | `react-freeze` | `1.0.4` | MIT | Android JS | [LICENSE](licenses/text/19ba4296d3501ae3a71920bc9872a5c50ce94105bbf4c2a21d5172658cedd6ae.txt) |
@@ -100,7 +101,7 @@
 - 468 个 npm 包版本在包根目录提供了可归档的许可或声明文件。2 个版本的完整许可取自 README 末尾。11 个子包引用同仓同版本的主包文本，已在索引标明。另有 52 个包版本只读到声明，没有找到包根目录原文。它们未进入本次应用内清单。
 - 38 个 Maven 坐标从 JAR、AAR 或 AAR 内的 classes.jar 提取到许可或声明文件。其余条目保留 POM 中的许可声明。归档保留原字节，少量第三方通知可能使用非 UTF-8 编码。
 - 当前清单未核对 iOS 构建产生的 CocoaPods 和系统组件，未从二进制文件推断所有嵌套依赖。课程卡中的字体子集与系统字体不属于 npm 包扫描范围。正式发布前应核对目标平台的最终构建、附带字体和原生库的授权及声明。
-- 清单按本机依赖快照生成。锁文件 SHA-256 为 `c979dcb998f023a3c4e314fad7219854143524a15d2db788aa2eb1e2b72273ef`。源映射只证明该次构建实际引用的包。如果标记为性能测试、跨年测试或未确认入口，请在正式构建完成后重新生成。
+- 清单按本机依赖快照生成。锁文件 SHA-256 为 `60b25457838ca0c3fd3128a6041fea09f108e76e83e061cbb2dfb3b1874e1466`。源映射只证明该次构建实际引用的包。如果标记为性能测试、跨年测试或未确认入口，请在正式构建完成后重新生成。
 
 ### 仅记录许可声明的 npm 版本
 

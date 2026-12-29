@@ -2981,6 +2981,7 @@
       }
     ],
     "contexts": [
+      "直接依赖",
       "Android JS"
     ]
   },
@@ -3427,11 +3428,11 @@
     "version": "12.1.0",
     "license": "MIT",
     "paths": [
-      "node_modules/commander"
+      "node_modules/@react-native/community-cli-plugin/node_modules/commander"
     ],
     "files": [
       {
-        "source": "node_modules/commander/LICENSE",
+        "source": "node_modules/@react-native/community-cli-plugin/node_modules/commander/LICENSE",
         "file": "text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt",
         "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
       }
@@ -3443,11 +3444,11 @@
     "version": "2.20.3",
     "license": "MIT",
     "paths": [
-      "node_modules/terser/node_modules/commander"
+      "node_modules/commander"
     ],
     "files": [
       {
-        "source": "node_modules/terser/node_modules/commander/LICENSE",
+        "source": "node_modules/commander/LICENSE",
         "file": "text/04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b.txt",
         "sha256": "04512a63dce4d2d506ad612dc0bd7681ccf6e3655f7b6eaef7dfac8323d1ec0b"
       }
@@ -4722,7 +4723,8 @@
     "version": "0.327.0",
     "license": "MIT",
     "paths": [
-      "node_modules/flow-estree"
+      "node_modules/@react-native/codegen/node_modules/flow-estree",
+      "node_modules/react-native/node_modules/flow-estree"
     ],
     "files": [],
     "contexts": []
@@ -4732,7 +4734,7 @@
     "version": "0.336.0",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/flow-estree"
+      "node_modules/@react-native/community-cli-plugin/node_modules/flow-estree"
     ],
     "files": [],
     "contexts": []
@@ -4742,7 +4744,7 @@
     "version": "0.340.0",
     "license": "MIT",
     "paths": [
-      "node_modules/flow-parser/node_modules/flow-estree"
+      "node_modules/flow-estree"
     ],
     "files": [],
     "contexts": []
@@ -4763,7 +4765,7 @@
     "version": "0.336.0",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/flow-parser"
+      "node_modules/@react-native/community-cli-plugin/node_modules/flow-parser"
     ],
     "files": [],
     "contexts": []
@@ -5589,7 +5591,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-babel-transformer"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-babel-transformer"
     ],
     "files": [],
     "contexts": []
@@ -5609,7 +5611,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-cache-key"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-cache-key"
     ],
     "files": [],
     "contexts": []
@@ -5629,7 +5631,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-cache"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-cache"
     ],
     "files": [],
     "contexts": []
@@ -5649,7 +5651,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-config"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-config"
     ],
     "files": [],
     "contexts": []
@@ -5669,7 +5671,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-core"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-core"
     ],
     "files": [],
     "contexts": []
@@ -5689,7 +5691,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-file-map"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-file-map"
     ],
     "files": [],
     "contexts": []
@@ -5709,7 +5711,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-minify-terser"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-minify-terser"
     ],
     "files": [],
     "contexts": []
@@ -5729,7 +5731,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-resolver"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-resolver"
     ],
     "files": [],
     "contexts": []
@@ -5760,8 +5762,7 @@
     "license": "MIT",
     "paths": [
       "node_modules/@expo/metro/node_modules/metro-runtime",
-      "node_modules/metro-config/node_modules/metro-runtime",
-      "node_modules/metro-transform-worker/node_modules/metro-runtime"
+      "node_modules/metro/node_modules/metro-runtime"
     ],
     "files": [],
     "contexts": []
@@ -5771,7 +5772,8 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro-source-map"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-source-map",
+      "node_modules/react-native/node_modules/metro-source-map"
     ],
     "files": [],
     "contexts": []
@@ -5781,10 +5783,7 @@
     "version": "0.88.2",
     "license": "MIT",
     "paths": [
-      "node_modules/@expo/metro/node_modules/metro-source-map",
-      "node_modules/metro-config/node_modules/metro-source-map",
-      "node_modules/metro-symbolicate/node_modules/metro-source-map",
-      "node_modules/metro-transform-worker/node_modules/metro-source-map"
+      "node_modules/metro-source-map"
     ],
     "files": [],
     "contexts": []
@@ -5794,8 +5793,8 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-symbolicate",
-      "node_modules/metro-source-map/node_modules/metro-symbolicate"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-symbolicate",
+      "node_modules/react-native/node_modules/metro-symbolicate"
     ],
     "files": [],
     "contexts": []
@@ -5815,7 +5814,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-transform-plugins"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-transform-plugins"
     ],
     "files": [],
     "contexts": []
@@ -5835,7 +5834,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro/node_modules/metro-transform-worker"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro-transform-worker"
     ],
     "files": [],
     "contexts": []
@@ -5855,7 +5854,7 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/metro"
+      "node_modules/@react-native/community-cli-plugin/node_modules/metro"
     ],
     "files": [],
     "contexts": []
@@ -5865,9 +5864,7 @@
     "version": "0.88.2",
     "license": "MIT",
     "paths": [
-      "node_modules/@expo/metro/node_modules/metro",
-      "node_modules/metro-config/node_modules/metro",
-      "node_modules/metro-transform-worker/node_modules/metro"
+      "node_modules/metro"
     ],
     "files": [],
     "contexts": []
@@ -6251,7 +6248,8 @@
     "version": "0.87.4",
     "license": "MIT",
     "paths": [
-      "node_modules/ob1"
+      "node_modules/@react-native/community-cli-plugin/node_modules/ob1",
+      "node_modules/react-native/node_modules/ob1"
     ],
     "files": [],
     "contexts": []
@@ -6261,10 +6259,7 @@
     "version": "0.88.2",
     "license": "MIT",
     "paths": [
-      "node_modules/@expo/metro/node_modules/ob1",
-      "node_modules/metro-config/node_modules/ob1",
-      "node_modules/metro-symbolicate/node_modules/ob1",
-      "node_modules/metro-transform-worker/node_modules/ob1"
+      "node_modules/ob1"
     ],
     "files": [],
     "contexts": []
@@ -6395,7 +6390,10 @@
         "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
       }
     ],
-    "contexts": []
+    "contexts": [
+      "直接依赖",
+      "Android JS"
+    ]
   },
   {
     "name": "parse-png",
@@ -6825,11 +6823,11 @@
     "version": "18.3.1",
     "license": "MIT",
     "paths": [
-      "node_modules/pretty-format/node_modules/react-is"
+      "node_modules/react-is"
     ],
     "files": [
       {
-        "source": "node_modules/pretty-format/node_modules/react-is/LICENSE",
+        "source": "node_modules/react-is/LICENSE",
         "file": "text/52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85.txt",
         "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
       }
@@ -6841,11 +6839,11 @@
     "version": "19.3.1",
     "license": "MIT",
     "paths": [
-      "node_modules/react-is"
+      "node_modules/@react-navigation/core/node_modules/react-is"
     ],
     "files": [
       {
-        "source": "node_modules/react-is/LICENSE",
+        "source": "node_modules/@react-navigation/core/node_modules/react-is/LICENSE",
         "file": "text/da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
         "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
       }

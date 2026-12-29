@@ -9,12 +9,16 @@ import { tutor, tutorAvailable } from './session';
 import { TutorSetup } from './Settings';
 import { useTutorRequest } from './useTutorRequest';
 import { OwnTutor } from './OwnTutor';
+import type { Excerpt } from './study/material';
+import { SourceText } from './study/Evidence';
+export type LinkedPractice = { question: string; model?: string; selected: readonly Excerpt[] };
 
 type Sheet = {
   question: string;
   reference: string;
   draft: Draft;
   feedback?: Feedback;
+  cited?: boolean;
   revisionCue?: Feedback;
   generation?: number;
   model?: string;
@@ -25,15 +29,17 @@ type Sheets = Partial<Record<OwnTopic, Sheet>>;
 function EditQuestion({
   original,
   existing,
+  seed,
   onStart,
   onCancel,
 }: {
   original?: string;
   existing?: Sheet;
+  seed?: string;
   onStart: (sheet: Sheet) => void;
   onCancel: () => void;
 }) {
-  const [question, setQuestion] = useState(existing?.question ?? original ?? '');
+  const [question, setQuestion] = useState(existing?.question ?? original ?? seed ?? '');
   const [reference, setReference] = useState(existing?.reference ?? '');
   const [adding, addReference] = useState(!!existing?.reference);
   const colors = useColors();
@@ -43,14 +49,16 @@ function EditQuestion({
   return (
     <Panel>
       <Txt size={18} weight="700">
-        {existing ? '修改题目' : original ? '改一个条件，再试一次' : '带一道题来'}
+        {existing ? '修改题目' : original ? '改一个条件，再试一次' : seed ? '核对题干' : '带一道题来'}
       </Txt>
       <Sub>
         {existing
           ? '修改后保留当前作答，重新开始提示和对照。'
           : original
             ? '只带入了原题题干。请在自测题中写全条件，AI 不会附带原题。'
-            : '无需选择课程。可以写计算题、材料题，也可以写下一个想弄清的问题。'}
+            : seed
+              ? '请修正识别错误，去掉姓名、答案和无关内容，再开始作答。'
+              : '无需选择课程。可以写计算题、材料题，也可以写下一个想弄清的问题。'}
       </Sub>
       <Field
         label={original ? '自测题目' : '题目'}
@@ -106,9 +114,14 @@ function EditQuestion({
   );
 }
 
-function ScratchSession({ exit }: { exit: () => void }) {
+export function ScratchSession({ exit, linked }: { exit: () => void; linked?: LinkedPractice }) {
+  const [showSource, show] = useState(false);
   const [tab, setTab] = useState<OwnTopic>('原题');
-  const [sheets, setSheets] = useState<Sheets>({});
+  const [sheets, setSheets] = useState<Sheets>(() =>
+    linked?.model
+      ? { 原题: { question: linked.question, reference: '', draft: { text: '' }, model: linked.model } }
+      : {},
+  );
   const [expanded, expand] = useState(false);
   const [editing, setEditing] = useState(false);
   const [setup, setSetup] = useState(false);
@@ -136,6 +149,7 @@ function ScratchSession({ exit }: { exit: () => void }) {
     } else {
       save({
         ...sheet,
+        cited: record.source === 'study',
         feedback: teacherFeedback(text, record.action, record.hintStep),
         draft: afterFeedback(sheet.draft, record.action),
       });
@@ -163,6 +177,7 @@ function ScratchSession({ exit }: { exit: () => void }) {
     setOpened(undefined);
     setEditing(false);
     expand(false);
+    show(false);
     setTab(value);
   }
   function save(value: Sheet) {
@@ -222,6 +237,7 @@ function ScratchSession({ exit }: { exit: () => void }) {
         </Sub>
         {!sheet || editing ? (
           <EditQuestion
+            seed={tab === '原题' ? linked?.question : undefined}
             existing={sheet}
             original={original}
             onStart={save}
@@ -246,6 +262,21 @@ function ScratchSession({ exit }: { exit: () => void }) {
               <Txt size={16} selectable testID="scratch-question">
                 {sheet.question}
               </Txt>
+              {linked && (
+                <Stack gap={6}>
+                  <Row wrap>
+                    <Button
+                      label={showSource ? '收起本次选段' : '对照本次选段'}
+                      kind="soft"
+                      onPress={() => {
+                        if (!showSource) updateDraft({ ...sheet.draft, sawHelp: true });
+                        show(!showSource);
+                      }}
+                    />
+                  </Row>
+                  {showSource && <SourceText selected={linked.selected} />}
+                </Stack>
+              )}
               {!sheet.model && (
                 <Row>
                   <Button
@@ -279,7 +310,7 @@ function ScratchSession({ exit }: { exit: () => void }) {
                   key={sheet.generation ?? tab}
                   task={{
                     topic: tab === '原题' ? '例题' : tab,
-                    problem: { question: sheet.question, original, unverified: tab === 'AI 新题' },
+                    problem: { question: sheet.question, original, unverified: !!sheet.model },
                   }}
                   draft={sheet.draft}
                   reference={sheet.reference}
@@ -289,6 +320,8 @@ function ScratchSession({ exit }: { exit: () => void }) {
                 {tutorAvailable && (
                   <OwnTutor
                     tab={tab}
+                    selected={linked?.selected}
+                    cited={sheet.cited}
                     request={request}
                     open={!!active && active === opened}
                     onOpen={() => (active ? setOpened(active) : configure())}
@@ -333,7 +366,7 @@ function ScratchSession({ exit }: { exit: () => void }) {
             </View>
           </>
         )}
-        <Button kind="link" label="清空并退出" onPress={finish} />
+        <Button kind="link" label={linked ? '结束做题，回到资料' : '清空并退出'} onPress={finish} />
         {setup && (
           <Modal visible onRequestClose={closeSetup} animationType="slide">
             <TutorSetup onClose={closeSetup} />

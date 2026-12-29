@@ -1,5 +1,7 @@
 import { View } from 'react-native';
 import { Button, Line, Message, Row, Stack, Sub, Txt, useColors } from '../../ui';
+import type { Excerpt } from './study/material';
+import { Evidence } from './study/Evidence';
 import { SendSheet } from './SendSheet';
 import { hintSteps, type Action, type OwnTopic } from './protocol';
 import { hasAttempt, type Need } from './scaffold';
@@ -13,6 +15,8 @@ export function OwnTutor({
   feedback,
   suggestion,
   hasGenerated,
+  selected,
+  cited,
   request,
   open,
   onOpen,
@@ -26,6 +30,8 @@ export function OwnTutor({
   feedback?: Feedback;
   suggestion?: Need;
   hasGenerated: boolean;
+  selected?: readonly Excerpt[];
+  cited?: boolean;
   request: ReturnType<typeof useTutorRequest>;
   open: boolean;
   onOpen: () => void;
@@ -47,6 +53,18 @@ export function OwnTutor({
       need,
       action,
       ...(action === '提示一步' ? { hintStep } : {}),
+    });
+  }
+  function askWith(goal: '带选段检查' | '带选段提示') {
+    if (!selected) return;
+    review({
+      source: 'study',
+      topic: tab,
+      goal,
+      question,
+      answer: draft.text,
+      excerpts: selected.map((s) => s.text),
+      ...(goal === '带选段提示' ? { hintStep } : {}),
     });
   }
   if (!open || !active)
@@ -83,9 +101,13 @@ export function OwnTutor({
             <Txt tone="softInk" size={14} weight="700">
               AI 反馈 · {active.model}
             </Txt>
-            <Txt selectable testID="own-reply">
-              {feedback.text}
-            </Txt>
+            {cited && selected ? (
+              <Evidence testID="own-reply" reply={feedback.text} selected={selected} />
+            ) : (
+              <Txt selectable testID="own-reply">
+                {feedback.text}
+              </Txt>
+            )}
             <Sub>模型可能出错，请用题目条件或可靠资料核对。</Sub>
             {hasAttempt(draft.text) && <Button kind="border" label="按反馈改答" onPress={onRevise} />}
           </View>
@@ -121,6 +143,21 @@ export function OwnTutor({
           )}
           <Button label="换题练习" kind="soft" onPress={() => ask('换题练习')} />
         </Row>
+        {selected && (
+          <Stack gap={6}>
+            <Sub>上面的操作只发本题。需要核对资料时，单独选择附带这 {selected.length} 段文字。</Sub>
+            <Row wrap>
+              <Button label="带选段检查" kind="border" onPress={() => askWith('带选段检查')} />
+              {hintStep && (
+                <Button
+                  label={hintStep === '提示一步' ? '带选段提示' : '带选段' + hintStep}
+                  kind="border"
+                  onPress={() => askWith('带选段提示')}
+                />
+              )}
+            </Row>
+          </Stack>
+        )}
         {!!error && <Message warn>{error}</Message>}
         <Sub>
           确认后发给{active.label}
