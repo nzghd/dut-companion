@@ -17,7 +17,7 @@ export async function example(root: string) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'none'; frame-src http://127.0.0.1:18862; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'none'; img-src data:; frame-src http://127.0.0.1:18862; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'",
     );
     try {
       const bytes = await readFile(join(root, route[0]));

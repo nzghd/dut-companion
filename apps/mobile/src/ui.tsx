@@ -95,6 +95,21 @@ export function useSingleColumn() {
   const { width, fontScale } = useWindowDimensions();
   return width / (Platform.OS === 'web' ? scaled(1) : fontScale) < 350;
 }
+// Keep short landscape phones on the familiar bottom bar. A larger font
+// should have more room, not fight a second column or a fixed sidebar.
+export function useWorkspaceLayout() {
+  const { width, height, fontScale } = useWindowDimensions();
+  const scale = Math.max(1, Platform.OS === 'web' ? scaled(1) : fontScale);
+  const mock =
+    Platform.OS === 'web' &&
+    typeof document !== 'undefined' &&
+    document.documentElement.dataset.dutPreview === 'paper' &&
+    !document.documentElement.hasAttribute('data-responsive');
+  const wide = !mock && width / scale >= 960 && height / scale >= 540;
+  const railWidth = wide ? Math.round(Math.min(250, Math.max(204, width / 6)) * scale) : 0;
+  const split = !mock && (width - railWidth) / scale >= 748 && height / scale >= 500;
+  return { wide, split, railWidth, width: mock && width >= 600 ? 390 : width };
+}
 export function Txt({
   children,
   size = 16,
@@ -859,6 +874,7 @@ export function Page({
   const c = useColors();
   const nav = useNav();
   const safe = useSafeAreaInsets();
+  const { wide, width } = useWorkspaceLayout();
   const padding = 16;
   const focused = useIsFocused();
   return (
@@ -894,7 +910,7 @@ export function Page({
             backgroundColor: c.paper,
             borderBottomWidth: StyleSheet.hairlineWidth,
             borderBottomColor: c.line,
-            paddingHorizontal: padding,
+            paddingHorizontal: Math.max(padding, (width - safe.left - safe.right - 728) / 2),
             paddingVertical: 5,
             minHeight: 55,
           }}
@@ -915,12 +931,12 @@ export function Page({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{
-          maxWidth: 760,
+          maxWidth: wide && root ? 1040 : 760,
           alignSelf: 'center',
           width: '100%',
           paddingHorizontal: padded ? padding : 0,
           paddingBottom: 36,
-          paddingTop: banner ? 0 : padded ? 15 : 0,
+          paddingTop: banner ? (wide ? 22 : 0) : padded ? 15 : 0,
           gap: 16,
         }}
       >

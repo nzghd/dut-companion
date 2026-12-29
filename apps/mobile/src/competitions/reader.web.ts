@@ -38,7 +38,7 @@ export async function pickPages(signal: AbortSignal, report: Progress): Promise<
   }
   const src = embedded
     ? URL.createObjectURL(new Blob([decode(embedded)], { type: 'text/javascript' }))
-    : '/dut-reader.js';
+    : new URL('./dut-reader.js', document.baseURI).href;
   try {
     return await new Promise<PageText[] | null>((resolve, reject) => {
       const reader = new Worker(src);

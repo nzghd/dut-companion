@@ -1,3 +1,4 @@
+import { WebAccess } from '../platform/WebAccess';
 import { CampusHeader } from '../CampusHeader';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import React, { useCallback, useState } from 'react';
@@ -269,6 +270,7 @@ export function Mine() {
           }
         />
       </Section>
+      <WebAccess />
       <Stack gap={7} style={{ paddingTop: 10 }}>
         <Txt weight="600" size={14} center tone="muted">
           大工同行 {(require('../../package.json') as { version: string }).version}

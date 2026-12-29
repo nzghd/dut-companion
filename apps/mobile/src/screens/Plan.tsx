@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
-import { View, Switch, useWindowDimensions } from 'react-native';
+import { CalendarExport } from '../platform/CalendarExport';
+import { Platform, View, Switch, useWindowDimensions } from 'react-native';
 import { type NativeStackScreenProps } from '@react-navigation/native-stack';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Check from 'lucide-react-native/icons/check';
@@ -68,6 +69,8 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   const c = useColors();
   const narrow = useSingleColumn();
   const compact = useWindowDimensions().height <= 760;
+  const web = Platform.OS === 'web';
+  const alarmLabel = web ? '记录提醒时间' : '一次本地提醒';
   const origin = task?.origin || route.params.origin;
   const savedDay = task && taskDay(task);
   const info = task && taskNotice(task, seed, state.profile, today);
@@ -358,10 +361,10 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
         <Row gap={9}>
           <Bell size={20} color={c.accent} strokeWidth={1.65} />
           <Txt style={{ flex: 1 }} weight="600">
-            一次本地提醒
+            {alarmLabel}
           </Txt>
           <Switch
-            accessibilityLabel="一次本地提醒"
+            accessibilityLabel={alarmLabel}
             testID="reminder-toggle"
             value={alarm}
             disabled={!!task?.done}
@@ -459,7 +462,13 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
                 </Row>
               </Stack>
             )}
-            {!alarm && <Sub>开启提醒并保存时申请通知权限。拒绝后待办照常保存。</Sub>}
+            {!alarm && (
+              <Sub>
+                {web
+                  ? '网页版不发送系统提醒。保存后重新打开计划，可导出日历文件。'
+                  : '开启提醒并保存时申请通知权限。拒绝后待办照常保存。'}
+              </Sub>
+            )}
           </>
         )}
       </Panel>
@@ -475,9 +484,18 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
         >
           <Info size={16} strokeWidth={1.8} color={c.softInk} style={{ marginTop: 2 }} />
           <Txt size={13} tone="softInk" style={{ flex: 1 }}>
-            自选时间与校方截止时间无关。保存时申请通知权限，即使拒绝也会保留待办。
+            自选时间与校方截止时间无关。
+            {web
+              ? '网页仅记录时间。保存后可在计划详情导出到日历。'
+              : '保存时申请通知权限，即使拒绝也会保留待办。'}
           </Txt>
         </Row>
+      )}
+      {web && task && (
+        <CalendarExport
+          task={task}
+          changed={saving || changedAlarm || date !== (task.date || '') || title !== task.title}
+        />
       )}
       {task &&
         (confirm ? (

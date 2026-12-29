@@ -8,6 +8,19 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 
 大连理工大学学生维护的非官方校园工具。可以查资料、做练习、按学院目录找比赛，也能把公开通知加入个人计划。无需校园账号即可使用本地功能。登录、报名和缴费在学校或主办方原站完成。项目未接入 i大工的个人课表、成绩或校园卡。
 
+## 手机、平板和电脑
+
+| 使用方式 | 怎样打开 |
+| --- | --- |
+| 浏览器体验 | 在根目录安装依赖后运行 `pnpm web:build`、`pnpm web:preview`，打开[本机网页](http://127.0.0.1:18129/)。部署后的 HTTPS 网址可以在不同设备访问 |
+| 单文件离线体验 | 构建后用电脑浏览器直接打开 `artifacts/cross-platform/大工同行_离线体验.html` |
+| 学院通知子页 | 单独部署[通知中心](scripts/notices/KIT.md)，可以嵌入已有平台 |
+| iPhone 和 iPad 原生测试 | 在 Mac 安装依赖后运行 `pnpm ios:prepare`、`pnpm ios:open`，用本机 Xcode 进行签名和试装 |
+
+手机保留底部五栏，宽屏使用侧栏和双栏首页。网页版支持资料检索、计划、校园通知快照和本地 PDF 识别。联网首次加载后，“我的”会显示离线准备状态。网页版不会弹出系统提醒，已保存的计划可导出日历文件。记录保存在使用中的设备和浏览器内，不跨端同步。
+
+[网页部署与验证](docs/cross-platform.md) · [iOS 真机测试清单](docs/ios.md)。本分支尚未部署公网网站或发布 iOS 安装包。顶部下载链接指向已发布的安卓版本。
+
 ## 计划、找比赛和学习进度
 
 本分支包含以下修复。顶部下载链接指向最近的公开发行版。
@@ -94,7 +107,7 @@ pnpm web
 - 运行 `pnpm export:web` 后，可以执行 `node scripts/ui-campus.mjs` 生成十个界面的示例截图，或执行 `node scripts/ui-shelf-navigation.mjs` 单独验证资料库的搜索与返回。
 - 使用 `node node_modules/playwright-core/cli.js install --only-shell chromium` 准备浏览器，再运行 `pnpm test:ui`。浏览器回归覆盖原有功能、资料库和 AI 练习流程，AI 场景使用测试响应，不需要付费密钥。`node --import tsx scripts/audit-materials.cjs` 可离线比对资料清单。生成本地预览后可以执行 `node scripts/preview-test.mjs`。运行 `node --import tsx scripts/school-guide.cjs --check` 和 `node scripts/guide-test.mjs` 可复核演示数据及窄屏交互。
 - Windows 本地 Android 测试需要完整 JDK 17、Android SDK（平台 36、37.0，Build Tools 36.0.0、37.0.0，NDK 27.1.12297006，CMake 3.31.6）。设置好 `JAVA_HOME` 与 `ANDROID_HOME`，在 PowerShell 7 执行 `& ./scripts/build-android.ps1 -Target release` 和 `& ./scripts/verify-apk.ps1`。第一次构建需要联网。请从干净的源码目录生成原生工程，避免沿用 1.1 版移除联网权限的 Android 清单。本地构建脚本输出的 APK 使用 Expo 模板测试签名，仅用于开发验收。GitHub Releases 上的 APK 使用项目专用签名，签名密钥不随源码分发。
-- iOS 需 macOS、Xcode、CocoaPods 及至少 iOS 16.4。在 Mac 上依次执行 `pnpm --filter @dut/mobile exec expo prebuild --platform ios --no-install`、`(cd apps/mobile/ios && pod install)`、`pnpm --filter @dut/mobile exec expo run:ios --configuration Release`。Windows 上已检查配置和双平台 JS 导出，未验证 iOS 编译、安装或设备行为。原生 PDF 模块需要自编译客户端。
+- iOS 最低目标为 16.4。在 Mac 上运行 `pnpm ios:prepare`，再按[真机测试说明](docs/ios.md)编译和签名。Xcode 工程已生成并解析，双平台 JS 已导出，iOS 编译和设备行为尚未验证。
 
 ## 代码和授权
 

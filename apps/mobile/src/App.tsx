@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet, Keyboard, Platform } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Keyboard, Platform, ScrollView, Image } from 'react-native';
 import {
   NavigationContainer,
   useNavigationContainerRef,
@@ -11,6 +11,11 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, type BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import Bell from 'lucide-react-native/icons/bell';
+import Trophy from 'lucide-react-native/icons/trophy';
+import School from 'lucide-react-native/icons/school';
+import { WebAccess } from './platform/WebAccess';
+import { useBrowserBack } from './platform/browserBack';
 import House from 'lucide-react-native/icons/house';
 import FolderClosed from 'lucide-react-native/icons/folder-closed';
 import Compass from 'lucide-react-native/icons/compass';
@@ -18,8 +23,8 @@ import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import UserRound from 'lucide-react-native/icons/user-round';
 import { systemClock, type Clock } from '@dut/domain';
 import { ContentError } from '@dut/content';
-import { load, Runtime, useApp, type Boot, type Routes, type TabId } from './runtime';
-import { Row, Tap, Txt, Stack, useColors } from './ui';
+import { load, Runtime, useApp, useNav, type Boot, type Routes, type TabId } from './runtime';
+import { Row, Tap, Txt, Stack, useColors, useWorkspaceLayout } from './ui';
 import { onOpenReminder } from './data/notificationOpen';
 import { Home } from './screens/Home';
 
@@ -81,6 +86,108 @@ function Bar({ state, navigation, descriptors }: BottomTabBarProps) {
       hidden.remove();
     };
   }, []);
+  const { wide, railWidth } = useWorkspaceLayout();
+  const nav = useNav();
+  function select(route: (typeof state.routes)[number]) {
+    const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+    if (route.key !== state.routes[state.index].key && !event.defaultPrevented)
+      navigation.navigate(route.name);
+  }
+  if (wide)
+    return (
+      <View
+        testID="side-navigation"
+        style={{
+          width: railWidth + safe.left,
+          paddingLeft: 18 + safe.left,
+          paddingRight: 18,
+          paddingTop: Math.max(safe.top, 20),
+          paddingBottom: Math.max(safe.bottom, 18),
+          backgroundColor: c.paper,
+          borderRightWidth: StyleSheet.hairlineWidth,
+          borderRightColor: c.rim,
+        }}
+      >
+        <ScrollView contentContainerStyle={{ flexGrow: 1, gap: 6 }}>
+          <Row gap={10} style={{ paddingHorizontal: 7, marginTop: 8, marginBottom: 30 }}>
+            <Image
+              source={require('../assets/icon.png')}
+              accessible={false}
+              style={{ width: 35, height: 35, borderRadius: 10 }}
+            />
+            <Txt size={21} weight="700">
+              大工同行
+            </Txt>
+          </Row>
+          {state.routes.map((route, index) => {
+            const [label, Icon] = tabs[route.name as TabId];
+            const active = index === state.index;
+            return (
+              <Tap
+                label={label}
+                key={route.key}
+                testID={'tab-' + route.name}
+                selected={active}
+                onPress={() => select(route)}
+                style={{
+                  backgroundColor: active ? c.soft : undefined,
+                  paddingVertical: 13,
+                  paddingHorizontal: 15,
+                }}
+              >
+                <Row gap={15}>
+                  <Icon
+                    size={21}
+                    color={active ? c.accent : c.muted}
+                    strokeWidth={active ? 2.2 : 1.8}
+                  />
+                  <Txt size={16} tone={active ? 'accent' : 'ink'} weight={active ? '700' : '500'}>
+                    {label}
+                  </Txt>
+                </Row>
+              </Tap>
+            );
+          })}
+          <View
+            style={{
+              height: StyleSheet.hairlineWidth,
+              backgroundColor: c.line,
+              marginVertical: 14,
+              marginHorizontal: 10,
+            }}
+          />
+          {(
+            [
+              ['校园通知', Bell, 'Notices'],
+              ['找比赛', Trophy, 'Competitions'],
+              ['校园服务', School, 'Services'],
+            ] as const
+          ).map(([label, Icon, page]) => (
+            <Tap
+              label={'快捷访问' + label}
+              key={page}
+              testID={'shortcut-' + page}
+              onPress={() => nav.push(page)}
+              style={{ paddingHorizontal: 15, paddingVertical: 11 }}
+            >
+              <Row gap={15}>
+                <Icon size={19} color={c.muted} strokeWidth={1.8} />
+                <Txt size={15} tone="muted">
+                  {label}
+                </Txt>
+              </Row>
+            </Tap>
+          ))}
+          <View style={{ flex: 1, minHeight: 24 }} />
+          <View style={{ paddingHorizontal: 9 }}>
+            <WebAccess compact />
+            <Txt size={12} tone="muted">
+              学生维护 · 非官方
+            </Txt>
+          </View>
+        </ScrollView>
+      </View>
+    );
   if (typing && descriptors[state.routes[state.index].key].options.tabBarHideOnKeyboard) {
     return null;
   }
@@ -104,14 +211,7 @@ function Bar({ state, navigation, descriptors }: BottomTabBarProps) {
               testID={'tab-' + route.name}
               key={route.key}
               selected={active}
-              onPress={() => {
-                const event = navigation.emit({
-                  type: 'tabPress',
-                  target: route.key,
-                  canPreventDefault: true,
-                });
-                if (!active && !event.defaultPrevented) navigation.navigate(route.name);
-              }}
+              onPress={() => select(route)}
               style={{
                 flex: 1,
                 minWidth: 0,
@@ -147,9 +247,14 @@ function Bar({ state, navigation, descriptors }: BottomTabBarProps) {
   );
 }
 function MainTabs() {
+  const { wide } = useWorkspaceLayout();
   return (
     <Tabs.Navigator
-      screenOptions={{ headerShown: false, tabBarHideOnKeyboard: true }}
+      screenOptions={{
+        headerShown: false,
+        tabBarHideOnKeyboard: true,
+        tabBarPosition: wide ? 'left' : 'bottom',
+      }}
       tabBar={(props) => <Bar {...props} />}
     >
       <Tabs.Screen name="Home" component={Home} />
@@ -166,6 +271,7 @@ function Screens() {
   const c = useColors();
   const base = dark ? DarkTheme : DefaultTheme;
   const navigation = useNavigationContainerRef<Routes>();
+  const trackDepth = useBrowserBack(navigation);
   const [ready, setReady] = useState(false);
   const currentTasks = useRef(state.tasks);
   currentTasks.current = state.tasks;
@@ -188,7 +294,8 @@ function Screens() {
       <NavigationContainer
         ref={navigation}
         onReady={() => setReady(true)}
-        onStateChange={() => {
+        onStateChange={(next) => {
+          trackDepth(next);
           if (alert) notify('');
         }}
         theme={{
