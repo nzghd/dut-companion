@@ -53,7 +53,16 @@ for (const retired of [
 const cards = JSON.parse(readFileSync('apps/mobile/src/materials/files.json', 'utf8'));
 for (const [id, data] of Object.entries(cards)) assert.ok(embedded(data), 'offline PDF missing ' + id);
 let campusRows = 0;
+let releaseVersion;
 if (target === 'release') {
+  releaseVersion = JSON.parse(readFileSync('apps/mobile/app.json', 'utf8')).expo.version;
+  for (const pkg of ['package.json', 'apps/mobile/package.json']) {
+    assert.equal(JSON.parse(readFileSync(pkg, 'utf8')).version, releaseVersion, pkg);
+  }
+  assert.ok(
+    embedded(releaseVersion),
+    'Missing app version ' + releaseVersion + ' in Hermes. Rebuild the Android release bundle.',
+  );
   const feed = JSON.parse(readFileSync('packages/content/src/notices/snapshot.json', 'utf8'));
   for (const [channel, latest] of Object.entries(feed.channels)) {
     if (latest.at) assert.ok(embedded(latest.at), 'outdated notice column ' + channel);
@@ -71,6 +80,7 @@ for (const item of [...seed.sources, ...seed.courses, ...seed.guides, ...seed.de
 console.log(
   JSON.stringify({
     expected,
+    releaseVersion,
     testEntries,
     modules: names.length,
     iconModules: icons.length,

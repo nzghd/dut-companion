@@ -74,8 +74,12 @@ try {
     Assert-DutBuildStep 'verify APK signature'
     $js = & node scripts/verify-bundle.mjs $Target
     Assert-DutBuildStep 'verify Metro entry'
-    $version = (Get-Content apps/mobile/app.json -Raw | ConvertFrom-Json).expo.version
-    if (!$testOnly -and !$badging[0].Contains("versionName='$version'")) {throw 'APK version disagrees with app.json. Prebuild a fresh checkout.'}
+    $expo = (Get-Content apps/mobile/app.json -Raw | ConvertFrom-Json).expo
+    $version = $expo.version
+    if (!$testOnly -and (!$badging[0].Contains("versionName='$version'") -or
+        !$badging[0].Contains("versionCode='$($expo.android.versionCode)'"))) {
+        throw 'APK version name or code disagrees with app.json. Refresh the native Android project.'
+    }
     $file = if ($testOnly) { Join-Path $dutWork "$Target-m4.apk" } else { Join-Path $artifacts "dut-companion-$version-android.apk" }
     Copy-Item -LiteralPath $apk -Destination $file -ErrorAction Stop
     $digest = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash

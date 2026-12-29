@@ -4,6 +4,11 @@ gradle.beforeProject { p ->
     if (p.path == ':app' && p.rootDir.parentFile.name == 'mobile') {
         p.tasks.configureEach { task ->
             if (task.name == 'createBundleReleaseJsAndAssets') {
+                // Metro reads the version on the About screen from package.json.
+                // A release with only metadata changes must still rebuild Hermes.
+                task.inputs.files(p.file('../../app.json'), p.file('../../package.json'))
+                    .withPropertyName('dutMobileMetadata')
+                    .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
                 def notices = p.file('../../../../packages/content/src/notices')
                 if (!new File(notices, 'snapshot.json').isFile()) {
                     throw new GradleException('Missing campus notice index')

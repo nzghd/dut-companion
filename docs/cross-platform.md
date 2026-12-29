@@ -5,10 +5,10 @@
 | 使用者 | 建议交付 | 当前边界 |
 | --- | --- | --- |
 | 学院平台维护者 | 独立通知子页和公开索引服务 | 只接公开通知，示例平台可以联调，不依赖学院账号 |
-| 电脑上先看效果的同学 | 单个 `大工同行_离线体验.html` | 用电脑浏览器双击打开。内置快照可用，在线辅导关闭 |
-| 想在手机、平板、电脑使用的同学 | 完整网站的 HTTPS 地址 | 需要先部署。浏览器记录按设备保存，首次加载需联网 |
-| Android 用户 | 已发布的 APK 或本地测试包 | GitHub 最新发行版和本分支的功能范围可能不同 |
-| iPhone、iPad 原生测试人员 | 项目源码、Mac、Xcode 和测试设备 | [构建、签名和验收单](ios.md)，尚未分发安装包 |
+| 电脑上先看效果的同学 | [单文件离线网页](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-offline.html) | 用电脑浏览器双击打开。内置快照可用，在线辅导关闭 |
+| 想在手机、平板、电脑使用的同学 | [网站部署包](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-web.zip) | 解压后按包内 README 部署。浏览器记录按设备保存，首次加载需联网 |
+| Android 用户 | [公开签名的 APK](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-android.apk) | 1.2.0 公开版可直接更新，开发测试签名不同 |
+| iPhone、iPad 原生测试人员 | [含 Xcode 工程的源码](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-ios-source.zip)、Mac 和测试设备 | [构建、签名和验收单](ios.md)，尚未分发安装包 |
 
 ## 运行网页版
 

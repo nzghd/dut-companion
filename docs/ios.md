@@ -1,5 +1,7 @@
 # 在 Mac 上构建并真机测试
 
+从 [1.3.0 发布页下载含 Xcode 工程的源码](https://github.com/nzghd/dut-companion/releases/download/v1.3.0/dut-companion-ios-source.zip)，解压后进入能看到 `pnpm-workspace.yaml` 的目录。该包包含 `apps/mobile/ios/app.xcodeproj`，版本为 1.3.0，构建号为 5。GitHub 自动生成的 Source code 压缩包不含预生成的 iOS 工程。两种源码都按下文准备依赖，均不含签名、Pods 或可直接安装的 IPA。
+
 大工同行的 Android、iPhone、iPad 和网页版共用 React Native、Expo 与 TypeScript 业务代码。iOS 的复习卡缩放和 PDF 目录导入使用本地 Swift 模块，后者通过 PDFKit 读取文字，遇到扫描页时调用 Vision。请构建本项目自己的客户端，Expo Go 无法验证这两个模块。
 
 ## 当前进度

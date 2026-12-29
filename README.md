@@ -2,30 +2,39 @@
 
 学生维护的非官方校园工具　·　[源码许可 MITNC-1.0](LICENSE)　·　[授权范围](#代码和授权)
 
-**[下载安卓版 APK（约 78 MB）](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-android.apk)**　·　[版本说明与文件校验](https://github.com/nzghd/dut-companion/releases/latest)
+**[下载安卓版 APK](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-android.apk)**　·　[电脑离线版](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-offline.html)　·　[网页版部署包](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-web.zip)　·　[iOS 工程源码](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-ios-source.zip)
 
-Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android.apk`。如果微信没有开始下载，可在右上角选择用系统浏览器打开。iPhone 暂无安装包。
+Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android.apk`。如果微信没有开始下载，可在右上角选择用系统浏览器打开。[1.3.0 发行说明](https://github.com/nzghd/dut-companion/releases/tag/v1.3.0) · [文件校验值](https://github.com/nzghd/dut-companion/releases/download/v1.3.0/SHA256SUMS.txt)
 
-> 首次公开版采用项目专用签名，无法直接覆盖早期内部测试包。卸载旧包会清除本地计划、收藏等记录，请先留存重要内容。
+> **从公开版 1.2.0 升级**　直接打开新版 APK，选择更新即可。遇到签名冲突请先确认原安装包来源。早期内部测试包使用不同签名，卸载会清除该版本的本地记录。iPhone、iPad 提供工程源码，需要 Mac 和 Xcode 编译签名，暂未发布 IPA。
 
 大连理工大学学生维护的非官方校园工具。可以查资料、做练习、按学院目录找比赛，也能把公开通知加入个人计划。无需校园账号即可使用本地功能。登录、报名和缴费在学校或主办方原站完成。项目未接入 i大工的个人课表、成绩或校园卡。
+
+## 1.3.0 有什么新功能
+
+| 查校园通知 | 带自己的资料练习 | 限时自测 |
+| --- | --- | --- |
+| ![校园通知列表](docs/images/v1.3.0/notices.png) | ![练习室入口](docs/images/v1.3.0/practice.png) | ![数据结构限时练习](docs/images/v1.3.0/mock.png) |
+| 在首页点铃铛，搜讲座、放假或实习信息。 | 导入课件、粘贴笔记或拍照，自己选段、回忆和改答。 | 高数和数据结构共 40 道原创题，交卷后可以只换练错题。 |
+
+以上为 1.3.0 公开签名 APK 在 Android 16 模拟器上的实测截图。内置通知是公开信息快照，办理事项请核对原文。练习可离线使用，联网 AI 辅导默认关闭。
 
 ## 手机、平板和电脑
 
 | 使用方式 | 怎样打开 |
 | --- | --- |
-| 浏览器体验 | 在根目录安装依赖后运行 `pnpm web:build`、`pnpm web:preview`，打开[本机网页](http://127.0.0.1:18129/)。部署后的 HTTPS 网址可以在不同设备访问 |
-| 单文件离线体验 | 构建后用电脑浏览器直接打开 `artifacts/cross-platform/大工同行_离线体验.html` |
+| 单文件离线体验 | [下载 HTML](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-offline.html)，在电脑浏览器直接打开。内置资料可离线使用，在线辅导关闭 |
+| 手机、平板和电脑网站 | 解压[部署包](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-web.zip)，在包内执行 `node serve.mjs`，打开[本机预览](http://127.0.0.1:18129/)。多设备访问需要将 `site` 目录部署到 HTTPS 站点 |
 | 学院通知子页 | 单独部署[通知中心](scripts/notices/KIT.md)，可以嵌入已有平台 |
-| iPhone 和 iPad 原生测试 | 在 Mac 安装依赖后运行 `pnpm ios:prepare`、`pnpm ios:open`，用本机 Xcode 进行签名和试装 |
+| iPhone 和 iPad 原生测试 | [下载含 Xcode 工程的源码](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-ios-source.zip)。在 Mac 安装依赖后运行 `pnpm ios:prepare`、`pnpm ios:open`，用 Xcode 签名和试装 |
 
 手机保留底部五栏，宽屏使用侧栏和双栏首页。网页版支持资料检索、计划、校园通知快照和本地 PDF 识别。联网首次加载后，“我的”会显示离线准备状态。网页版不会弹出系统提醒，已保存的计划可导出日历文件。记录保存在使用中的设备和浏览器内，不跨端同步。
 
-[网页部署与验证](docs/cross-platform.md) · [iOS 真机测试清单](docs/ios.md)。本分支尚未部署公网网站或发布 iOS 安装包。顶部下载链接指向已发布的安卓版本。
+[网页部署与验证](docs/cross-platform.md) · [iOS 真机测试清单](docs/ios.md)。本次随包提供网页文件，尚未部署公共网站。
 
 ## 练习室与 AI 辅导
 
-从「资料 → 练习室」进入。下面的新增功能在主分支中，已发布的安卓 1.2.0 安装包仍是早期版本。
+从「资料 → 练习室」进入。可以先做一道内置题，也可以用自己的题目或课程资料开始。
 
 **用自己的资料学**　导入 PDF、PPTX、DOCX、TXT、MD 或图片，也能直接粘贴笔记、选内置资料。勾选几段文字，先遮住原文回忆，再对照改写。拍照识别后可以手动校正题干，直接开始练习。每份文件最多 16 MB，PDF 每次最多读 40 页。
 
@@ -40,7 +49,7 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 
 ## 计划、找比赛和学习进度
 
-本分支包含以下修复。顶部下载链接指向最近的公开发行版。[学生反馈改动和复测方法](docs/student-iteration.md)列出了本轮更新及收录边界。
+[学生反馈改动和复测方法](docs/student-iteration.md)列出了本轮更新及收录边界。
 
 - **计划**　同一天的定时待办按时间先后排列。只设提醒时，首页和日历按提醒当天显示，采用北京时间。若另外填写了个人日期，仍按个人日期安排。提前提醒不改变原定日期。
 - **网页日历**　有日期、尚未设提醒的计划可以选“导出日历 · 含前一晚提醒”，保留全天安排，附加前一天北京时间 19:00 的提醒。该时刻已过时不再显示。需要自行导入日历，核对提醒与系统权限。
@@ -58,11 +67,11 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 
 搜“讲座”可切到“仅标题”。“快截止”看办理截止日，另列的报告看开讲时间。搜“元旦”“寒假”可查看已核实的 2027 年学校安排并定位到日历。搜“自习”“班车”“实习”“调档”可查相应入口。近期列表里搜不到时仍可查校方原站，余座、班车和岗位状态需自行核实。
 
-本分支还提供可嵌入的独立网页。安装依赖后运行 `pnpm notices:build` 和 `node artifacts/notice-center/kit/server.mjs --demo`，在浏览器访问[本机示例](http://127.0.0.1:18861/)。[收录范围、验证方法与更新规则](docs/notices.md) · [子页接入说明](scripts/notices/KIT.md)。上方公开版下载暂未包含此功能。
+校园通知也能作为独立子页嵌入网站。安装源码依赖后运行 `pnpm notices:build` 和 `node artifacts/notice-center/kit/server.mjs --demo`，在浏览器访问[本机示例](http://127.0.0.1:18861/)。[收录范围、验证方法与更新规则](docs/notices.md) · [子页接入说明](scripts/notices/KIT.md)。
 
 ## 校园蓝界面预览
 
-本分支包含新版界面。上方安装包仍指向最近发布的版本，预览这些改动请按下方说明从源码运行。
+以下网页示例使用演示计划和进度，展示五个主页面和常用操作。
 
 ![新版首页、资料、成长指南、日历和我的](docs/images/campus-blue.png)
 
@@ -75,7 +84,7 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 
 图为网页运行截图，使用示例计划和进度。学生首次打开时看到的是自己的本地记录。页头使用项目提供的校园插画，图中的校历、计划和课程由应用渲染。网页预览不投递系统提醒。
 
-## 1.2.0 · 资料库与练习室
+## 资料库与练习室
 
 从底部的 **资料** 进入，也可以直接在首页搜索。
 
@@ -100,7 +109,7 @@ Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android
 
 [数据来源与校务对接](docs/integration.md) · [基础包的 23 个来源](packages/content/SOURCES.md) · [本地存储](docs/storage.md) · [第三方许可](docs/third-party.md)
 
-## 1.1.0 · 按学院目录找比赛
+## 按学院目录找比赛
 
 **首页 → 找比赛 → 按 PDF 找比赛**。可导入本机推免或奖学金竞赛目录，校对比赛名称、级别和证书日期，再看对应赛题、往年通知与原文页码。没有 PDF 也能粘贴名称或直接搜索。详见[用法、规则摘要与验证结果](docs/competitions.md)。
 
