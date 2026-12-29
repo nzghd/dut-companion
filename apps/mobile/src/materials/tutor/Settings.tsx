@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { useApp, useNav } from '../../runtime';
 import {
   Page,
@@ -17,12 +17,18 @@ import {
   useColors,
 } from '../../ui';
 import { providers, type Provider } from './protocol';
-import { tutor, tutorAvailable, useTutor } from './session';
+import { onLeave, tutor, tutorAvailable, useTutor } from './session';
 
 export function TutorSettings() {
+  const nav = useNav();
+  return <TutorSetup onClose={() => nav.goBack()} />;
+}
+
+// A practice opened in a modal can use the same form without navigating away
+// from the unsaved question, or putting its contents into route parameters.
+export function TutorSetup({ onClose }: { onClose: () => void }) {
   const active = useTutor(),
     c = useColors(),
-    nav = useNav(),
     { notify } = useApp();
   const [provider, setProvider] = useState<Provider>(active?.provider || 'deepseek');
   const [base, setBase] = useState(active?.provider === 'custom' ? active.endpoint : '');
@@ -31,17 +37,7 @@ export function TutorSettings() {
     [error, setError] = useState('');
   const style = { borderWidth: 1, borderColor: c.border };
   const custom = provider === 'custom';
-  useEffect(() => {
-    if (Platform.OS === 'web') {
-      const clear = () => setKey('');
-      window.addEventListener('pagehide', clear);
-      return () => window.removeEventListener('pagehide', clear);
-    }
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'background') setKey('');
-    });
-    return () => sub.remove();
-  }, []);
+  useEffect(() => onLeave(() => setKey('')), []);
   function choose(p: Provider) {
     if (p === provider) return;
     setKey('');
@@ -58,7 +54,7 @@ export function TutorSettings() {
       return;
     }
     setKey('');
-    nav.goBack();
+    onClose();
     notify('本次会话已开启。每次发送前需要确认。');
   }
   function disable() {
@@ -70,6 +66,7 @@ export function TutorSettings() {
   return (
     <Page
       title="AI 辅导"
+      onBack={onClose}
       testID="tutor-settings"
       footer={
         tutorAvailable ? (
@@ -177,14 +174,14 @@ export function TutorSettings() {
           <Panel>
             <Txt weight="600">发送前可以逐字检查</Txt>
             <Sub>
-              每次只发送预览里的题目、作答、教学指令与模型参数。密钥用于请求认证。课程文件、个人计划、收藏和校内账号都不会随请求附带。
+              每次只发送预览里的题目、作答、教学指令与模型参数。密钥用于请求认证。自带题的参考解析、历史作答、课程文件和个人资料都不会随请求附带。
             </Sub>
             <Sub>
               建议使用独立、限额、可撤销的密钥。请在服务商处确认计费与数据保留规则。不要输入个人信息或未公开的题目。
             </Sub>
             <Sub>
               {Platform.OS === 'web'
-                ? '仅在你信任的网页和浏览器中填写。关闭或离开网页时清除会话密钥，部分服务不支持浏览器跨域请求。'
+                ? '仅在你信任的网页和浏览器中填写。切到后台、关闭或离开网页时清除会话密钥，部分服务不支持浏览器跨域请求。'
                 : '切到后台或结束应用时会清除会话密钥。'}{' '}
               关闭后仍可离线练习。
             </Sub>

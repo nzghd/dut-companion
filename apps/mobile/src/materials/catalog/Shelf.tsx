@@ -43,6 +43,7 @@ import {
   type StudyFilters,
 } from './index';
 import { useTutor } from '../tutor/session';
+import { ScratchPractice } from '../tutor/ScratchPractice';
 
 export function LibraryLinks() {
   const nav = useNav(),
@@ -175,11 +176,12 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
     >
       {practice && (
         <Stack gap={5}>
-          <Txt weight="600">每个主题一组例题与自测</Txt>
+          <Txt weight="600">先试一步，卡住时再看提示</Txt>
           <Sub>
-            离线可做。
+            每组都有例题和自测，离线可做。
             {tutor ? '已启用 ' + tutor.label + '，发送前会请你确认。' : 'AI 辅导已关闭，可按需开启。'}
           </Sub>
+          <ScratchPractice />
         </Stack>
       )}
       <Stack

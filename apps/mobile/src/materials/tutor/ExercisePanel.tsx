@@ -2,9 +2,8 @@ import ArrowRight from 'lucide-react-native/icons/arrow-right';
 import { SendSheet } from './SendSheet';
 import { workedSolutions } from '../catalog/original';
 import { useSingleColumn } from '../../ui';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Keyboard } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
+import { PracticePad } from './PracticePad';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import { useNav } from '../../runtime';
@@ -18,14 +17,14 @@ import {
   Stack,
   Line,
   Segment,
-  Field,
   Row,
   Tag,
   useColors,
 } from '../../ui';
 import { type Exercise } from '../catalog/subjects';
-import { tutor, useTutor } from './session';
-import { actions, answerLimit, type Action, type Topic, type Preview } from './protocol';
+import { useTutorRequest } from './useTutorRequest';
+import { actions, type Action } from './protocol';
+import { afterFeedback, localVariation, type PracticeTopic, type Draft } from './teaching';
 
 export function ExercisePanel({
   exercise,
@@ -37,95 +36,84 @@ export function ExercisePanel({
   onChangeQuestion: () => void;
 }) {
   const nav = useNav(),
-    c = useColors(),
-    active = useTutor();
-  const [topic, setTopic] = useState<Topic>('例题'),
+    c = useColors();
+  const [topic, setTopic] = useState<PracticeTopic>('例题'),
     [solution, showSolution] = useState(false);
-  const [answers, setAnswers] = useState<Record<Topic, string>>({ 例题: '', 自测: '', 变式: '' });
+  const [answers, setAnswers] = useState<Partial<Record<PracticeTopic, Draft>>>({});
   const [variant, setVariant] = useState(''),
-    [reply, setReply] = useState(''),
-    [error, setError] = useState('');
-  const [preview, setPreview] = useState<Preview>(),
-    [busy, setBusy] = useState(false);
-  const inFlight = useRef<Preview | undefined>(undefined);
-  const draft = answers[topic];
-  const local = topic !== '变式';
-  const question = topic === '例题' ? exercise.question : topic === '自测' ? exercise.check : variant;
-  const answer = topic === '例题' ? exercise.solution : exercise.answer;
+    [reply, setReply] = useState('');
+  const draft = answers[topic] ?? { text: '' };
+  const move = draft.move;
+  const local = topic !== 'AI 新题';
+  const another = localVariation(id);
+  const tabs: PracticeTopic[] = ['例题', '自测'];
+  if (another) tabs.push('变式');
+  if (variant) tabs.push('AI 新题');
+  const question =
+    topic === '例题'
+      ? exercise.question
+      : topic === '自测'
+        ? exercise.check
+        : topic === '变式'
+          ? another!.question
+          : variant;
+  const answer =
+    topic === '例题' ? exercise.solution : topic === '变式' ? another!.solution : exercise.answer;
+  const next = topic === '自测' && another ? '变式' : topic === '自测' ? '例题' : '自测';
   const table = topic === '例题' ? workedSolutions[id] : undefined;
   const narrow = useSingleColumn();
-  const collapse = useCallback(() => {
-    if (inFlight.current) {
-      tutor.cancel(inFlight.current);
-      inFlight.current = undefined;
+  const {
+    active,
+    review: reviewAttempt,
+    reset: collapse,
+    busy,
+    error,
+    confirmation,
+  } = useTutorRequest((record, text) => {
+    if (record.action === '换题练习') {
+      setVariant(text);
+      setTopic('AI 新题');
+      onChangeQuestion();
+      setAnswers((a) => ({ ...a, 'AI 新题': undefined }));
+      showSolution(false);
+    } else {
+      setReply(text);
+      setAnswers((a) => ({ ...a, [topic]: afterFeedback(a[topic] ?? { text: '' }, record.action) }));
     }
-    setBusy(false);
-    setPreview(undefined);
-    setError('');
-  }, []);
-  useFocusEffect(useCallback(() => () => collapse(), [collapse]));
+  });
   useEffect(() => {
-    collapse();
     setReply('');
     setVariant('');
-    setTopic((t) => (t === '变式' ? '例题' : t));
-    setAnswers((a) => ({ ...a, 变式: '' }));
-  }, [active, collapse]);
-  useEffect(
-    () => () => {
-      if (preview) tutor.discard(preview);
-    },
-    [preview],
-  );
-  function changeTopic(t: Topic) {
-    if (topic === t || busy) return;
+    setTopic((t) => (t === 'AI 新题' ? '例题' : t));
+    setAnswers((a) => ({ ...a, 'AI 新题': undefined }));
+  }, [active]);
+  function changeTopic(t: PracticeTopic) {
+    if (topic === t) return;
     collapse();
     setTopic(t);
     onChangeQuestion();
     showSolution(false);
     setReply('');
   }
-  function review(action: Action) {
-    Keyboard.dismiss();
-    setError('');
-    setReply('');
-    const result = tutor.review({ id, topic, action, answer: draft, variation: variant });
-    if (typeof result === 'string') {
-      setError(result);
-      return;
-    }
-    setPreview(result);
+  function updateDraft(value: Draft) {
+    collapse();
+    if (value.text !== draft.text || value.need !== draft.need) setReply('');
+    setAnswers((a) => ({ ...a, [topic]: value }));
   }
-  async function confirm() {
-    if (inFlight.current || !preview) return;
-    const record = preview;
-    inFlight.current = record;
-    setBusy(true);
-    setError('');
-    const result = await tutor.confirm(record);
-    if (inFlight.current !== record) return;
-    inFlight.current = undefined;
-    setBusy(false);
-    setPreview(undefined);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    if (record.action === '换题练习') {
-      setVariant(result.text);
-      setTopic('变式');
-      onChangeQuestion();
-      setAnswers((a) => ({ ...a, 变式: '' }));
-      showSolution(false);
-    } else setReply(result.text);
+  function review(action: Action) {
+    setReply('');
+    reviewAttempt({
+      id,
+      topic: topic === 'AI 新题' ? '变式' : topic,
+      action,
+      answer: draft.text,
+      variation: question,
+      need: draft.need,
+    });
   }
   return (
     <>
-      <Segment
-        items={variant ? (['例题', '自测', '变式'] as const) : (['例题', '自测'] as const)}
-        value={topic}
-        onChange={changeTopic}
-      />
+      <Segment items={tabs} value={topic} onChange={changeTopic} />
       <Panel>
         {topic === '自测' && (
           <Stack gap={5}>
@@ -135,22 +123,48 @@ export function ExercisePanel({
           </Stack>
         )}
 
-        <Row>
-          <Tag>{local ? topic : 'AI 变式 · 请自行核验'}</Tag>
-        </Row>
+        {!local && (
+          <Sub warn>
+            AI 变式 · {active?.model}。请核验条件是否齐全、能否独立求解。此题没有本地标准答案。
+          </Sub>
+        )}
         <Txt size={16} selectable>
           {question}
         </Txt>
+        <Line />
+        <PracticePad
+          key={topic}
+          draft={draft}
+          busy={busy}
+          onChange={(value) => {
+            if (value.review) showSolution(false);
+            updateDraft(value);
+          }}
+          task={
+            topic === 'AI 新题' ? { problem: { question, unverified: true }, topic } : { id, topic }
+          }
+          reference={local ? answer : undefined}
+        />
         {local && (
           <>
             <Line />
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Txt weight="700">答案要点</Txt>
+            <Row wrap style={{ justifyContent: 'space-between' }}>
               <Button
-                label={solution ? '收起解析' : topic === '例题' ? '查看例题解析' : '核对自测答案'}
+                label={
+                  solution
+                    ? '收起解析'
+                    : topic === '例题'
+                      ? '查看例题解析'
+                      : topic === '自测'
+                        ? '核对自测答案'
+                        : '查看变式解析'
+                }
                 kind="link"
                 icon={solution ? ChevronUp : ChevronDown}
-                onPress={() => showSolution(!solution)}
+                onPress={() => {
+                  if (!solution) updateDraft({ ...draft, review: undefined, sawHelp: true });
+                  showSolution(!solution);
+                }}
               />
             </Row>
             {solution && (
@@ -193,36 +207,19 @@ export function ExercisePanel({
                     <Txt selectable>{answer}</Txt>
                   </>
                 )}
-                {topic === '例题' && (
-                  <Button
-                    label="继续做自测"
-                    kind="soft"
-                    icon={ArrowRight}
-                    onPress={() => changeTopic('自测')}
-                  />
-                )}
               </Stack>
             )}
           </>
         )}
-      </Panel>
-      <Panel>
-        <Field
-          label="我的作答"
-          placeholder="写下你的步骤，也可以先在纸上算"
-          multiline
-          value={draft}
-          maxLength={answerLimit}
-          style={{ minHeight: 88, textAlignVertical: 'top', backgroundColor: c.bg }}
-          onChangeText={(value) => {
-            collapse();
-            setAnswers((a) => ({ ...a, [topic]: value }));
-            setReply('');
-          }}
-          editable={!busy}
-          autoComplete="off"
-        />
-        <Sub>作答仅在本页保留，离开练习后清除。</Sub>
+        <Row wrap style={{ justifyContent: 'space-between' }}>
+          <Button label="跳过本题" kind="link" onPress={() => nav.goBack()} />
+          <Button
+            label={next === '变式' ? '做一道变式' : next === '例题' ? '回看例题' : '继续做自测'}
+            kind={move?.status === 'complete' ? 'primary' : 'soft'}
+            icon={narrow ? undefined : ArrowRight}
+            onPress={() => changeTopic(next)}
+          />
+        </Row>
       </Panel>
       <Section
         title="AI 辅导"
@@ -242,19 +239,12 @@ export function ExercisePanel({
               <Tag>{active.label}</Tag>
               <Sub>{active.model}</Sub>
             </Row>
-            {preview && preview.target === active ? (
-              <SendSheet
-                preview={preview}
-                busy={busy}
-                onCancel={() => {
-                  collapse();
-                  if (busy) setError('已停止等待，请在服务商核对用量。');
-                }}
-                onConfirm={() => void confirm()}
-              />
+            {confirmation ? (
+              <SendSheet {...confirmation} />
             ) : (
               <>
-                <Sub>每次先预览，再由你决定是否发送。本次不会附带之前的对话或本地答案。</Sub>
+                <Sub>每次先预览。原作答、预测、改答理由和本地解析都不会附带。</Sub>
+                {draft.need && <Sub>提示和检查会按你选的「{draft.need}」来提问。</Sub>}
                 <Row wrap gap={6}>
                   {actions.map((action) => (
                     <Button key={action} kind="soft" label={action} onPress={() => review(action)} />
@@ -266,9 +256,9 @@ export function ExercisePanel({
             {!!reply && (
               <Stack>
                 <Line />
-                <Txt weight="600">AI 反馈</Txt>
+                <Txt weight="600">AI 反馈 · {active.model}</Txt>
                 <Txt selectable>{reply}</Txt>
-                <Sub>AI 可能出错，请对照原理、例题解析或教材核对。</Sub>
+                <Sub>模型生成，非校方答案。请对照题干条件、演算和教材核验。</Sub>
               </Stack>
             )}
           </Panel>

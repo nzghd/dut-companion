@@ -33,6 +33,66 @@ const make = (post: Post, timeout?: number) => {
 };
 const hello = (text = '测试反馈') => Response.json({ choices: [{ message: { content: text } }] });
 
+test('tutor: only the newest preview survives edits, topic changes and cancellations', async () => {
+  let calls = 0;
+  const client = make(async () => {
+    calls++;
+    return hello();
+  });
+  const before = passed(client.review(work));
+  const edited = passed(client.review({ ...work, answer: '只写一步' }));
+  const switched = passed(client.review({ ...work, topic: '自测' }));
+  client.cancel(switched);
+  const replaced = passed(client.review(work));
+  assert.equal(typeof client.review({ ...work, answer: '' }), 'string');
+  for (const preview of [before, edited, switched, replaced])
+    assert(!(await client.confirm(preview)).ok);
+  assert.equal(calls, 0);
+});
+
+test('tutor: a non-cooperative transport cannot deliver late text or block another request', async () => {
+  for (const mode of ['timeout', 'disable', 'cancel']) {
+    let deliver!: (response: Response) => void;
+    let count = 0;
+    const client = make(
+      async () =>
+        ++count === 1
+          ? new Promise<Response>((r) => {
+              deliver = r;
+            })
+          : hello('本题回复'),
+      40,
+    );
+    const review = passed(client.review(work));
+    const request = client.confirm(review);
+    if (mode === 'disable') client.disable();
+    if (mode === 'cancel') client.cancel(review);
+    const result = await request;
+    assert(!result.ok && result.error.includes(mode === 'timeout' ? '超时' : '取消'));
+    assert.equal(count, 1);
+    if (mode === 'disable') client.enable(sample);
+    const newer = client.confirm(passed(client.review({ ...work, topic: '自测' })));
+    deliver(hello('旧题回复'));
+    assert.deepEqual(await newer, { ok: true, text: '本题回复' });
+    assert.equal(count, 2);
+  }
+});
+
+test('tutor: untrusted variations, hidden text, truncated responses and empty answers', async () => {
+  const client = make(async () =>
+    Response.json({ choices: [{ finish_reason: 'length', message: { content: '条件未写完' } }] }),
+  );
+  for (const variation of ['学号123456789', '看这里\u202e文字', '密钥:abcd1234']) {
+    assert.equal(typeof client.review({ ...work, topic: '变式', variation }), 'string');
+    assert.equal(typeof client.review({ ...work, answer: variation }), 'string');
+  }
+  const change = passed(client.review({ ...work, action: '换题练习', answer: '' }));
+  assert.match(change.instruction, /自行验算/);
+  assert(!(await client.confirm(change)).ok);
+  const check = passed(client.review(work));
+  assert.match(check.instruction, /第一处.*信息不足.*只问一个/);
+});
+
 test('tutor: disabled on startup, no implicit calls, key absent from public snapshots and confirmations', async () => {
   const calls: { url: string; init: RequestInit }[] = [];
   const user = createTutor(async (url, init) => {
