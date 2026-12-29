@@ -35,6 +35,7 @@ import {
   reminderFields,
   reminderLabel,
   parseReminder,
+  taskDay,
 } from '../schedule';
 
 type EditorProps = NativeStackScreenProps<Routes, 'Editor'>;
@@ -68,6 +69,7 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   const narrow = useSingleColumn();
   const compact = useWindowDimensions().height <= 760;
   const origin = task?.origin || route.params.origin;
+  const savedDay = task && taskDay(task);
   const info = task && taskNotice(task, seed, state.profile, today);
   const validOrigin = origin && entryTitle(seed, origin) && !info?.missing;
   const original = task?.originalSourceDate ?? task?.sourceDate;
@@ -185,8 +187,8 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
       {task && (
         <Panel>
           <Row wrap>
-            <Tag kind={task.done ? 'accent' : task.date && task.date < today ? 'warn' : 'blue'}>
-              {task.done ? '已完成' : task.date && task.date < today ? '已逾期' : '待办'}
+            <Tag kind={task.done ? 'accent' : savedDay && savedDay < today ? 'warn' : 'blue'}>
+              {task.done ? '已完成' : savedDay && savedDay < today ? '已逾期' : '待办'}
             </Tag>
             <Txt weight="600">个人进度</Txt>
           </Row>
@@ -346,6 +348,8 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
           <Txt tone="muted" size={13}>
             {calendarAt(seed, date).label}，仅调整个人安排。
           </Txt>
+        ) : !date && alarm && isDate(reminderDate) ? (
+          <Sub>未填个人日期，日历会按提醒日期 {reminderDate} 显示。</Sub>
         ) : null}
       </Panel>
       <Panel

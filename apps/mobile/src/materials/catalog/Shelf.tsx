@@ -31,7 +31,7 @@ import {
 } from '../../ui';
 import { Entries } from '../../screens/common';
 import {
-  findMaterials,
+  searchMaterials,
   studyKey,
   subjects,
   subjectIds,
@@ -114,7 +114,7 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
     softwareOnly,
     savedOnly,
   };
-  const list = findMaterials(params, state.favorites);
+  const { items: list, hint } = searchMaterials(params, state.favorites);
   const active = [
     subject && subjects[subject].title,
     category !== '全部' && category,
@@ -291,6 +291,7 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
           <Button label={'查看 ' + list.length + ' 条资料'} onPress={() => setFilters(false)} />
         </Panel>
       )}
+      {hint && !filters && <Sub>{hint}</Sub>}
       {!filters && !!active && !practice && (
         <Row style={{ justifyContent: 'space-between' }} wrap>
           <Txt weight="600" size={15} tone="accent">

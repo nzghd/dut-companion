@@ -43,7 +43,9 @@ import {
   useColors,
   useSingleColumn,
 } from '../ui';
-import { Entries, sortTasks, PlanRow } from './common';
+import { Entries, PlanRow } from './common';
+import { introGuides, resumeStep } from '../guideProgress';
+import { homePlans, pendingDays, plansOn } from '../schedule';
 
 const labels = { course: '课程资料', guide: '成长指南', source: '通知与入口' };
 export function Results({ query, reset }: { query: string; reset: () => void }) {
@@ -63,11 +65,13 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       return s.historicalExample || (ds.length > 0 && ds.every((d) => d.deadlineDate < today));
     return ds.some((d) => applicability(s, state.profile, today, d).eligible);
   });
-  const study = useMemo(() => {
-    if (!query.trim() || !['全部', '已收藏'].includes(filter)) return [];
-    const { findMaterials, studyKey } =
+  const { study, studyHint } = useMemo(() => {
+    if (!query.trim() || !['全部', '已收藏'].includes(filter))
+      return { study: [], studyHint: undefined };
+    const { searchMaterials, studyKey } =
       require('../materials/catalog') as typeof import('../materials/catalog');
-    return findMaterials({ query, savedOnly: filter === '已收藏' }, state.favorites).map(studyKey);
+    const { items, hint } = searchMaterials({ query, savedOnly: filter === '已收藏' }, state.favorites);
+    return { study: items.map(studyKey), studyHint: hint };
   }, [query, filter, state.favorites]);
   const races = useMemo(() => {
     if (!query.trim() || filter === '可加入计划' || filter === '历史通知') return [];
@@ -145,6 +149,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           action="查看全部"
           onPress={() => nav.push('StudyLibrary', { query, savedOnly: filter === '已收藏' })}
         >
+          {studyHint && <Sub>{studyHint}</Sub>}
           <Entries entries={study.slice(0, 3)} query={query} />
         </Section>
       )}
@@ -199,10 +204,8 @@ export function Home() {
   const term = calendarAt(seed, today);
   const campus = profile.campus === 'unknown' ? '选择校区' : seed.campusLabels[profile.campus] + '校区';
   const [year, m, d] = today.split('-');
-  const next = tasks
-    .filter((t) => !t.done && t.date && t.date >= today && t.date <= addDays(today, 7))
-    .sort(sortTasks);
-  const pending = tasks.filter((t) => !t.done && (!t.date || t.date < today)).sort(sortTasks);
+  const { next, pending } = useMemo(() => homePlans(tasks, today), [tasks, today]);
+  const marked = useMemo(() => pendingDays(tasks), [tasks]);
   const due = useMemo(() => nextAction(seed, profile, today, tasks), [seed, profile, today, tasks]);
   const quick = [
     ['校园门户', 'source:portal', Landmark],
@@ -212,11 +215,12 @@ export function Home() {
   ] as const;
   const active =
     weekOpen && selection && selection >= today && selection <= addDays(today, 6) ? selection : null;
-  const selected = active ? tasks.filter((t) => t.date === active).sort(sortTasks) : next.slice(0, 4);
+  const selected = active ? plansOn(tasks, active) : next.slice(0, 4);
   const dayName = (date: string) => Number(date.slice(5, 7)) + ' 月 ' + Number(date.slice(8)) + ' 日';
   const lastGuide = recent.find((k) => k.startsWith('guide:'));
   const guide = seed.guides.find((g) => g.id === lastGuide?.slice(6));
   const guideCount = guide?.steps.filter((step) => state.steps.includes(step.id)).length || 0;
+  const suggested = recent.length ? [] : introGuides(seed, profile.cohort, today);
   const source = due && seed.sources.find((s) => s.id === due.sourceId);
   const singleColumn = useSingleColumn();
   const campusButton = (
@@ -371,7 +375,7 @@ export function Home() {
                     {Array.from({ length: 7 }, (_, i) => {
                       const date = addDays(today, i);
                       const isSelected = date === (active || today);
-                      const has = tasks.some((t) => t.date === date && !t.done);
+                      const has = marked.has(date);
                       const dot = seed.deadlines.some(
                         (d) =>
                           d.deadlineDate === date &&
@@ -509,10 +513,10 @@ export function Home() {
               </Row>
             </Panel>
             {!active && next.length > 4 && <Sub>另有 {next.length - 4} 项，去日历查看完整安排。</Sub>}
-            {pending.length > 0 && (
+            {pending > 0 && (
               <Button
                 kind="link"
-                label={'查看 ' + pending.length + ' 项逾期或未定日期的计划'}
+                label={'查看 ' + pending + ' 项逾期或未定日期的计划'}
                 onPress={() => nav.navigate('Tabs', { screen: 'Calendar', params: { showAll: true } })}
               />
             )}
@@ -587,38 +591,56 @@ export function Home() {
                 <Item
                   icon={Compass}
                   title={guide.title}
+                  testID="resume-guide"
                   description={
                     '已完成 ' +
                     guideCount +
                     ' / ' +
                     guide.steps.length +
                     ' · ' +
-                    guide.steps.find((t) => !state.steps.includes(t.id))?.task
+                    resumeStep(guide, state).task
                   }
                   onPress={() => nav.push('Entry', { entry: 'guide:' + guide.id })}
                 />
               </Panel>
             </Section>
           )}
-          {recent.length === 0 && (
-            <Section title="初来大工">
-              <Panel flat>
-                <Item
-                  icon={Compass}
-                  title="入学前后，先办好三件事"
-                  description="报到、校园网与常用入口"
-                  onPress={() => nav.push('Entry', { entry: 'guide:start' })}
-                />
-                <Line inset={52} />
-                <Item
-                  icon={BookOpen}
-                  title="线性代数"
-                  description="原创复习卡与两份资料目录"
-                  onPress={() => nav.push('Entry', { entry: 'course:linear' })}
-                />
-              </Panel>
-            </Section>
-          )}
+          {recent.length === 0 &&
+            (suggested.length ? (
+              <Section title="推荐指南">
+                <Panel flat>
+                  {suggested.map((item, i) => (
+                    <React.Fragment key={item.id}>
+                      {!!i && <Line inset={52} />}
+                      <Item
+                        icon={i ? BookOpen : Compass}
+                        title={item.title}
+                        description={resumeStep(item, state).task}
+                        onPress={() => nav.push('Entry', { entry: 'guide:' + item.id })}
+                      />
+                    </React.Fragment>
+                  ))}
+                </Panel>
+              </Section>
+            ) : (
+              <Section title="初来大工">
+                <Panel flat>
+                  <Item
+                    icon={Compass}
+                    title="入学前后，先办好三件事"
+                    description="报到、校园网与常用入口"
+                    onPress={() => nav.push('Entry', { entry: 'guide:start' })}
+                  />
+                  <Line inset={52} />
+                  <Item
+                    icon={BookOpen}
+                    title="线性代数"
+                    description="原创复习卡与两份资料目录"
+                    onPress={() => nav.push('Entry', { entry: 'course:linear' })}
+                  />
+                </Panel>
+              </Section>
+            ))}
           <Tap
             label="全部服务"
             onPress={() => nav.push('Services')}

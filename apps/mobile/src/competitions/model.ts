@@ -75,6 +75,22 @@ export const compact = (value: string) =>
     .normalize('NFKC')
     .toLowerCase()
     .replace(/[\s，,、.“”‘’（()）【】·—–_\-\/|｜:：]/g, '');
+// Keep field and Latin word boundaries. Compact matching still handles mixed Chinese,
+// digits and punctuation (for example 华为ICT and CAD2BIM).
+export function contestText(fields: readonly (string | undefined)[]) {
+  const values = fields.filter((v): v is string => !!v);
+  const words = new Set(
+    values
+      .join(' ')
+      .normalize('NFKC')
+      .toLowerCase()
+      .match(/[a-z]+/g),
+  );
+  const labels = values.map(compact);
+  return (term: string) =>
+    /^[a-z]{2,5}$/.test(term) ? words.has(term) : labels.some((s) => s.includes(term));
+}
+
 export const purposes: Purpose[] = ['推免', '奖学金', '校级建议', '其他'];
 export const MAX_PDF = 16 * 1024 * 1024;
 export const MAX_LISTS = 8;

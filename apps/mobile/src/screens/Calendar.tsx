@@ -31,8 +31,16 @@ import {
   useColors,
   Field,
 } from '../ui';
-import { sortTasks, Plans, Entries } from './common';
-import { reminderLabel, monthCells, shiftMonth, calendarDateValue, shortDay } from '../schedule';
+import { Plans, Entries } from './common';
+import {
+  pendingDays,
+  plansOn,
+  reminderLabel,
+  monthCells,
+  shiftMonth,
+  calendarDateValue,
+  shortDay,
+} from '../schedule';
 
 function DateControl({
   label,
@@ -82,6 +90,7 @@ export function MonthGrid({
   const { seed, state, today } = useApp();
   const c = useColors();
   const cells = monthCells(date);
+  const marked = plain ? null : pendingDays(state.tasks);
   return (
     <Panel flat>
       <DateControl label="个月" value={date} onChange={select} />
@@ -98,7 +107,7 @@ export function MonthGrid({
         <Row key={r} gap={0}>
           {cells.slice(r * 7, r * 7 + 7).map((day, i) => {
             if (!day) return <View key={i} style={{ flex: 1 }} />;
-            const own = !plain && state.tasks.some((t) => t.date === day && !t.done);
+            const own = marked?.has(day);
             const published = !plain && seed.deadlines.some((d) => d.deadlineDate === day);
             const active = date === day;
             const boundary =
@@ -291,7 +300,7 @@ export function Calendar() {
   }, [route.params]);
   const all = mode === '全部';
   const current = all ? today : date;
-  const tasks = state.tasks.filter((t) => all || t.date === date).sort(sortTasks);
+  const tasks = plansOn(state.tasks, all ? undefined : date);
   const deadlines = seed.deadlines
     .filter((d) => (all ? d.deadlineDate >= today : d.deadlineDate === date))
     .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
@@ -406,7 +415,6 @@ export function Calendar() {
                   .filter(
                     (t) =>
                       !t.done &&
-                      t.date &&
                       t.remindAt !== null &&
                       ['denied', 'failed', 'unavailable'].includes(t.reminderStatus),
                   )

@@ -1,6 +1,6 @@
 import { daysBetween, isDate } from '@dut/domain';
 import snapshot from './catalogue.json';
-import { compact, type Contest, type ContestPreferences, type Rule } from './model';
+import { compact, contestText, type Contest, type ContestPreferences, type Rule } from './model';
 export const updated = snapshot.updated;
 export const all: Contest[] = snapshot.items as unknown as Contest[];
 const byID = new Map(all.map((x) => [x.id, x]));
@@ -93,23 +93,21 @@ export function filterContest(c: Contest, active: Filter[], today: string, favor
 export const CANONICAL_AI = '全球校园人工智能算法精英大赛';
 export const CANONICAL_MCM = '国际大学生数学建模竞赛';
 function searchKey(c: Contest) {
-  return compact(
-    [
-      c.title,
-      c.id,
-      c.org,
-      c.category,
-      ...(c.tags || []),
-      c.city,
-      c.region,
-      c.mode,
-      c.job?.note,
-      c.deadline,
-      c.compute === 'provided' ? '提供算力' : c.compute === 'low' ? '轻量 低算力' : '自备算力',
-      c.beginner ? '入门 新手友好' : '',
-      cash(c) ? '奖金' : '',
-    ].join(' '),
-  );
+  return contestText([
+    c.title,
+    c.id,
+    c.org,
+    c.category,
+    ...(c.tags || []),
+    c.city,
+    c.region,
+    c.mode,
+    c.job?.note,
+    c.deadline,
+    c.compute === 'provided' ? '提供算力' : c.compute === 'low' ? '轻量 低算力' : '自备算力',
+    c.beginner ? '入门 新手友好' : '',
+    cash(c) ? '奖金' : '',
+  ]);
 }
 const index = new Map(all.map((c) => [c.id, searchKey(c)]));
 export function keywords(q: string) {
@@ -124,7 +122,7 @@ export function keywords(q: string) {
 }
 export function matchesContest(c: Contest, q: string) {
   const text = index.get(c.id) ?? searchKey(c);
-  return keywords(q).every((word) => text.includes(word));
+  return keywords(q).every(text);
 }
 export function quota(c: Contest, today: string) {
   if (c.checked !== today || !c.board?.rank || c.slots == null || phase(c, today) !== '报名候选')

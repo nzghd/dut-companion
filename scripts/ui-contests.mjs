@@ -20,6 +20,13 @@ page.setDefaultTimeout(12000);
 const field = (label) => page.getByLabel(label, { exact: true }).filter({ visible: true }).first();
 const fill = (label, value) => field(label).fill(value);
 
+async function checkCampusOnly() {
+  await see('美赛大工报名通知');
+  await see('已匹配校方通知，暂无其他赛题');
+  assert.equal(await page.locator('[data-testid^="race-"]:visible').count(), 0);
+  assert.equal(await page.getByText('未找到匹配的赛题').count(), 0);
+}
+
 async function pick(buffer) {
   const event = page.waitForEvent('filechooser');
   await click('选择 PDF');
@@ -99,8 +106,7 @@ try {
   await click('推免');
   await fill('目录名称', '示例 A');
   await click('保存并找比赛');
-  await see('美赛大工报名通知');
-  await see('赛事库 · 0');
+  await checkCampusOnly();
   await click('管理我的竞赛目录');
   const saved = (await state()).competitions;
   await pick(Buffer.from(await pdf.save()));
@@ -108,7 +114,7 @@ try {
   await click('推免');
   await fill('目录名称', '示例 A');
   await click('保存并找比赛');
-  await see('赛事库 · 0');
+  await checkCampusOnly();
   assert.deepEqual((await state()).competitions, saved);
   await click('管理我的竞赛目录');
   await pick(Buffer.from('invalid'));
@@ -166,7 +172,7 @@ try {
   await click('管理我的竞赛目录');
   await click('使用目录');
   await see('示例 A');
-  await see('赛事库 · 0');
+  await checkCampusOnly();
   await click('报名候选');
   await see('美赛大工报名通知');
   await click('7 天内截止');
