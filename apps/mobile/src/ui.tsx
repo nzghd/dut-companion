@@ -7,6 +7,7 @@ import {
   TextInput,
   Platform,
   StyleSheet,
+  Keyboard,
   KeyboardAvoidingView,
   type StyleProp,
   type ViewStyle,
@@ -95,6 +96,23 @@ export function useSingleColumn() {
   const { width, fontScale } = useWindowDimensions();
   return width / (Platform.OS === 'web' ? scaled(1) : fontScale) < 350;
 }
+
+// Native edge-to-edge windows may stay full-height while the keyboard covers the content.
+// On web, useWindowDimensions already follows the visual viewport.
+function subscribeKeyboard(refresh: () => void) {
+  if (Platform.OS === 'web') return () => {};
+  const shown = Keyboard.addListener('keyboardDidShow', refresh);
+  const hidden = Keyboard.addListener('keyboardDidHide', refresh);
+  return () => {
+    shown.remove();
+    hidden.remove();
+  };
+}
+const keyboardTop = () => (Platform.OS === 'web' ? null : (Keyboard.metrics()?.screenY ?? null));
+export function useKeyboardTop() {
+  return React.useSyncExternalStore(subscribeKeyboard, keyboardTop, () => null);
+}
+
 // Keep short landscape phones on the familiar bottom bar. A larger font
 // should have more room, not fight a second column or a fixed sidebar.
 export function useWorkspaceLayout() {

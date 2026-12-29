@@ -132,6 +132,23 @@ for (const name of requested.length ? requested : Object.keys(profiles)) {
       await id(key).waitFor();
     }
     if (name === 'chromium') {
+      // The software keyboard can occlude the layout without resizing the window.
+      await home('复试');
+      await page.evaluate(() => {
+        Object.defineProperty(visualViewport, 'height', { configurable: true, value: 400 });
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      try {
+        await id('campus').waitFor({ state: 'hidden', timeout: 2000 });
+        const match = await id('link-guide:exam').boundingBox();
+        assert.ok(match && match.y + match.height <= 400);
+        assert.ok(await field('全局搜索').evaluate((el) => el === document.activeElement));
+      } finally {
+        await page.evaluate(() => {
+          delete visualViewport.height;
+          visualViewport.dispatchEvent(new Event('resize'));
+        });
+      }
       await click('清空搜索');
       await page.setViewportSize({ width: 320, height: 568 });
       await checkFirst('美赛', 'link-source:mcm27');
@@ -140,6 +157,12 @@ for (const name of requested.length ? requested : Object.keys(profiles)) {
       await id('campus').waitFor();
       await page.setViewportSize({ width, height });
     }
+    await home('推免');
+    await id('recommendation-scope').waitFor();
+    assert.equal(await page.getByTestId('link-source:recommend23').count(), 0);
+    const scope = await id('recommendation-scope').boundingBox();
+    const admission = await id('link-source:receive27').boundingBox();
+    assert.ok(scope && admission && scope.y < admission.y, '接收预报名不应抢在本院推荐提示前面');
     await home('招聘');
     await tap('results-notices');
     await id('notice-result-0').waitFor();

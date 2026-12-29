@@ -49,6 +49,7 @@ import {
   Tap,
   Txt,
   useColors,
+  useKeyboardTop,
   useSingleColumn,
   useWorkspaceLayout,
 } from '../ui';
@@ -57,6 +58,7 @@ import { introGuides, resumeStep } from '../guideProgress';
 import { homePlans, pendingDays, plansOn } from '../schedule';
 
 const labels = { course: '课程资料', guide: '成长指南', source: '通知与入口' };
+
 export function Results({ query, reset }: { query: string; reset: () => void }) {
   const { seed, state, today } = useApp();
   const nav = useNav();
@@ -125,7 +127,18 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   const mock = mocks.length > 0;
   const resultCount = shown.length + races.length + campusRaces.length + study.length + notices.length;
   // Keep the first filtered hit above tall suggestions without counting or paging it twice.
-  const first = holiday || recommend || intent || mock || notices.length ? shown[0] : undefined;
+  const candidate = shown[0];
+  const source =
+    recommend && candidate?.type === 'source'
+      ? seed.sources.find((s) => s.id === candidate.id)
+      : undefined;
+  // Receiving-school notices and another cohort's rules must not preempt local guidance.
+  const guidanceFirst =
+    source && (!source.facultyScope || (source.cohort && source.cohort !== recommend?.cohort));
+  const first =
+    !guidanceFirst && (holiday || recommend || intent || mock || notices.length)
+      ? candidate
+      : undefined;
   const groups = new Map<SearchHit['type'], string[]>();
   const reasons = new Map<string, string>();
   for (const h of shown.slice(0, limit)) {
@@ -233,6 +246,8 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
 export function Home() {
   const { split } = useWorkspaceLayout();
   const { height, fontScale } = useWindowDimensions();
+  const keyboardTop = useKeyboardTop();
+  const readableHeight = Math.min(height, keyboardTop ?? height) / Math.max(1, fontScale);
   const { seed, state, today, warning } = useApp();
   const c = useColors();
   const nav = useNav();
@@ -337,7 +352,7 @@ export function Home() {
       banner={
         <CampusHeader
           scene="home"
-          compact={!!query.trim() && height / Math.max(1, fontScale) < 620}
+          compact={!!query.trim() && readableHeight < 620}
           title="大工同行"
           action={
             <Tap
