@@ -241,5 +241,5 @@ async function run([engine, label, width, height], i) {
     fs.writeFileSync(out + 'web.json', JSON.stringify(results, null, 2) + '\n');
   }
 }
-for (let i = 0; i < cases.length; i += 2)
-  await Promise.all(cases.slice(i, i + 2).map((v, j) => run(v, i + j)));
+// Keep local cross-browser checks within a single browser process group.
+for (const [index, profile] of cases.entries()) await run(profile, index);

@@ -32,6 +32,8 @@ import { Home } from './screens/Home';
 // out of the first render. Metro still puts all required modules in the offline bundle.
 const entries = (): typeof import('./screens/Entries') => require('./screens/Entries');
 const screens = {
+  TimedMock: () =>
+    (require('./materials/mock/MockPage') as typeof import('./materials/mock/MockPage')).MockPage,
   StudyLibrary: () =>
     (require('./materials/catalog/Shelf') as typeof import('./materials/catalog/Shelf')).StudyLibrary,
   TutorSettings: () =>
@@ -39,6 +41,8 @@ const screens = {
       .TutorSettings,
   Competitions: () =>
     (require('./competitions/Browse') as typeof import('./competitions/Browse')).Browse,
+  ContestFilters: () =>
+    (require('./competitions/Browse') as typeof import('./competitions/Browse')).ContestFilters,
   CampusRaces: () =>
     (require('./competitions/CampusRaces') as typeof import('./competitions/CampusRaces')).CampusRaces,
   Policies: () =>
@@ -332,8 +336,10 @@ function Screens() {
               <Root.Screen name="Correct" getComponent={screens.Correct} />
               <Root.Screen name="Privacy" getComponent={screens.Privacy} />
               <Root.Screen name="StudyLibrary" getComponent={screens.StudyLibrary} />
+              <Root.Screen name="TimedMock" getComponent={screens.TimedMock} />
               <Root.Screen name="TutorSettings" getComponent={screens.TutorSettings} />
               <Root.Screen name="Competitions" getComponent={screens.Competitions} />
+              <Root.Screen name="ContestFilters" getComponent={screens.ContestFilters} />
               <Root.Screen name="CampusRaces" getComponent={screens.CampusRaces} />
               <Root.Screen name="Policies" getComponent={screens.Policies} />
               <Root.Screen name="Licenses" getComponent={screens.Licenses} />

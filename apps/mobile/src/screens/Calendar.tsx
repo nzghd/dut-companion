@@ -1,8 +1,10 @@
 import { CampusHeader } from '../CampusHeader';
 import { mondayIndex } from '@dut/domain';
 import { Glyph, useSingleColumn } from '../ui';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, type ScrollView } from 'react-native';
+import { StudentDates } from '../campus/StudentDates';
+import { holidayDay, winter } from '../campus/dates';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import ChevronLeft from 'lucide-react-native/icons/chevron-left';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
@@ -112,7 +114,8 @@ export function MonthGrid({
             const active = date === day;
             const boundary =
               !plain &&
-              (seed.calendar.breaks.some((b) => b.from === day) ||
+              (Object.values(winter).some((d) => d === day) ||
+                seed.calendar.breaks.some((b) => b.from === day) ||
                 seed.calendar.windows.some((t) => t.week1Monday === day));
             const labels = [
               day,
@@ -287,7 +290,9 @@ export function Calendar() {
   const [go, setGo] = useState(false);
   const [input, setInput] = useState('');
   const date = selection || today;
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
     if (route.params?.day && isDate(route.params.day)) {
       setSelection(route.params.day);
       setMode('单日');
@@ -307,10 +312,12 @@ export function Calendar() {
   const ids = Array.from(new Set(deadlines.map((d) => d.sourceId)));
   const termStart = seed.calendar.windows.find((t) => t.week1Monday === current);
   const pause = seed.calendar.breaks.find((t) => t.from === current);
+  const holiday = holidayDay(current);
   return (
     <Page
       root
       testID="calendar-scroll"
+      scrollRef={scrollRef}
       banner={
         <CampusHeader
           scene="calendar"
@@ -388,6 +395,7 @@ export function Calendar() {
           )}
         </Stack>
       )}
+      {holiday && <StudentDates focus={holiday} view="calendar" />}
       <Academic date={current} />
       {termStart ? (
         <Message>{termStart.week1Monday} 为该学期第 1 周的周一，个人安排请按自己的课表核对。</Message>

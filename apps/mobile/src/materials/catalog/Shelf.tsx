@@ -9,6 +9,8 @@ import GraduationCap from 'lucide-react-native/icons/graduation-cap';
 import Pencil from 'lucide-react-native/icons/pencil';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import { useApp, useNav, type Routes } from '../../runtime';
+import { MockEntry } from '../mock/MockEntry';
+import { mockCourses } from '../mock/courses';
 import {
   useListQuery,
   Page,
@@ -116,6 +118,8 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
     savedOnly,
   };
   const { items: list, hint } = searchMaterials(params, state.favorites);
+  const mocks = mockCourses(params, practice);
+  const mock = mocks.length > 0;
   const active = [
     subject && subjects[subject].title,
     category !== '全部' && category,
@@ -295,6 +299,7 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
         </Panel>
       )}
       {hint && !filters && <Sub>{hint}</Sub>}
+      {!filters && mocks.map((course) => <MockEntry key={course} course={course} />)}
       {!filters && !!active && !practice && (
         <Row style={{ justifyContent: 'space-between' }} wrap>
           <Txt weight="600" size={15} tone="accent">
@@ -306,8 +311,9 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
       {!practice && (
         <Row wrap gap={5} style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <Txt size={14} tone="muted">
-            {browse ? counts.size + ' 个主题 · ' : ''}
-            {list.length} 条资料
+            {mock && !list.length
+              ? mocks.length + ' 套原创限时练习'
+              : (browse ? counts.size + ' 个主题 · ' : '') + list.length + ' 条资料'}
           </Txt>
           <Row gap={2} style={{ borderRadius: 12, backgroundColor: c.field, paddingHorizontal: 3 }}>
             {(
@@ -408,7 +414,7 @@ export function StudyLibrary({ route }: NativeStackScreenProps<Routes, 'StudyLib
               : '校方链接来自大工网站，社区资料由学生整理，开放课程由原平台提供。外部附件按原站规则访问。'}
           </Sub>
         </>
-      ) : (
+      ) : mock ? null : (
         <Panel>
           <Txt weight="600">{savedOnly ? '没有符合条件的收藏' : '没有匹配的资料'}</Txt>
           <Sub>

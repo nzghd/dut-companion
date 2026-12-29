@@ -173,10 +173,29 @@ export function sortRows(rows: Contest[], sort: Order, today: string, pref: Cont
     );
   });
 }
+// Eligibility is specific to a season. Never carry the note into a re-listed event.
+export function participation(c: Contest) {
+  if (
+    c.id !== 'devpost-32197' ||
+    c.url !== 'https://nebiusaibuilderhackathon.devpost.com/' ||
+    c.deadline !== '2027-03-11'
+  )
+    return null;
+  return {
+    url: 'https://nebiusaibuilderhackathon.devpost.com/rules',
+    scope: '居住地限制 · 名单未列中国大陆',
+    detail:
+      '个人须达到居住地法定成年年龄，并居住在规则列明的地区。可个人参赛或组队，每位队员均须符合条件，团队要指定一名代表。人数上限请向主办方确认。',
+    reviewed: '2026-12-29',
+  };
+}
 export function linksFor(c: Contest) {
-  return [...(c.url ? [['赛事主页', c.url] as const] : []), ...(c.refs || [])].filter(
-    ([, url], i, a) => a.findIndex((p) => p[1] === url) === i,
-  );
+  const rules = participation(c);
+  return [
+    ...(c.url ? [['赛事主页', c.url] as const] : []),
+    ...(rules ? [['参赛规则', rules.url] as const] : []),
+    ...(c.refs || []),
+  ].filter(([, url], i, a) => a.findIndex((p) => p[1] === url) === i);
 }
 // Links are confined to reviewed snapshot entries. Policy text cannot introduce a URL.
 export function approvedContestLink(id: string, url: string) {

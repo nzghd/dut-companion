@@ -25,6 +25,95 @@ function ambiguous(s: string) {
   );
 }
 
+// The three curated limits are (sqrt(a² + kx) - a) / x. Only acknowledge a
+// short, explicit rationalisation with a separate, unambiguous final value.
+export function radicalLimit(input: string, topic: LocalTopic): Guide {
+  const [a, k] = topic === '例题' ? [2, 1] : topic === '自测' ? [2, 3] : [3, 2];
+  const s = compact(input)
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/根号|sqrt/g, '√')
+    .replace(/[。.!！]+$/, '');
+  const factor = '√(' + a * a + '+' + (k === 1 ? '' : k) + 'x)+' + a;
+  const prompts = [
+    '直接代入会得到 0/0。怎样把分子中相减的两个数变成平方差？',
+    '不改变分式的值，分子和分母应该同时乘哪个共轭式？',
+    '试着同乘 ' + factor + '。平方差展开后，分子还剩几倍的 x？',
+  ] as const;
+  if (
+    !s ||
+    ambiguous(s) ||
+    s.length > 240 ||
+    /[?？]|没|不对|可能|不能|不该|不是|不要|或者|也许|不知|错|(?:^|[^≠])x=0时约|[+-]\d+\/\d+.*[+-]\d+\/\d+/.test(
+      s,
+    )
+  )
+    return step('clarify', 'rationalise', ...prompts);
+  if (/直接(?:令|代入|取)x?=?0.{0,5}(?:约|得|等于)|先(?:令|取)x=0|0\/0=/.test(s)) {
+    return step(
+      'misconception',
+      'zero',
+      '原式在 x = 0 处分母是多少？',
+      'x 趋于 0 与 x 已等于 0 有什么区别？',
+      '先在 x ≠ 0 的邻域里化简。分子有哪个能与分母相消的因子？',
+    );
+  }
+  const last = s.match(
+    /(?:^|[,，;；。:=：]|得(?:到)?|为|所以|结果是|极限是)(-?\d{1,7}(?:\.\d{1,7})?)(?:\/(\d{1,7}))?$/,
+  );
+  const rational = /有理化|共轭/.test(s) || (s.includes(factor) && /乘/.test(s));
+  const cancel = /(?:消|约)(?:去|掉|分|了|公因[式子]){0,2}x|x(?:约掉|消掉|约去)/.test(s);
+  if (last) {
+    const den = Number(last[2] ?? 1);
+    const matches = den > 0 && Number(last[1]) * 2 * a === k * den;
+    const prior = s.slice(0, last.index);
+    // Compare whole coefficients. Substring tests accept 2x for x or 13x for 3x.
+    const coefficients = [
+      ...prior.matchAll(/分子(?:化简后|化简|展开后|变)?(?:为|是|变成|成|=)([^,，。;；]*?)x/g),
+    ];
+    const conflict =
+      /\d\/\d|\d\.\d|[+*/-]$|^x=0|x=0[，,]约|0\/0=/.test(prior) ||
+      prior.replaceAll(factor, '').includes('√') ||
+      coefficients.some(([, n]) => (n === '' ? 1 : Number(n)) !== k);
+    if (conflict)
+      return step(
+        'clarify',
+        'one-value',
+        '先核对你写下的式子，哪一项是共轭因子？',
+        '分子乘的是根式与常数的和还是差？',
+        '只保留一次化简和一个结果，可以写清约分的条件吗？',
+      );
+    if (matches && rational && cancel)
+      return done(
+        '有理化、约去 x 和最后的数值都吻合。约分用的是趋近过程中 x ≠ 0。换一个根号内的系数，再试试。',
+      );
+    if (matches)
+      return step(
+        'partial',
+        'how',
+        '数值吻合。能补上分子怎样变成 x 的倍数、为什么可以约掉 x 吗？',
+        prompts[1],
+        prompts[2],
+      );
+    return step(
+      'misconception',
+      'value',
+      '最后的数值还需核对。展开平方差后，x 前面的系数是多少？',
+      '约分后分母的两项分别趋于什么数？',
+      '约分后分子为 ' + k + '，分母是 ' + factor + '。这时再取极限得到多少？',
+    );
+  }
+  if (rational)
+    return step(
+      'partial',
+      'cancel',
+      '有理化的方向可行。消掉根号后，分子还剩什么？',
+      '在 x ≠ 0 时能先约去哪个公因子？',
+      '约去 x 后，分母是 ' + factor + '。再代入 0，得到什么数值？',
+    );
+  return step('clarify', 'rationalise', ...prompts);
+}
+
 export function rank(input: string, topic: LocalTopic): Guide {
   const s = compact(input);
   const unique =

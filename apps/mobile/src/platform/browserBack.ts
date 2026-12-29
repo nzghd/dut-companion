@@ -11,7 +11,10 @@ export function useBrowserBack(navigation: NavigationContainerRef<Routes>) {
   const entries = useRef<NavigationState[]>([]);
   const moving = useRef(false);
   useEffect(() => {
-    if (Platform.OS !== 'web' || !/^https?:$/.test(location.protocol) || window.top !== window) return;
+    // The downloaded, single-file edition needs its own navigation stack too.
+    // pushState/replaceState below deliberately leave the current URL alone.
+    if (Platform.OS !== 'web' || !/^(https?|file):$/.test(location.protocol) || window.top !== window)
+      return;
     const history = window.history;
     const id = Date.now();
     session.current = id;

@@ -101,7 +101,7 @@ for (const [course, topic, answer, state, expected, leak] of cases)
 test('练习编号不变，25 组离线可起步，缺信息与模型题不冒充已核验', () => {
   assert.equal(originals.length, 25);
   assert.equal(new Set(originals.map((x) => x.id)).size, 25);
-  assert.equal(originals.filter((x) => localVariation(x.id)).length, 5);
+  assert.equal(originals.filter((x) => localVariation(x.id)).length, 6);
   for (const { id } of originals) {
     for (const topic of ['例题', '自测', '变式', 'AI 新题'] as const) {
       const levels = ([0, 1, 2] as const).map((hintLevel) =>
@@ -168,8 +168,10 @@ test('先回应已算出的中间量，不回到原问题', () => {
   );
 });
 
-test('五道离线变式的条件与参考结果独立核对', () => {
+test('六道离线变式的条件与参考结果独立核对', () => {
   const solution = (subject: string) => localVariation('practice-' + subject)!.solution;
+  assert.equal(2 / (2 * Math.sqrt(9)), 1 / 3);
+  assert.match(solution('limit'), /1\/3/);
   for (const y of [-1, 0, 2.5, 9]) assert.equal(3 * (4 - y) + 3 * y, 12);
   assert.match(solution('rank'), /1 个自由变量.*无穷多解/);
   const west = 40 - 8,
@@ -191,6 +193,11 @@ test('五道离线变式的条件与参考结果独立核对', () => {
   assert.match(solution('force'), /0 m\/s².*向右匀速/);
 });
 const solved: Record<string, string[]> = {
+  limit: [
+    '分子分母同乘根号(4+x)+2，约掉x，得1/4',
+    '有理化后分子为3x，约去x，得3/4',
+    '乘共轭式，分子变成2x，约去x，得1/3',
+  ],
   rank: [
     '相容，z=t，y=1+t，x=2-2t，t∈R',
     '消元后 0=1，方程组无解',
@@ -226,6 +233,38 @@ for (const [course, answers] of Object.entries(solved))
       assert.notEqual(move(course, topic, answers[(i + 1) % 3]).status, 'complete');
     }
   });
+test('根式极限核对方法和结果，不把答案片段、疑问和相互矛盾的步骤当作正确', () => {
+  const response = (answer: string) => move('limit', '例题', answer);
+  assert.equal(response('1/4').status, 'partial');
+  assert.match(response('1/4').prompt, /数值吻合/);
+  assert.equal(response('有理化约去x，得0.25').status, 'complete');
+  assert.equal(response('有理化约去x，得2/8').status, 'complete');
+  assert.equal(response('分子分母同乘根号（4＋x）＋2，分子为x，约掉x，得1/4。').status, 'complete');
+  for (const text of [
+    '有理化后分子为2x，约去x，得1/4',
+    '有理化分子变成-x，约去x，得1/4',
+    '有理化约去x，得0.5，得1/4',
+    '有理化后约掉x，得1/2，得1/4',
+  ]) {
+    assert.notEqual(response(text).status, 'complete', text);
+  }
+  assert.notEqual(move('limit', '自测', '有理化后分子为13x，约掉x，得3/4').status, 'complete');
+  for (const text of [
+    '有理化约去x，得11/4',
+    '没约去x就有理化，得1/4',
+    '有理化后约掉x，得-1/4',
+    '直接代入0得到1/4',
+    '有理化约去x后是1/4吗？',
+    '有理化，约掉x，得1/4或者3/4',
+    '同乘根号(4+x)-2，约掉x，得1/4',
+    '有理化，x=0时约去x得1/4',
+    '有理化约去x，得1/40',
+    '有理化约去x，得1/4+1/4',
+  ]) {
+    assert.notEqual(response(text).status, 'complete', text);
+  }
+  assert.notEqual(move('limit', 'AI 新题', '有理化约去x，得1/4').status, 'complete');
+});
 test('否定、正确反例、等价表达、明确改答不触发原误解', () => {
   for (const [course, topic, answer] of [
     ['rank', '例题', '三条方程不一定有唯一解'],

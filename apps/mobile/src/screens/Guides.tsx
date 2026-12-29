@@ -15,7 +15,9 @@ import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Check from 'lucide-react-native/icons/check';
 import Plus from 'lucide-react-native/icons/plus';
 import ExternalLink from 'lucide-react-native/icons/external-link';
-import { type Guide } from '@dut/domain';
+import { guideSources, type Guide } from '@dut/domain';
+import { Recommendation } from '../campus/Recommendation';
+import { WordCitation } from '../campus/WordCitation';
 import { useApp, useNav } from '../runtime';
 import { resumeStep, stepPlan } from '../guideProgress';
 import {
@@ -161,6 +163,7 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
   const entry = 'guide:' + g.id;
   const selected = g.steps.find((s) => s.id === current) ?? g.steps[0];
   const selectedIndex = g.steps.indexOf(selected);
+  const primary = guideSources(selected, state.profile)[0];
   const doneCount = g.steps.filter((s) => state.steps.includes(s.id)).length;
   const existing = stepPlan(state.tasks, g.id, selected.id);
   async function completePlan(id: string) {
@@ -187,7 +190,7 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
       nav.push('Editor', { taskId: existing.id });
       return;
     }
-    const source = seed.sources.find((s) => s.id === selected.sourceIds[0])!;
+    const source = seed.sources.find((s) => s.id === primary)!;
     await commit(
       {
         type: 'add',
@@ -214,7 +217,7 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
             icon={ExternalLink}
             label="查看原文"
             kind="border"
-            onPress={() => nav.push('Entry', { entry: 'source:' + selected.sourceIds[0] })}
+            onPress={() => nav.push('Entry', { entry: 'source:' + primary })}
           />
           <Button
             grow
@@ -247,9 +250,7 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
         </View>
         <Sub>当前第 {selectedIndex + 1} 步 · 自查仅供个人记录，关联计划需单独确认。</Sub>
       </Stack>
-      {g.id === 'recommend' && (
-        <Message>本院推荐看入学年级，目标院校接收看招生年度。历史示例只用于查找出处。</Message>
-      )}
+      {g.id === 'recommend' && <Recommendation profile={state.profile} />}
       {g.steps.map((step, i) => {
         const active = step.id === current;
         const done = state.steps.includes(step.id);
@@ -325,10 +326,14 @@ export function GuidePage({ guide: g }: { guide: Guide }) {
                   )}
                   {existing?.done && <Sub>关联计划已完成，可在“查看计划”中单独撤销。</Sub>}
                   <Txt>{step.hint}</Txt>
+                  {step.id === 'papers-2' && <WordCitation />}
+                  {step.id === 'recommend-1' && (
+                    <Sub>推荐看入学年级，接收看招生年度。先找本院计分细则，拟推免名单只公布结果。</Sub>
+                  )}
                   <Txt weight="600" size={15}>
                     核对出处
                   </Txt>
-                  {step.sourceIds.map((sid) => {
+                  {guideSources(step, state.profile).map((sid) => {
                     const source = seed.sources.find((s) => s.id === sid)!;
                     return (
                       <Tap

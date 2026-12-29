@@ -1,9 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calendarFile } from '../src/platform/calendarFile';
+import { calendarFile, previousEvening } from '../src/platform/calendarFile';
 const nonce = '1234567890abcdef';
 const now = Date.parse('2026-12-28T02:17:00Z');
 const task = { title: '复习线代', date: '2026-12-29', remindAt: null };
+test('前一晚的可选提醒保留全天日期，按北京时间跨年，过期或已有时间不替换', () => {
+  const plan = { ...task, date: '2027-01-01' };
+  const at = Date.parse('2026-12-31T19:00:00+08:00');
+  const ics = calendarFile(plan, now, nonce, 'previous-evening');
+  assert.equal(previousEvening(plan, now), at);
+  assert.match(ics, /DTSTART;VALUE=DATE:20270101\r\n/);
+  assert.match(ics, /TRIGGER;VALUE=DATE-TIME:20261231T110000Z\r\n/);
+  assert.equal((ics.match(/BEGIN:VALARM/g) || []).length, 1);
+  assert.equal(plan.remindAt, null);
+  assert.equal(previousEvening(plan, at), null);
+  assert.equal(previousEvening({ ...plan, remindAt: at + 5 }, now), null);
+  assert.equal(previousEvening({ ...plan, date: null }, now), null);
+  assert.throws(() => calendarFile(plan, at, nonce, 'previous-evening'));
+  assert.throws(() => calendarFile({ ...plan, remindAt: at }, now, nonce, 'previous-evening'));
+});
 test('all-day calendar entry preserves personal date and omits alarms', () => {
   const result = calendarFile(task, now, nonce);
   assert.match(result, /\r\nDTSTART;VALUE=DATE:20261229\r\n/);

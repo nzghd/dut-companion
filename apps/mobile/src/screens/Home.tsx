@@ -19,11 +19,19 @@ import {
   addDays,
   applicability,
   nextAction,
+  recommendationSearch,
   mondayIndex,
   search,
   type SearchHit,
 } from '@dut/domain';
 import { useApp, useNav } from '../runtime';
+import { StudentDates } from '../campus/StudentDates';
+import { holidayQuery, preferLeave } from '../campus/dates';
+import { requestedCampus, studentIntent } from '../campus/help';
+import { SearchHelp } from '../campus/SearchHelp';
+import { Recommendation } from '../campus/Recommendation';
+import { MockEntry } from '../materials/mock/MockEntry';
+import { mockCourses } from '../materials/mock/courses';
 import {
   Button,
   Chip,
@@ -56,7 +64,12 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   const [limit, setLimit] = useState(10);
   React.useEffect(() => setLimit(10), [query, filter]);
   const hits = useMemo(() => search(seed, query), [seed, query]);
+  const recommend = filter === '全部' ? recommendationSearch(query, state.profile) : undefined;
   const shown = hits.filter((h) => {
+    if (recommend && h.type === 'source') {
+      const scope = seed.sources.find((s) => s.id === h.id)?.facultyScope;
+      if (scope && scope !== recommend.faculty) return false;
+    }
     if (filter === '全部') return true;
     if (filter === '已收藏') return state.favorites.includes(h.type + ':' + h.id);
     if (h.type !== 'source') return false;
@@ -95,7 +108,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           query,
         )
       : [];
-  const notices =
+  const matchingNotices =
     query.trim() && ['全部', '已收藏'].includes(filter)
       ? (require('../notices/store') as typeof import('../notices/store')).searchNotices(
           query,
@@ -103,6 +116,14 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           filter === '已收藏',
         )
       : [];
+  const holiday = filter === '全部' ? holidayQuery(query, today) : null;
+  const notices = holiday
+    ? preferLeave(matchingNotices, requestedCampus(query, state.profile.campus))
+    : matchingNotices;
+  const intent = filter === '全部' ? studentIntent(query) : undefined;
+  const mocks = filter === '全部' ? mockCourses({ query }) : [];
+  const mock = mocks.length > 0;
+  const resultCount = shown.length + races.length + campusRaces.length + study.length + notices.length;
   const groups = new Map<SearchHit['type'], string[]>();
   const reasons = new Map<string, string>();
   for (const h of shown.slice(0, limit)) {
@@ -118,9 +139,17 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         ))}
       </Row>
       <Sub>
-        {shown.length + races.length + campusRaces.length + study.length + notices.length} 条本地结果
+        {resultCount + Number(!!holiday) + Number(!!intent) + Number(!!recommend) + mocks.length}{' '}
+        条本地结果
         {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
       </Sub>
+      {holiday && <StudentDates focus={holiday} view="home" panjin={query.includes('盘锦')} />}
+      {recommend && <Recommendation compact profile={recommend} key={query} />}
+      {intent && <SearchHelp key={query} query={query} intent={intent} />}
+      {mock && studyHint && <Sub>{studyHint}</Sub>}
+      {mocks.map((course) => (
+        <MockEntry course={course} key={course} />
+      ))}
       {!!notices.length && (
         <Panel flat>
           <Item
@@ -150,7 +179,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           action="查看全部"
           onPress={() => nav.push('StudyLibrary', { query, savedOnly: filter === '已收藏' })}
         >
-          {studyHint && <Sub>{studyHint}</Sub>}
+          {studyHint && !mock && <Sub>{studyHint}</Sub>}
           <Entries entries={study.slice(0, 3)} query={query} />
         </Section>
       )}
@@ -172,10 +201,10 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
           />
         </Panel>
       )}
-      {!notices.length && !shown.length && !study.length && !races.length && !campusRaces.length && (
+      {!holiday && !intent && !recommend && !mock && !resultCount && (
         <Panel>
           <Txt weight="600">没有找到匹配内容</Txt>
-          <Sub>试试课程简称，或清除筛选后再查。尚未收录的比赛可到竞赛专栏核对。</Sub>
+          <Sub>试试更短的关键词，或清除筛选后再查。本地索引只收录部分公开信息。</Sub>
           <Button
             kind="soft"
             label="清空搜索和筛选"
@@ -184,11 +213,13 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
               reset();
             }}
           />
-          <Button
-            label="查看竞赛专栏"
-            kind="link"
-            onPress={() => nav.push('Entry', { entry: 'source:competitions' })}
-          />
+          {/竞赛|比赛|大赛|赛题|校赛/.test(query) && (
+            <Button
+              label="查看竞赛专栏"
+              kind="link"
+              onPress={() => nav.push('Entry', { entry: 'source:competitions' })}
+            />
+          )}
         </Panel>
       )}
     </Stack>

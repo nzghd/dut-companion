@@ -715,7 +715,7 @@ export function useListQuery(initial = '') {
 export function SearchBox({
   value,
   onChange,
-  placeholder = '搜索课程、指南、比赛、服务',
+  placeholder = '搜索通知、课程、指南、比赛、服务',
   label = '全局搜索',
 }: {
   value: string;
@@ -727,7 +727,7 @@ export function SearchBox({
   const [focused, setFocused] = React.useState(false);
   const narrow = useSingleColumn();
   const compact: Record<string, string> = {
-    '搜索课程、指南、比赛、服务': '搜课程、指南、比赛…',
+    '搜索通知、课程、指南、比赛、服务': '搜通知、课程、比赛…',
     '搜索课程、知识点或工具': '搜课程、知识点或工具',
     '搜索课程、知识点或文件名': '搜课程、知识点、文件',
     '搜比赛、主办方、方向或赛题': '搜比赛、主办方或赛题',
