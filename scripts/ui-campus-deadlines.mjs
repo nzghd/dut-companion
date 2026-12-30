@@ -142,6 +142,8 @@ await check(
     await click('返回');
     await tap('tab-Home');
     await notice();
+    await see('报名已截止');
+    assert(!(await page.getByText('日期已过', { exact: true }).isVisible()));
     await tap('notice-plan');
     await see('校内选拔与报名');
     await see('报名已截止');
@@ -150,3 +152,12 @@ await check(
     note('跨过北京时间正午，旧编辑页不新建。首页和日历保留历史信息，通知可回看校赛。');
   },
 );
+
+await check('all-results', '2027-01-05T04:00:00Z', async ({ id, tap, see, field, note }) => {
+  await id('search-input').fill('程序设计校赛');
+  await tap('results-campus');
+  await see('校内选拔与报名');
+  await field('搜索校方赛事与目录').fill('华为 ICT');
+  await see('关于组织参加第十一届华为 ICT 大赛报名通知');
+  note('从首页全部结果进入校方赛事后，可以改搜别的比赛。');
+});

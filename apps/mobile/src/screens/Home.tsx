@@ -213,7 +213,10 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
                 : '相关校方通知 ' + campusRaces.length + ' 份'
             }
             onPress={() =>
-              nav.push('CampusRaces', { query, only: campusRaces.map((item) => item.source.id) })
+              nav.push('CampusRaces', {
+                query,
+                only: filter === '全部' ? undefined : campusRaces.map((item) => item.source.id),
+              })
             }
           />
         </Panel>

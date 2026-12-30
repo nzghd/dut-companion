@@ -607,7 +607,7 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
         <Row wrap>
           <Tag>校方来源</Tag>
           <Tag kind="blue">{n.topic}</Tag>
-          {past ? <Tag kind="warn">日期已过</Tag> : null}
+          {past && !school ? <Tag kind="warn">日期已过</Tag> : null}
         </Row>
         <Txt weight="700" size={22} heading selectable testID="notice-heading">
           {n.title}
