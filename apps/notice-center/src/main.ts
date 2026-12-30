@@ -1,11 +1,16 @@
 import { addDays, beijingDate, isDate } from '../../../packages/domain/src/dates';
 import { parseBeijingTime } from '../../../packages/domain/src/reminderTime';
 import {
-  activeDue,
-  isRegistration,
-  registration,
-  verifiedRegistration,
-} from '../../../packages/content/src/notices/registration';
+  editionFor,
+  evidenceStatus,
+  exchange,
+  modeling,
+  phase,
+  provision,
+  timing,
+  nextBoundary,
+} from '../../../packages/content/src/notices/editions';
+import { activeDue } from '../../../packages/content/src/notices/registration';
 import {
   byHost,
   channels,
@@ -132,14 +137,16 @@ function storeSaved(n: Notice) {
   flash((marked(n, p.saved) ? '已收藏' : '已移出收藏') + (memory ? ' · 仅本次有效' : ''));
 }
 function dueLine(n: Notice) {
-  if (isRegistration(n)) {
-    if (!verifiedRegistration(n)) return '<span class="punch">报名信息待复核</span>';
-    if (Date.now() >= registration.deadline) return '<span class="muted">报名已截止</span>';
+  const edition = editionFor(n);
+  if (edition) {
+    if (evidenceStatus(n) !== 'verified') return '<span class="punch">报名信息待复核</span>';
+    const status = phase(edition, Date.now());
+    if (status === 'closed') return '<span class="muted">报名已截止</span>';
+    if (status === 'upcoming') return '<span class="muted">报名尚未开始</span>';
     return (
       '<span class="punch">' +
-      dateLabel(registration.day, today()) +
-      ' ' +
-      registration.time +
+      dateLabel(edition.day, today()) +
+      ('time' in edition ? ' ' + edition.time : '') +
       ' 截止</span>'
     );
   }
@@ -192,6 +199,10 @@ function render(reset = false) {
     : `<div class="panel empty"><div class="icon">${icon('inbox', 23)}</div><h2>${f.mode === '关注' ? '还没有匹配的关注' : '暂时没有匹配的通知'}</h2><p class="muted">试试换一个主题、来源或搜索词。</p>${f.mode === '关注' ? button('manage', '选择关注', 'primary') : button('reset', '查看全部', 'soft')}</div>`;
   const due = all
     .filter((n) => activeDue(n, day, Date.now()) && (!student || focusFilter([n], true, p).length))
+    .filter(
+      (n, i, rows) =>
+        editionFor(n) !== exchange || rows.findIndex((r) => editionFor(r) === exchange) === i,
+    )
     .sort((a, b) => a.due!.localeCompare(b.due!))
     .slice(0, 3);
   const watch = watchSummary(all, p, day);
@@ -300,11 +311,24 @@ function detail(n: Notice, reset = true) {
     day = today();
   const now = Date.now();
   const possible = planFor(n, day, now).date;
-  const advice = isRegistration(n)
-    ? verifiedRegistration(n)
-      ? '报名截止 ' +
-        registration.deadlineLabel +
-        (now >= registration.deadline ? '。报名已截止。' : '。个人日期仅用于复核报名。')
+  const edition = editionFor(n);
+  const verified = evidenceStatus(n) === 'verified';
+  const split = verified && edition === modeling && !!possible;
+  const advice = edition
+    ? verified
+      ? (edition === modeling ? '报名与缴费截止 ' : '报名截止 ') +
+        timing(edition) +
+        '。' +
+        (phase(edition, now) === 'closed'
+          ? '报名已截止。'
+          : phase(edition, now) === 'upcoming'
+            ? '报名尚未开始。'
+            : '') +
+        provision(
+          edition,
+          edition === exchange && n.refs.some((r) => r.row.url === exchange.panjin.url),
+        ) +
+        ' 个人日期仅用于复核。'
       : '报名信息待复核，请查看校方原文。'
     : n.due
       ? '候选截止日 ' + n.due + (n.due < day ? '，已过期。' : '，具体时刻请核对原文。')
@@ -322,21 +346,28 @@ function detail(n: Notice, reset = true) {
  <div class="sep"><strong>加入个人日历</strong></div>
  ${advice ? '<div class="alert">' + advice + '</div>' : '<p class="help">没有可靠的单一截止日期，请自行选择安排日期。</p>'}
  <label><input id="date" type="date" min="2000-01-01" max="2099-12-31" aria-label="个人安排日期" value="${possible}"></label>
- ${button('ics', icon('calendar') + '下载日历文件', 'primary full')}<p class="help" style="margin-top:9px">下载后在日历中确认导入。不会替你报名，也不会更改学院日程。</p>`,
+ ${split ? button('ics', icon('calendar') + '下载报名日历', 'primary full', 'register') + button('ics', icon('calendar') + '下载缴费日历', 'soft full', 'pay') : button('ics', icon('calendar') + '下载日历文件', 'primary full')}<p class="help" style="margin-top:9px">下载后在日历中确认导入。不会替你报名，也不会更改学院日程。</p>`,
     reset,
   );
 }
-function download(n: Notice) {
+function download(n: Notice, step?: 'register' | 'pay') {
+  if (step && !activeDue(n, today(), Date.now())) {
+    flash('办理时间有变，请核对原文');
+    checkDeadlines();
+    return;
+  }
   const date = el<HTMLInputElement>('date').value;
   if (!isDate(date) || !/^20\d\d-/.test(date)) {
     flash('请先选择个人日期');
     return;
   }
-  const blob = new Blob([calendarFile(n, date, Date.now())], { type: 'text/calendar;charset=utf-8' });
+  const blob = new Blob([calendarFile(n, date, Date.now(), step)], {
+    type: 'text/calendar;charset=utf-8',
+  });
   const a = document.createElement('a');
   const url = URL.createObjectURL(blob);
   a.href = url;
-  a.download = 'DUT-' + date + '.ics';
+  a.download = 'DUT-' + date + (step ? '-' + step : '') + '.ics';
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -498,7 +529,7 @@ document.addEventListener('click', (event) => {
       return;
     }
     case 'ics':
-      if (selected) download(selected);
+      if (selected) download(selected, value === 'pay' || value === 'register' ? value : undefined);
       return;
     case 'more':
       limit += 18;
@@ -544,15 +575,15 @@ window.addEventListener('online', () => {
 // A tab may stay open over Beijing midnight or the exact closing time, even offline.
 let deadlineTimer: number | undefined;
 let lastDay = today();
-let wasOpen = Date.now() < registration.deadline;
+let boundary = nextBoundary(Date.now());
 function checkDeadlines() {
   clearTimeout(deadlineTimer);
   const now = Date.now();
   const day = beijingDate(now);
-  const open = now < registration.deadline;
-  if (day !== lastDay || wasOpen !== open) {
+  const nextCutoff = nextBoundary(now);
+  if (day !== lastDay || nextCutoff !== boundary) {
     lastDay = day;
-    wasOpen = open;
+    boundary = nextCutoff;
     render();
     const input = el<HTMLInputElement>('date');
     if (modal.open && selected && input) {
@@ -562,7 +593,7 @@ function checkDeadlines() {
     }
   }
   const midnight = parseBeijingTime(addDays(day, 1), '00:00');
-  const next = open ? Math.min(midnight, registration.deadline) : midnight;
+  const next = Math.min(midnight, nextCutoff);
   deadlineTimer = window.setTimeout(checkDeadlines, next - now + 10);
 }
 document.addEventListener('visibilitychange', () => {

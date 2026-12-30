@@ -4,6 +4,10 @@ import {
   programmingStatus,
   verifiedRegistration,
 } from '@dut/content/src/notices/registration';
+import { liveAffairs, useAffairs } from '../campus/useAffairs';
+import { matchNotice, useNoticeItems } from '../notices/store';
+import { lookupChange, noticeEdition } from '@dut/content/src/notices/affairs';
+import { modeling } from '@dut/content/src/notices/editions';
 import { isReviewTask } from '../competitions/registration';
 import { useSchoolTime } from '../competitions/useSchoolTime';
 import FileText from 'lucide-react-native/icons/file-text';
@@ -87,10 +91,14 @@ export function EntryLink({
   const nav = useNav();
   const [type, id] = entry.split(':');
   const title = entryTitle(seed, entry);
+  const { events } = useAffairs(entry === 'source:' + modeling.eventId);
+  const unverified = events.some((e) => e.eventId === id && e.state === 'unverified');
   if (!title) return <Item title="该条目已撤下" description={entry} disabled onPress={() => {}} />;
   const source = type === 'source' ? seed.sources.find((s) => s.id === id) : undefined;
-  const deadline = source && deadlineFor(seed, id, today, day);
-  const status = source && applicability(source, state.profile, today, deadline);
+  const deadline = source && !unverified ? deadlineFor(seed, id, today, day) : undefined;
+  const status = unverified
+    ? { eligible: false, expired: false, label: '来源或日期待复核' }
+    : source && applicability(source, state.profile, today, deadline);
   const favorite = state.favorites.includes(entry);
   let note = type === 'guide' ? '学生经验 · 分步自查' : '课程包 · 原创复习卡';
   if (type === 'contest') {
@@ -300,7 +308,7 @@ export function EntryLink({
             </Txt>
             {!!scopeWarn && (
               <Txt tone="warm" size={13} weight="500">
-                {status.expired ? '已归档' : '核对范围'}
+                {unverified ? '待复核' : status.expired ? '已归档' : '核对范围'}
               </Txt>
             )}
           </Row>
@@ -365,6 +373,17 @@ export function taskNotice(
         : programmingScope(profile, now, verified) + ' · 已保留个人计划';
     return { current, missing: !current, deadline: undefined, changed: false, scope: null, hint };
   }
+  if (task.origin?.startsWith('notice:')) {
+    const current = matchNotice(task.origin.slice(7));
+    const edition = noticeEdition(task.origin);
+    const event = edition && liveAffairs(seed, profile, now).find((e) => e.eventId === edition.eventId);
+    const hint =
+      !current || current.archived
+        ? '原通知已离开近期列表，保留个人计划'
+        : lookupChange(task, current) ||
+          (event && !event.canPlan ? event.scope + ' · 已保留个人计划' : '');
+    return { current, missing: !current, deadline: undefined, changed: false, scope: null, hint };
+  }
   if (task.origin?.startsWith('contest:')) {
     const { findContest, phase } =
       require('../competitions/catalogue') as typeof import('../competitions/catalogue');
@@ -397,20 +416,31 @@ export function taskNotice(
     (task.sourceDate && (!current || !deadline))
   );
   const changed = !!(task.sourceDate && deadline && task.sourceDate !== deadline.deadlineDate);
-  const scope = current && deadline ? applicability(current, profile, today, deadline) : null;
+  const unavailable =
+    task.sourceId === modeling.eventId &&
+    liveAffairs(seed, profile, now).find((e) => e.eventId === modeling.eventId)?.state === 'unverified';
+  const scope = unavailable
+    ? { eligible: false, expired: false, label: '通知日期待复核' }
+    : current && deadline
+      ? applicability(current, profile, today, deadline)
+      : null;
   const hint = missing
     ? '来源或事项已撤下，保留原记录'
-    : changed
-      ? '原文日期有变，请打开计划确认'
-      : scope && !scope.eligible
-        ? (scope.expired ? '原通知已归档 · ' : '范围变化 · ') + scope.label
-        : '';
+    : unavailable
+      ? '来源或日期待复核，已保留个人计划'
+      : changed
+        ? '原文日期有变，请打开计划确认'
+        : scope && !scope.eligible
+          ? (scope.expired ? '原通知已归档 · ' : '范围变化 · ') + scope.label
+          : '';
   return { current, deadline, scope, missing, changed, hint };
 }
 export function PlanRow({ task, compact = false }: { task: Task; compact?: boolean }) {
   const { state, commit, seed, today } = useApp();
   const nav = useNav();
-  const now = useSchoolTime(isReviewTask(task));
+  const fromNotice = task.origin?.startsWith('notice:') || task.sourceId === modeling.eventId;
+  useNoticeItems(!!fromNotice);
+  const now = useSchoolTime(!!fromNotice);
   const { hint } = taskNotice(task, seed, state.profile, today, now);
   const day = taskDay(task);
   const overdue = !task.done && day && day < today;
@@ -442,7 +472,11 @@ export function PlanRow({ task, compact = false }: { task: Task; compact?: boole
     : overdue
       ? '已逾期'
       : relative +
-        (timed ? ' ' + reminder?.time : task.date && task.sourceDate === task.date ? ' 截止' : '');
+        (timed
+          ? ' ' + reminder?.time
+          : task.date && task.sourceDate === task.date && task.actionId && !hint
+            ? ' 截止'
+            : '');
   const strong = !task.done && days === 0;
   const time = (
     <Row gap={4} style={{ flexShrink: 1 }}>
@@ -467,7 +501,12 @@ export function PlanRow({ task, compact = false }: { task: Task; compact?: boole
         onPress={() => void commit({ type: 'done', id: task.id, done: !task.done })}
       />
       <Tap
-        testID={'task-' + (task.actionId || task.id)}
+        testID={
+          'task-' +
+          (task.actionId === 'review-registration' && !isReviewTask(task)
+            ? task.sourceId + '-' + task.actionId
+            : task.actionId || task.id)
+        }
         label={[
           task.title,
           status,

@@ -63,9 +63,9 @@ export const useNotices = () => useSyncExternalStore(subscribe, initial, initial
 // A disabled row should not load the entire notice index on cold start.
 const emptyItems: Notice[] = [];
 const disabled = () => emptyItems;
-const getItems = () => initial().items;
+export const currentNotices = () => initial().items;
 export function useNoticeItems(enabled: boolean) {
-  const get = enabled ? getItems : disabled;
+  const get = enabled ? currentNotices : disabled;
   return useSyncExternalStore(subscribe, get, get);
 }
 export function useNoticeHistory() {

@@ -1,3 +1,5 @@
+import { useAffairs, liveAffairs } from '../campus/useAffairs';
+import { booking, type CampusAffair } from '@dut/content/src/notices/affairs';
 import { PolicyEvidence } from '../competitions/Detail';
 import React, { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -35,13 +37,29 @@ import {
 } from '../ui';
 import { Entries, SourceBadge } from './common';
 
-function Action({ source, deadline }: { source: Source; deadline: Deadline }) {
-  const { state, commit, today, clock, notify } = useApp();
+function Action({
+  source,
+  deadline,
+  event,
+}: {
+  source: Source;
+  deadline: Deadline;
+  event?: CampusAffair;
+}) {
+  const { state, commit, today, clock, notify, seed } = useApp();
   const nav = useNav();
   const existing = state.tasks.find((t) => t.sourceId === source.id && t.actionId === deadline.id);
   const scope = applicability(source, state.profile, today, deadline);
+  const allowed = scope.eligible && (!event || event.canPlan);
   async function add() {
-    if (existing || !scope.eligible) return;
+    if (existing || !allowed) return;
+    const latest =
+      event && liveAffairs(seed, state.profile, clock.now()).find((e) => e.eventId === event.eventId);
+    const step = latest?.steps.find((s) => s.id === deadline.id);
+    if (event && (!latest?.canPlan || !step)) {
+      notify(latest?.scope || '事项已变更，请先核对原文');
+      return;
+    }
     const now = applicability(source, state.profile, beijingDate(clock.now()), deadline);
     if (!now.eligible) {
       notify(now.label);
@@ -53,11 +71,15 @@ function Action({ source, deadline }: { source: Source; deadline: Deadline }) {
         task: {
           title: deadline.title,
           date: deadline.deadlineDate,
-          origin: 'source:' + source.id,
-          sourceId: source.id,
-          sourceTitle: source.title,
-          actionId: deadline.id,
-          sourceDate: deadline.deadlineDate,
+          ...(latest && step
+            ? booking(latest, step)
+            : {
+                origin: 'source:' + source.id,
+                sourceId: source.id,
+                sourceTitle: source.title,
+                actionId: deadline.id,
+                sourceDate: deadline.deadlineDate,
+              }),
         },
       },
       '已加入个人计划，办理请看原文',
@@ -70,7 +92,7 @@ function Action({ source, deadline }: { source: Source; deadline: Deadline }) {
           {deadline.title}
         </Txt>
         <Txt size={14} tone={scope.expired ? 'warm' : 'muted'}>
-          {deadline.deadlineDate} 截止
+          {deadline.deadlineDate} {event?.state === 'unverified' ? '原记录' : '截止'}
         </Txt>
       </Row>
       {existing ? (
@@ -83,22 +105,20 @@ function Action({ source, deadline }: { source: Source; deadline: Deadline }) {
         />
       ) : (
         <Button
-          disabled={!scope.eligible}
-          kind={scope.eligible ? 'soft' : 'border'}
+          disabled={!allowed}
+          kind={allowed ? 'soft' : 'border'}
           label={
-            scope.eligible
-              ? '加入计划'
-              : scope.expired
-                ? '已归档，不能加入截止日'
-                : '当前范围不可直接加入'
+            allowed ? '加入计划' : scope.expired ? '已归档，不能加入截止日' : '当前范围不可直接加入'
           }
-          icon={scope.eligible ? Plus : undefined}
+          icon={allowed ? Plus : undefined}
           a11y={'加入计划，' + deadline.title}
           testID={'add-' + deadline.id}
           onPress={() => void add()}
         />
       )}
-      {deadline.deadlineDate === today ? <Sub warn>今日截止，具体时间见原文</Sub> : null}
+      {event?.state !== 'unverified' && deadline.deadlineDate === today ? (
+        <Sub warn>今日截止，具体时间见原文</Sub>
+      ) : null}
     </Stack>
   );
 }
@@ -112,7 +132,12 @@ export function SourcePage({ source: s }: { source: Source }) {
   const deadlines = deadlinesFor(seed, s.id);
   const earliest = deadlineFor(seed, s.id, today);
   const scope = applicability(s, state.profile, today, earliest);
-  const available = deadlines.some((d) => applicability(s, state.profile, today, d).eligible);
+  const { events } = useAffairs(deadlines.length > 0);
+  const event = events.find((e) => e.eventId === s.id);
+  const unverified = event?.state === 'unverified';
+  const available = event
+    ? event.canPlan
+    : deadlines.some((d) => applicability(s, state.profile, today, d).eligible);
   const missing = deadlines.some(
     (d) =>
       applicability(s, state.profile, today, d).eligible &&
@@ -127,6 +152,15 @@ export function SourcePage({ source: s }: { source: Source }) {
     notify(m);
   }
   function review() {
+    const old = state.tasks.find(
+      (t) =>
+        !t.actionId &&
+        (t.origin === entry || (s.category === 'policy' && t.origin === 'notice:' + s.url.slice(8))),
+    );
+    if (old) {
+      nav.push('Editor', { taskId: old.id });
+      return;
+    }
     nav.push('Editor', { title: '复核 · ' + s.title, origin: entry });
   }
   function plan() {
@@ -192,7 +226,11 @@ export function SourcePage({ source: s }: { source: Source }) {
           s.facultyScope ||
           s.cohort ||
           s.campuses ||
-          s.separateNotice) && <Message warn={!scope.eligible}>{scope.label}</Message>}
+          s.separateNotice) && (
+          <Message warn={unverified || !scope.eligible}>
+            {unverified ? event.scope + '。已有计划保持不变。' : scope.label}
+          </Message>
+        )}
         {scope.code === 'unknown' && s.campuses && (
           <Button label="确认校区" kind="link" onPress={() => nav.push('Profile')} />
         )}
@@ -221,7 +259,7 @@ export function SourcePage({ source: s }: { source: Source }) {
             <Txt size={18} weight="700" heading>
               可选事项
             </Txt>
-            <Tag kind="muted">只公布日期</Tag>
+            <Tag kind="muted">{unverified ? '原记录 · 待复核' : '只公布日期'}</Tag>
           </Row>
 
           <Sub>办理请看原文，勾选只记录本人进度。提醒时间由你在计划里选择。</Sub>
@@ -229,7 +267,7 @@ export function SourcePage({ source: s }: { source: Source }) {
             {deadlines.map((d, i) => (
               <React.Fragment key={d.id}>
                 {i > 0 && <Line />}
-                <Action source={s} deadline={d} />
+                <Action source={s} deadline={d} event={event} />
               </React.Fragment>
             ))}
           </Panel>

@@ -1,16 +1,14 @@
-import { useMemo } from 'react';
+import { useAffairs } from '../campus/useAffairs';
 import { beijingDate } from '@dut/domain';
 import { planFor } from '@dut/content/src/notices/actions';
 import {
-  isRegistration,
   programmingScope,
   programmingStatus,
   registration,
   verifiedRegistration,
 } from '@dut/content/src/notices/registration';
 import { useNav, useApp } from '../runtime';
-import { matchNotice, useNoticeItems } from '../notices/store';
-import { useSchoolTime } from './useSchoolTime';
+import { matchNotice } from '../notices/store';
 import { isReviewTask } from './registration';
 
 export function currentRegistration() {
@@ -20,9 +18,8 @@ export function currentRegistration() {
 export function useRegistration(watch = true) {
   const { clock, state, notify } = useApp();
   const nav = useNav();
-  const now = useSchoolTime(watch);
-  const items = useNoticeItems(watch);
-  const notice = useMemo(() => (watch ? items.find(isRegistration) : undefined), [items, watch]);
+  const { now, events } = useAffairs(watch);
+  const notice = events.find((e) => e.eventId === registration.eventId)?.notice;
   const verified = verifiedRegistration(notice);
   const status = programmingStatus(state.profile, now, verified);
   const scope = programmingScope(state.profile, now, verified);
@@ -44,5 +41,5 @@ export function useRegistration(watch = true) {
     nav.push('Editor', planFor(live, beijingDate(at), at));
   }
 
-  return { status, scope, verified, now, existing, openReview };
+  return { status, scope, verified, now, existing, openReview, events };
 }

@@ -4,13 +4,29 @@
 
 **[下载安卓版 APK](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-android.apk)**　·　[电脑离线版](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-offline.html)　·　[网页版部署包](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-web.zip)　·　[iOS 工程源码](https://github.com/nzghd/dut-companion/releases/latest/download/dut-companion-ios-source.zip)
 
-Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android.apk`。如果微信没有开始下载，可在右上角选择用系统浏览器打开。[1.3.0 发行说明](https://github.com/nzghd/dut-companion/releases/tag/v1.3.0) · [文件校验值](https://github.com/nzghd/dut-companion/releases/download/v1.3.0/SHA256SUMS.txt)
+Android 7.0 及以上。用手机浏览器下载并打开 `dut-companion-android.apk`。如果微信没有开始下载，可在右上角选择用系统浏览器打开。[1.4.0 发行说明](https://github.com/nzghd/dut-companion/releases/tag/v1.4.0) · [文件校验值](https://github.com/nzghd/dut-companion/releases/download/v1.4.0/SHA256SUMS.txt)
 
-> **从公开版 1.2.0 升级**　直接打开新版 APK，选择更新即可。遇到签名冲突请先确认原安装包来源。早期内部测试包使用不同签名，卸载会清除该版本的本地记录。iPhone、iPad 提供工程源码，需要 Mac 和 Xcode 编译签名，暂未发布 IPA。
+> **从公开版 1.3.0 升级**　直接打开新版 APK，选择更新即可。遇到签名冲突请先确认原安装包来源。早期内部测试包使用不同签名，卸载会清除该版本的本地记录。iPhone、iPad 提供工程源码，需要 Mac 和 Xcode 编译签名，暂未发布 IPA。
 
 大连理工大学学生维护的非官方校园工具。可以查资料、做练习、按学院目录找比赛，也能把公开通知加入个人计划。无需校园账号即可使用本地功能。登录、报名和缴费在学校或主办方原站完成。项目未接入 i大工的个人课表、成绩或校园卡。
 
-## 1.3.0 有什么新功能
+## 1.4.0 · 一件事只安排一次
+
+从首页搜索“程序设计校赛”，打开校方原文并安排复核。之后从校园通知、找比赛或日历再打开，能找到同一份计划。改个人日期，日历上的校方截止时间仍然保留。
+
+| 首页的两个步骤 | 日历里的公开日期 | 通知中的复核建议 |
+| --- | --- | --- |
+| ![美赛报名与缴费两项计划](docs/images/v1.4.0/home.png) | ![个人计划和校方时间分开列出](docs/images/v1.4.0/calendar.png) | ![等级考试官方截止时刻、缴费时限与个人复核建议](docs/images/v1.4.0/exam.png) |
+
+以上为 1.4.0 正式签名 APK 在 Android 16 模拟器上的截图，使用本地测试计划。
+
+- **哪些还没安排**　首页列出近期可办理的步骤。美赛报名和缴费分开，安排了其中一步，仍能看到另一步。
+- **哪些和我有关**　选好学院后查看近 14 天内的学院未读通知。校区和入学年级用于初筛，报名资格仍要看原文。
+- **时间有变化怎么办**　来源冲突时暂停推荐，原有日期和提醒保留，打开计划即可核对。考试报名、暑期项目、春季报到与历史政策分别处理。
+
+[已核对事项和原文](docs/campus-affairs.md) · [通知和日历说明](docs/notices.md) · [上一版下载](https://github.com/nzghd/dut-companion/releases/tag/v1.3.0)
+
+## 1.3.0 · 校园通知、课件与限时练习
 
 | 查校园通知 | 带自己的资料练习 | 限时自测 |
 | --- | --- | --- |
@@ -134,6 +150,7 @@ pnpm web
 ## 构建与测试
 
 - `pnpm export:web` 后执行 `node scripts/preview.mjs`，在 `artifacts/` 生成可直接打开的白底蓝色 HTML。该文件首次打开默认浅色，正常 Web 和原生端默认跟随系统。本地记录按设备和浏览器分开。
+- 运行 `pnpm export:web` 后，执行 `pnpm test:affairs` 复测校园事务。用 `pnpm notices:build` 和 `pnpm notices:check` 单独验证通知子页和日历文件。
 - `pnpm check` 运行种子复核、内容构建、类型检查和自动测试。`pnpm content:official` 离线检查上次的校方网页核验结果。维护者在遵守原站访问要求的前提下可用 `pnpm content:official --online` 重查登记的公开页面。候选内容须人工复核，详见[维护说明](docs/content.md)。
 - 运行 `pnpm export:web` 后，可以执行 `node scripts/ui-campus.mjs` 生成十个界面的示例截图，或执行 `node scripts/ui-shelf-navigation.mjs` 单独验证资料库的搜索与返回。
 - 使用 `node node_modules/playwright-core/cli.js install --only-shell chromium` 准备浏览器，再运行 `pnpm test:ui`。浏览器回归覆盖原有功能、资料库和 AI 练习流程，AI 场景使用测试响应，不需要付费密钥。`node --import tsx scripts/audit-materials.cjs` 可离线比对资料清单。生成本地预览后可以执行 `node scripts/preview-test.mjs`。运行 `node --import tsx scripts/school-guide.cjs --check` 和 `node scripts/guide-test.mjs` 可复核演示数据及窄屏交互。

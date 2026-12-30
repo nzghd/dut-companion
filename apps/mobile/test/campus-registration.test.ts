@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { beijingDate, type Profile } from '@dut/domain';
+import { exchange } from '@dut/content/src/notices/editions';
+import { originFor } from '@dut/content/src/notices/affairs';
 import snapshot from '@dut/content/src/notices/snapshot.json';
 import {
   checkFeed,
@@ -102,8 +104,13 @@ test('撤下、冲突或改期的通知不套用旧时刻，其他同名文章�
     assert.deepEqual(soon(early, row), []);
   }
   assert(!verifiedRegistration(undefined));
+  // 17247 is the independently reviewed MCM notice. A title collision on that URL must fail closed.
+  assert.equal(
+    plan(noon, changed({ url: 'https://chuangxin.dlut.edu.cn/info/1020/17247.htm' })).date,
+    '',
+  );
   const unrelated = {
-    ...changed({ url: 'https://chuangxin.dlut.edu.cn/info/1020/17247.htm' }),
+    ...changed({ url: 'https://chuangxin.dlut.edu.cn/info/1020/999999.htm' }),
     key: 'other',
   };
   assert(!isRegistration(unrelated));
@@ -165,4 +172,28 @@ test('不合并同名的个人计划，也不吞掉同一来源的不同办理�
     await db.add(task);
   }
   assert.equal(db.read().filter((t) => t.sourceId === 'mcm27').length, 2);
+});
+
+test('校本部和盘锦的同项目从两个入口并发提交，只保留首个个人安排和原文', async () => {
+  const main = originFor(exchange.url),
+    pj = originFor(exchange.panjin.url);
+  const linked = {
+    title: exchange.planTitle,
+    sourceId: exchange.eventId,
+    actionId: 'review-registration',
+    sourceDate: exchange.day,
+    origin: main,
+    date: '2027-03-29',
+  };
+  for (const origin of [main, pj]) {
+    const db = repository();
+    const first = { title: '先和同学核对', origin, date: '2027-03-24', remindAt: early + 3600000 };
+    await Promise.all([db.add(first), db.add(linked), db.add({ ...linked, origin: pj })]);
+    const saved = db.read();
+    assert.equal(saved.length, 1);
+    for (const key of ['title', 'date', 'origin', 'remindAt'] as const)
+      assert.equal(saved[0][key], first[key]);
+    await db.add({ ...linked, origin: pj, actionId: 'other-step' });
+    assert.equal(db.read().length, 2);
+  }
 });

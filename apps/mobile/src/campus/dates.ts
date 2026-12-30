@@ -1,29 +1,13 @@
 import type { Campus, Seed } from '@dut/domain';
 import type { Notice } from '@dut/content/src/notices/model';
 
-// Deliberately separate the registrar's term boundaries from dated leave notices.
-export const winter = {
-  newYear: '2027-01-01',
-  newYearThrough: '2027-01-03',
-  undergrad: '2027-01-10',
-  through: '2027-02-21',
-  registration: '2027-02-22',
-  classes: '2027-02-23',
-} as const;
-export type HolidayFocus = 'newYear' | 'undergrad' | 'registration' | 'classes';
-
-export const schoolLeaveURL = 'https://kfqxqzhb.dlut.edu.cn/info/1071/2212.htm';
-const notices = new Map([
-  [schoolLeaveURL, '【转】关于2027年元旦及寒假安排的通知'],
-  ['https://mp.weixin.qq.com/s/TJ32efc9Yp3cmTBD0gVyPQ', '关于2027年元旦及寒假安排的通知'],
-  ['https://panjin.dlut.edu.cn/info/1141/56294.htm', '盘锦校区关于2027年元旦及寒假放假安排的通知'],
-]);
-
-export function leaveScope(n: Notice) {
-  // Context for these three specific publications only, never a title-keyword inference.
-  const hit = n.refs.find(({ row }) => notices.get(row.url) === row.title);
-  return hit ? (hit.source.host === 'panjin' ? 'panjin' : 'university') : null;
-}
+import { winter, leaveScope, type HolidayFocus } from '@dut/content/src/notices/academic';
+export {
+  winter,
+  leaveScope,
+  schoolLeaveURL,
+  type HolidayFocus,
+} from '@dut/content/src/notices/academic';
 
 export function preferLeave(items: Notice[], campus: Campus) {
   const expected = campus === 'panjin' ? 'panjin' : campus === 'kaifaqu' ? 'kfqxqzhb' : 'www';
