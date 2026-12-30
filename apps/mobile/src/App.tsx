@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { View, Text, Pressable, StyleSheet, Keyboard, Platform, ScrollView, Image } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ScrollView, Image } from 'react-native';
 import {
   NavigationContainer,
   useNavigationContainerRef,
@@ -24,7 +24,7 @@ import UserRound from 'lucide-react-native/icons/user-round';
 import { systemClock, type Clock } from '@dut/domain';
 import { ContentError } from '@dut/content';
 import { load, Runtime, useApp, useNav, type Boot, type Routes, type TabId } from './runtime';
-import { Row, Tap, Txt, Stack, useColors, useWorkspaceLayout } from './ui';
+import { Row, Tap, Txt, Stack, useColors, useKeyboardTop, useWorkspaceLayout } from './ui';
 import { onOpenReminder } from './data/notificationOpen';
 import { Home } from './screens/Home';
 
@@ -79,17 +79,7 @@ function Bar({ state, navigation, descriptors }: BottomTabBarProps) {
   const safe = useSafeAreaInsets();
   const c = useColors();
   // A custom bar must honor the active screen's keyboard setting itself.
-  const [typing, setTyping] = useState(false);
-  useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const shown = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
-    setTyping(Keyboard.isVisible());
-    return () => {
-      shown.remove();
-      hidden.remove();
-    };
-  }, []);
+  const typing = useKeyboardTop() !== null;
   const { wide, railWidth } = useWorkspaceLayout();
   const nav = useNav();
   function select(route: (typeof state.routes)[number]) {

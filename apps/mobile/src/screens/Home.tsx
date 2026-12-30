@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import { CampusHeader } from '../CampusHeader';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
@@ -49,6 +49,7 @@ import {
   Tap,
   Txt,
   useColors,
+  useKeyboardTop,
   useSingleColumn,
   useWorkspaceLayout,
 } from '../ui';
@@ -57,6 +58,7 @@ import { introGuides, resumeStep } from '../guideProgress';
 import { homePlans, pendingDays, plansOn } from '../schedule';
 
 const labels = { course: '课程资料', guide: '成长指南', source: '通知与入口' };
+
 export function Results({ query, reset }: { query: string; reset: () => void }) {
   const { seed, state, today } = useApp();
   const nav = useNav();
@@ -124,25 +126,47 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   const mocks = filter === '全部' ? mockCourses({ query }) : [];
   const mock = mocks.length > 0;
   const resultCount = shown.length + races.length + campusRaces.length + study.length + notices.length;
+  // Keep the first filtered hit above tall suggestions without counting or paging it twice.
+  const candidate = shown[0];
+  const source =
+    recommend && candidate?.type === 'source'
+      ? seed.sources.find((s) => s.id === candidate.id)
+      : undefined;
+  // Receiving-school notices and another cohort's rules must not preempt local guidance.
+  const guidanceFirst =
+    source && (!source.facultyScope || (source.cohort && source.cohort !== recommend?.cohort));
+  const first =
+    !guidanceFirst && (holiday || recommend || intent || mock || notices.length)
+      ? candidate
+      : undefined;
   const groups = new Map<SearchHit['type'], string[]>();
   const reasons = new Map<string, string>();
   for (const h of shown.slice(0, limit)) {
-    if (h.reason) reasons.set(h.type + ':' + h.id, h.reason);
+    const key = h.type + ':' + h.id;
+    if (h.reason) reasons.set(key, h.reason);
+    if (h === first) continue;
     if (!groups.has(h.type)) groups.set(h.type, []);
-    groups.get(h.type)!.push(h.type + ':' + h.id);
+    groups.get(h.type)!.push(key);
   }
+  // The filter buttons wrap at larger font sizes. Let the count share their last line.
+  const inlineCount = useSingleColumn() && filter !== '可加入计划';
+  const summary = (
+    <Sub>
+      {resultCount + Number(!!holiday) + Number(!!intent) + Number(!!recommend) + mocks.length}{' '}
+      条本地结果
+      {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
+    </Sub>
+  );
   return (
     <Stack gap={14}>
       <Row wrap gap={6}>
         {['全部', '可加入计划', '历史通知', '已收藏'].map((f) => (
           <Chip label={f} active={filter === f} key={f} onPress={() => setFilter(f)} />
         ))}
+        {inlineCount && summary}
       </Row>
-      <Sub>
-        {resultCount + Number(!!holiday) + Number(!!intent) + Number(!!recommend) + mocks.length}{' '}
-        条本地结果
-        {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
-      </Sub>
+      {!inlineCount && summary}
+      {first && <Entries entries={[first.type + ':' + first.id]} query={query} reasons={reasons} />}
       {holiday && <StudentDates focus={holiday} view="home" panjin={query.includes('盘锦')} />}
       {recommend && <Recommendation compact profile={recommend} key={query} />}
       {intent && <SearchHelp key={query} query={query} intent={intent} />}
@@ -227,6 +251,9 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
 }
 export function Home() {
   const { split } = useWorkspaceLayout();
+  const { height, fontScale } = useWindowDimensions();
+  const keyboardTop = useKeyboardTop();
+  const readableHeight = Math.min(height, keyboardTop ?? height) / Math.max(1, fontScale);
   const { seed, state, today, warning } = useApp();
   const c = useColors();
   const nav = useNav();
@@ -331,6 +358,7 @@ export function Home() {
       banner={
         <CampusHeader
           scene="home"
+          compact={!!query.trim() && readableHeight < 620}
           title="大工同行"
           action={
             <Tap

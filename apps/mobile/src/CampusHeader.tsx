@@ -116,6 +116,7 @@ function Illustration({ scene }: { scene: Scene }) {
 
 export function CampusHeader({
   scene,
+  compact = false,
   title,
   action,
   subtitle,
@@ -123,6 +124,7 @@ export function CampusHeader({
   children,
 }: {
   scene: Scene;
+  compact?: boolean;
   title: string;
   action?: ReactNode;
   subtitle: ReactNode;
@@ -143,7 +145,7 @@ export function CampusHeader({
       }}
       testID={'masthead-' + scene}
     >
-      <View>
+      <View style={compact ? { display: 'none' } : undefined}>
         <Illustration scene={scene} />
         <View
           style={{
@@ -175,7 +177,7 @@ export function CampusHeader({
         </View>
       </View>
       {control ? (
-        <View style={{ paddingHorizontal: home ? 18 : 16, marginTop: home ? 0 : 13 }}>
+        <View style={{ paddingHorizontal: home ? 18 : 16, marginTop: home && !compact ? 0 : 13 }}>
           {!home && (
             <View
               style={{
