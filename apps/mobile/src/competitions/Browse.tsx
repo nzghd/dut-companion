@@ -300,6 +300,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
         : null,
     [seed, q],
   );
+  const { now, verified, status: registrationStatus, events } = useRegistration();
   const campus = seed.sources
     .filter(
       (s) =>
@@ -311,17 +312,25 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
     )
     .map((s) => {
       const deadlines = seed.deadlines.filter((d) => d.sourceId === s.id);
+      const event = events.find((e) => e.eventId === s.id);
       const group =
         s.historicalExample || (deadlines.length && deadlines.every((d) => d.deadlineDate < today))
           ? '历史通知'
-          : deadlines.some((d) => applicability(s, state.profile, today, d).eligible)
+          : (
+                event
+                  ? event.canPlan
+                  : deadlines.some((d) => applicability(s, state.profile, today, d).eligible)
+              )
             ? '可加入计划'
             : '待核对';
-      const upcoming = deadlines.some(
-        (d) =>
-          applicability(s, state.profile, today, d).eligible && daysBetween(today, d.deadlineDate) <= 7,
-      );
-      return { s, group, upcoming };
+      const upcoming =
+        group === '可加入计划' &&
+        deadlines.some(
+          (d) =>
+            applicability(s, state.profile, today, d).eligible &&
+            daysBetween(today, d.deadlineDate) <= 7,
+        );
+      return { s, group, upcoming, unverified: event?.state === 'unverified' };
     })
     .filter(
       (r) =>
@@ -346,7 +355,6 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
     [localOnly, linked, active, order, pref, q, state.favorites, today],
   );
   const shortcuts: Filter[] = ['报名候选', '7 天内截止', '有奖金'];
-  const { now, verified, status: registrationStatus } = useRegistration();
   const { matches: campusRefs, needsProfile } = schoolResults(q, {
     profile: state.profile,
     now,
@@ -376,7 +384,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
   const selected = active.length > 0 || order !== '先看近期';
   const overview = !q && !active.length && status === '全部' && !localOnly;
   const featured = campus.find((r) => r.group === '可加入计划') ?? campus[0];
-  const deadline = featured && deadlineFor(seed, featured.s.id, today);
+  const deadline = featured && !featured.unverified && deadlineFor(seed, featured.s.id, today);
   const when =
     deadline && deadline.deadlineDate < today
       ? deadline.deadlineDate + ' 已截止'

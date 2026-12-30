@@ -2,13 +2,13 @@
   "expo": {
     "name": "大工同行",
     "slug": "dut-companion",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "bundleIdentifier": "org.studenttrail.dutcompanion",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -19,7 +19,7 @@
     "android": {
       "package": "org.studenttrail.dutcompanion",
       "allowBackup": false,
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "foregroundImage": "./assets/foreground.png",
         "backgroundColor": "#0759B8"

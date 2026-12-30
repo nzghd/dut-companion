@@ -1,4 +1,5 @@
 import { defaults, validatePreferences } from '../competitions/model';
+import { sameNoticePlan } from '@dut/content/src/notices/affairs';
 import { isReviewTask } from '../competitions/registration';
 import { isDate, nextDone, systemClock, taskKey, type Clock } from '@dut/domain';
 import { commitWithReminders, unsupportedReminders, type ReminderScheduler } from './reminders';
@@ -52,6 +53,7 @@ function addTask(state: Snapshot, input: TaskInput, clock: Clock): Snapshot {
     throw new Error('请同时提供来源与事项编号。');
   }
   if (isReviewTask(input) && state.tasks.some(isReviewTask)) return state;
+  if (origin?.startsWith('notice:') && state.tasks.some((t) => sameNoticePlan(input, t))) return state;
   if (sourceId && actionId) {
     const key = taskKey(sourceId, actionId);
     if (state.tasks.some((t) => t.sourceId && t.actionId && taskKey(t.sourceId, t.actionId) === key)) {

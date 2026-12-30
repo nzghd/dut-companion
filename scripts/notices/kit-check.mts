@@ -180,6 +180,46 @@ try {
     await live.locator('#close').click();
     assert.equal(await row.count(), 0);
     ok('北京时间跨日更新建议日期，正午移出快截止并保留手选日期');
+    const exam = await browser.newPage({ timezoneId: 'America/Los_Angeles' });
+    exam.on('pageerror', (e) => errors.push(e.message));
+    await exam.clock.install({ time: new Date('2027-01-13T07:58:00Z') });
+    await exam.clock.pauseAt(new Date('2027-01-13T07:59:58Z'));
+    await exam.goto(base);
+    await exam.getByRole('searchbox').fill('NCRE');
+    await exam.locator('#modes [data-value="快截止"]').click();
+    const examRow = exam.locator('#stream [data-do="open"]').filter({ hasText: 'NCRE' });
+    await examRow.click();
+    assert.match(await exam.locator('#sheet').innerText(), /16:00.*24 小时内/);
+    assert.equal(await exam.locator('#date').inputValue(), '2027-01-13');
+    await exam.clock.fastForward(3500);
+    assert.match(await exam.locator('#sheet').innerText(), /报名已截止/);
+    assert.equal(await exam.locator('#date').inputValue(), '');
+    await exam.locator('#close').click();
+    assert.equal(await examRow.count(), 0);
+    ok('等级考试北京时间 16:00 停止建议，缴费只显示相对时限');
+    const mcm = await browser.newPage({ acceptDownloads: true, viewport: { width: 360, height: 800 } });
+    mcm.on('pageerror', (e) => errors.push(e.message));
+    await mcm.clock.setFixedTime(new Date('2026-12-30T06:00:00Z'));
+    await mcm.goto(base);
+    await mcm.getByRole('searchbox').fill('数学建模竞赛大连');
+    await mcm.locator('#stream [data-do="open"]').first().click();
+    const keys = new Set();
+    for (const step of ['报名', '缴费']) {
+      const [file] = await Promise.all([
+        mcm.waitForEvent('download'),
+        mcm.getByRole('button', { name: '下载' + step + '日历' }).click(),
+      ]);
+      const content = readFileSync(await file.path(), 'utf8').replace(/\r\n /g, '');
+      assert.ok(content.includes('SUMMARY:2027 美赛 · ' + step));
+      assert.ok(content.includes('DTSTART;VALUE=DATE:20261231'));
+      assert.ok(content.includes('URL:https://chuangxin.dlut.edu.cn/info/1020/17247.htm'));
+      const uid = content.match(/^UID:(.+)$/m)?.[1];
+      assert.ok(uid);
+      keys.add(uid);
+      await file.delete();
+    }
+    assert.equal(keys.size, 2);
+    ok('美赛两步骤各下载一份日历，日期一致、标识不同、保留校方来源');
   } finally {
     await browser.close();
   }

@@ -1,9 +1,9 @@
 import { useEffect, useReducer } from 'react';
 import { AppState } from 'react-native';
 import { useApp } from '../runtime';
-import { registration } from '@dut/content/src/notices/registration';
+import { nextBoundary } from '@dut/content/src/notices/editions';
 
-// The day alone cannot represent a noon cutoff. Wake at that instant and on resume.
+// The day alone cannot represent a timed opening or cutoff. Wake at that instant and on resume.
 export function useSchoolTime(watch = true) {
   const { clock, today } = useApp();
   const [, refresh] = useReducer((n: number) => n + 1, 0);
@@ -12,7 +12,8 @@ export function useSchoolTime(watch = true) {
     let timer: ReturnType<typeof setTimeout>;
     function schedule() {
       clearTimeout(timer);
-      const remaining = registration.deadline - clock.now();
+      const now = clock.now();
+      const remaining = nextBoundary(now) - now;
       // The app's day changes at Beijing midnight. Only set the sub-day timer on the last day.
       if (remaining > 0 && remaining <= 86400000) {
         timer = setTimeout(() => {

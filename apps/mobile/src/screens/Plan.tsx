@@ -19,7 +19,17 @@ import {
 } from '@dut/content/src/notices/registration';
 import { isReviewTask, reviewSource } from '../competitions/registration';
 import { currentRegistration } from '../competitions/useRegistration';
-import { useSchoolTime } from '../competitions/useSchoolTime';
+import { liveAffairs, useAffairs } from '../campus/useAffairs';
+import { lookupChange, booking, noticeEdition } from '@dut/content/src/notices/affairs';
+import {
+  returnMilestone,
+  isReturnPlan,
+  returnDay,
+  validReturnNotice,
+} from '@dut/content/src/notices/academic';
+import { exam, exchange, evidenceStatus, timing } from '@dut/content/src/notices/editions';
+import { matchNotice } from '../notices/store';
+import { parseBeijingTime } from '@dut/domain';
 import {
   Page,
   Section,
@@ -82,7 +92,34 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   const alarmLabel = web ? '记录提醒时间' : '一次本地提醒';
   const review = task ? isReviewTask(task) : route.params.origin === registration.origin;
   const origin = review ? registration.origin : task?.origin || route.params.origin;
-  const now = useSchoolTime(review);
+  const returning = task ? isReturnPlan(task) : route.params.milestone === 'return';
+  const edition = noticeEdition(origin);
+  const directed = edition === exam || edition === exchange;
+  const fromNotice = origin?.startsWith('notice:');
+  const { now, events } = useAffairs(!!fromNotice || !!task?.sourceDate);
+  const event = events.find((e) => e.eventId === (edition?.eventId ?? task?.sourceId));
+  const article = fromNotice ? matchNotice(origin!.slice(7)) : undefined;
+  const trusted =
+    directed &&
+    event &&
+    event.state !== 'unverified' &&
+    article &&
+    evidenceStatus(article) === 'verified';
+  const firstArticle = useRef(article);
+  const change = task && article ? lookupChange(task, article) : undefined;
+  const dueStep =
+    event?.state !== 'unverified'
+      ? event?.steps.find(
+          (s) => s.id === task?.actionId || (!task?.actionId && event.steps.length === 1),
+        )
+      : undefined;
+  const cutoff = dueStep?.time ? parseBeijingTime(dueStep.due, dueStep.time) : undefined;
+  const entered = alarm ? parseReminder(reminderDate, time) : null;
+  const late =
+    dueStep &&
+    ((date && isDate(date) && date > dueStep.due) ||
+      (entered !== null &&
+        (cutoff !== undefined ? entered >= cutoff : beijingDate(entered) > dueStep.due)));
   const verified = review && verifiedRegistration(currentRegistration());
   const savedDay = task && taskDay(task);
   const info = task && taskNotice(task, seed, state.profile, today, now);
@@ -130,6 +167,47 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   }
   async function save() {
     if (guard.current) return;
+    let link = {};
+    if (!task && returning) {
+      const latest = matchNotice(returnMilestone.origin.slice(7));
+      if (!returnDay(latest, beijingDate(clock.now()))) {
+        setError('报到安排已过或来源有变，请返回核对。');
+        return;
+      }
+      link = {
+        sourceId: returnMilestone.eventId,
+        actionId: returnMilestone.actionId,
+        origin: returnMilestone.origin,
+        sourceTitle: returnMilestone.sourceTitle,
+      };
+    } else if (!task && directed) {
+      const fresh = liveAffairs(seed, state.profile, clock.now()).find(
+        (e) => e.eventId === edition?.eventId,
+      );
+      const notice = origin && matchNotice(origin.slice(7));
+      if (!fresh?.canPlan || !notice || evidenceStatus(notice) !== 'verified') {
+        setError((!fresh?.canPlan ? fresh?.scope : '原文待复核') + '，请返回核对。');
+        return;
+      }
+      link = { ...booking(fresh, fresh.steps[0]), origin, sourceTitle: notice.title };
+    } else if (!task && fromNotice && !review) {
+      const live = matchNotice(origin!.slice(7));
+      if (
+        !live ||
+        live.archived ||
+        live.multiple ||
+        live.due !== firstArticle.current?.due ||
+        live.title !== firstArticle.current?.title ||
+        (live.due && live.due < beijingDate(clock.now()))
+      ) {
+        if (route.params.date) {
+          setError('通知内容有变，请返回核对后再安排。');
+          return;
+        }
+      } else if (live.due && route.params.date && live.due === route.params.date) {
+        link = { sourceDate: live.due };
+      }
+    }
     if (!task && review) {
       const at = clock.now();
       const confirmed = verifiedRegistration(currentRegistration());
@@ -173,7 +251,7 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
                 ...fields,
                 origin: origin || null,
                 sourceTitle: origin ? entryTitle(seed, origin) : null,
-                ...(review ? reviewSource : {}),
+                ...(review ? reviewSource : link),
               },
             },
       );
@@ -198,7 +276,11 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
       title={task ? '计划详情' : '新建计划'}
       footer={
         <Stack gap={7}>
-          {error ? <Message warn>{error}</Message> : null}
+          {error ? (
+            <Message warn>{error}</Message>
+          ) : late ? (
+            <Message warn>安排或提醒可能晚于截止时间，建议提前。</Message>
+          ) : null}
           <Button
             label={task ? '保存修改' : '保存计划'}
             icon={Check}
@@ -238,11 +320,29 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
             {task?.originalTitle && task.originalTitle !== task.title && (
               <Sub>最初事项　{task.originalTitle}</Sub>
             )}
-            {review && verified ? (
+            {trusted && edition ? (
+              <Sub>报名截止 {timing(edition)}。个人日期仅用于提前复核。</Sub>
+            ) : review && verified ? (
               <Sub>报名截止 {registration.deadlineLabel}。个人日期仅用于提前复核。</Sub>
             ) : (
-              original && <Sub>原截止日期 {original} · 北京时间</Sub>
+              original && (
+                <Sub>
+                  {fromNotice && !edition ? '原日期线索' : '原截止日期'} {original} · 北京时间
+                </Sub>
+              )
             )}
+            {directed && !task && <Sub warn={!event?.canPlan}>{event?.scope}</Sub>}
+            {returning && (
+              <Sub warn={!validReturnNotice(article)}>
+                {validReturnNotice(article)
+                  ? '学校报到注册日 ' + returnMilestone.date + '。可自行选择复核日期。'
+                  : '报到信息待核对，已有计划保留。'}
+              </Sub>
+            )}
+            {fromNotice && !edition && !returning && !task && route.params.date && (
+              <Sub warn>日期线索 {route.params.date}，请在原文核对办理环节和截止时刻。</Sub>
+            )}
+            {change && <Message warn>{change}</Message>}
             {review && !task && (
               <Sub warn={programmingStatus(state.profile, now, verified) !== 'candidate'}>
                 {programmingScope(state.profile, now, verified)}
@@ -251,7 +351,7 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
             {task?.sourceDate && original !== task.sourceDate && (
               <Sub>最近确认的日期 {task.sourceDate}</Sub>
             )}
-            {info?.hint ? <Message warn>{info.hint}</Message> : null}
+            {info?.hint && !change ? <Message warn>{info.hint}</Message> : null}
             {info?.changed && task && info.deadline && (
               <Stack gap={8}>
                 <Sub warn>新截止日期 {info.deadline.deadlineDate}。未确认前，个人安排保持不变。</Sub>

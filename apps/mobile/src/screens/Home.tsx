@@ -3,6 +3,12 @@ import { View, useWindowDimensions } from 'react-native';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import { CampusHeader } from '../CampusHeader';
 import { registration } from '@dut/content/src/notices/registration';
+import { actionable } from '@dut/content/src/notices/affairs';
+import { exam, exchange, timing } from '@dut/content/src/notices/editions';
+import { noticeMatch } from '@dut/content/src/notices/model';
+import { Attention } from '../campus/Attention';
+import { AffairRows } from '../campus/AffairRows';
+import { useAffairs, useOpenAffair } from '../campus/useAffairs';
 import { useRegistration } from '../competitions/useRegistration';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
@@ -20,7 +26,6 @@ import {
   calendarAt,
   addDays,
   applicability,
-  nextAction,
   recommendationSearch,
   mondayIndex,
   search,
@@ -69,6 +74,8 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   React.useEffect(() => setLimit(10), [query, filter]);
   const hits = useMemo(() => search(seed, query), [seed, query]);
   const recommend = filter === '全部' ? recommendationSearch(query, state.profile) : undefined;
+  const review = useRegistration();
+  const open = useOpenAffair();
   const shown = hits.filter((h) => {
     if (recommend && h.type === 'source') {
       const scope = seed.sources.find((s) => s.id === h.id)?.facultyScope;
@@ -81,7 +88,8 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
     const ds = seed.deadlines.filter((d) => d.sourceId === h.id);
     if (filter === '历史通知')
       return s.historicalExample || (ds.length > 0 && ds.every((d) => d.deadlineDate < today));
-    return ds.some((d) => applicability(s, state.profile, today, d).eligible);
+    const event = review.events.find((e) => e.eventId === s.id);
+    return event ? event.canPlan : ds.some((d) => applicability(s, state.profile, today, d).eligible);
   });
   const { study, studyHint } = useMemo(() => {
     if (!query.trim() || !['全部', '已收藏'].includes(filter))
@@ -106,7 +114,6 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       state.competitions,
     );
   }, [filter, query, state.competitions, state.favorites, today]);
-  const review = useRegistration();
   const compactResults = useSingleColumn();
   const campusRaces = useMemo(() => {
     if (!query.trim() || filter === '已收藏') return [];
@@ -120,6 +127,17 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
     });
   }, [filter, query, today, review.status]);
   const singleReview = campusRaces.length === 1 && campusRaces[0].source.id === registration.eventId;
+  const otherAffairs = review.events.filter((e) => {
+    if (
+      !query.trim() ||
+      !['可加入计划', '历史通知'].includes(filter) ||
+      (e.eventId !== exam.eventId && e.eventId !== exchange.eventId) ||
+      !e.notice
+    )
+      return false;
+    if (filter === '可加入计划' ? !e.canPlan : e.state !== 'closed') return false;
+    return e.title.includes(query.trim()) || !!noticeMatch(e.notice, query);
+  });
   const matchingNotices =
     query.trim() && ['全部', '已收藏'].includes(filter)
       ? (require('../notices/store') as typeof import('../notices/store')).searchNotices(
@@ -135,7 +153,13 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
   const intent = filter === '全部' ? studentIntent(query) : undefined;
   const mocks = filter === '全部' ? mockCourses({ query }) : [];
   const mock = mocks.length > 0;
-  const resultCount = shown.length + races.length + campusRaces.length + study.length + notices.length;
+  const resultCount =
+    shown.length +
+    races.length +
+    campusRaces.length +
+    study.length +
+    notices.length +
+    otherAffairs.length;
   // Keep the first filtered hit above tall suggestions without counting or paging it twice.
   const candidate = shown[0];
   const source =
@@ -183,6 +207,19 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       {mock && studyHint && <Sub>{studyHint}</Sub>}
       {mocks.map((course) => (
         <MockEntry course={course} key={course} />
+      ))}
+      {otherAffairs.map((e) => (
+        <Panel flat key={e.eventId}>
+          <Item
+            title={e.title}
+            testID={'results-' + e.eventId}
+            description={
+              timing(e.eventId === exam.eventId ? exam : exchange) +
+              (e.state === 'closed' ? ' 已截止' : ' 截止')
+            }
+            onPress={() => open(e)}
+          />
+        </Panel>
       ))}
       {!!notices.length && (
         <Panel flat>
@@ -291,10 +328,11 @@ export function Home() {
   const [year, m, d] = today.split('-');
   const { next, pending } = useMemo(() => homePlans(tasks, today), [tasks, today]);
   const marked = useMemo(() => pendingDays(tasks), [tasks]);
-  const due = useMemo(() => nextAction(seed, profile, today, tasks), [seed, profile, today, tasks]);
-  const review = useRegistration(today <= registration.day && registration.day <= addDays(today, 7));
-  const available = review.status === 'candidate';
-  const suggestReview = available && !review.existing && (!due || registration.day < due.deadlineDate);
+  const { events } = useAffairs();
+  const upcoming = actionable(events, tasks, today);
+  const recentVisible = recent.filter(
+    (key) => !upcoming.some((event) => event.source && key === 'source:' + event.eventId),
+  );
   const quick = [
     ['校园门户', 'source:portal', Landmark],
     ['教务处', 'source:teach', GraduationCap],
@@ -309,71 +347,16 @@ export function Home() {
   const guide = seed.guides.find((g) => g.id === lastGuide?.slice(6));
   const guideCount = guide?.steps.filter((step) => state.steps.includes(step.id)).length || 0;
   const suggested = recent.length ? [] : introGuides(seed, profile.cohort, today);
-  const source = due && seed.sources.find((s) => s.id === due.sourceId);
   const singleColumn = useSingleColumn();
-  const reviewCard = (
-    <Section title="即将截止">
-      <Panel flat>
-        <Item
-          testID="recommend-programming"
-          title={registration.title}
-          description={'报名截止 ' + registration.deadlineLabel + ' · 请核对全日制本科生身份'}
-          onPress={() => nav.push('CampusRaces', { only: [registration.eventId] })}
-        />
-      </Panel>
+  const deadlineCard = upcoming.length > 0 && (
+    <Section
+      title="即将截止"
+      action="全部事项"
+      onPress={() => nav.navigate('Tabs', { screen: 'Calendar', params: { showAll: true } })}
+    >
+      <AffairRows home events={upcoming} />
     </Section>
   );
-  const seedCard = source && due && (
-    <Section title="即将截止">
-      <Panel flat>
-        <Tap
-          testID="recommend"
-          label={
-            '可加入的通知，' + source.title + '，' + due.deadlineDate + ' 截止，' + source.publisher
-          }
-          onPress={() => nav.push('Entry', { entry: 'source:' + source.id })}
-          style={{ paddingHorizontal: 15, paddingVertical: 12, borderRadius: 16 }}
-        >
-          <Row gap={9}>
-            <Stack gap={5} style={{ flex: 1 }}>
-              <Row gap={5} wrap style={{ justifyContent: 'space-between' }}>
-                <Row gap={4} style={{ maxWidth: '100%' }}>
-                  <Bell color={c.muted} size={14} />
-                  <Txt size={13} tone="muted" weight="500">
-                    {source.publisher}
-                  </Txt>
-                </Row>
-                {due.deadlineDate !== today && (
-                  <View
-                    style={{
-                      backgroundColor: c.warmBg,
-                      borderRadius: 7,
-                      paddingHorizontal: 7,
-                      paddingVertical: 1,
-                    }}
-                  >
-                    <Txt size={13} weight="600" tone="warm">
-                      {dayName(due.deadlineDate)}
-                    </Txt>
-                  </View>
-                )}
-              </Row>
-              <Txt size={17} weight="600" testID="upcoming-title">
-                {source.title}
-              </Txt>
-              {due.deadlineDate === today && (
-                <Txt size={14} tone="danger" weight="600">
-                  今日截止，具体时间见原文
-                </Txt>
-              )}
-            </Stack>
-            <ChevronRight size={17} strokeWidth={2.6} color={c.chevron} />
-          </Row>
-        </Tap>
-      </Panel>
-    </Section>
-  );
-  const deadlineCard = suggestReview ? reviewCard : seedCard;
   const campusButton = (
     <Tap
       label={'修改校区，' + campus}
@@ -533,18 +516,9 @@ export function Home() {
                           const date = addDays(today, i);
                           const isSelected = date === (active || today);
                           const has = marked.has(date);
-                          const dot =
-                            (available && date === registration.day) ||
-                            seed.deadlines.some(
-                              (d) =>
-                                d.deadlineDate === date &&
-                                applicability(
-                                  seed.sources.find((s) => s.id === d.sourceId)!,
-                                  profile,
-                                  today,
-                                  d,
-                                ).eligible,
-                            );
+                          const dot = events.some(
+                            (event) => event.canPlan && event.steps.some((s) => s.due === date),
+                          );
                           return (
                             <Tap
                               key={date}
@@ -689,16 +663,17 @@ export function Home() {
               {split && deadlineCard}
             </Stack>
             <Stack gap={16} style={split ? { flex: 1, minWidth: 0 } : undefined}>
-              {recent.length > 0 && (
+              {!split && deadlineCard}
+              <Attention events={events} />
+              {recentVisible.length > 0 && (
                 <Section
                   title="最近读过"
                   action="全部记录"
                   onPress={() => nav.push('Collection', { list: 'recent' })}
                 >
-                  <Entries entries={recent.slice(0, 3)} />
+                  <Entries entries={recentVisible.slice(0, 3)} />
                 </Section>
               )}
-              {!split && deadlineCard}
               {guide && guideCount < guide.steps.length && (
                 <Section title="继续上次的指南">
                   <Panel flat>

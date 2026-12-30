@@ -1,6 +1,6 @@
 {
   "name": "dut-companion",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "packageManager": "pnpm@11.25.0",
@@ -34,6 +34,7 @@
     "content:build": "tsx packages/content/scripts/build.ts",
     "typecheck": "tsc --noEmit",
     "check": "pnpm content:check && pnpm content:build && pnpm typecheck && pnpm test",
+    "test:affairs": "node scripts/ui-campus-deadlines.mjs && node scripts/ui-affairs.mjs",
     "test:ui": "pnpm export:web && node scripts/ui-all.mjs",
     "test:teaching": "pnpm web:build && node --import tsx scripts/study-samples.mjs && node --import tsx scripts/ui-teaching.mjs && node --import tsx scripts/ui-scaffold.mjs && node --import tsx scripts/ui-own-tutor.mjs && node --import tsx scripts/ui-study.mjs && node scripts/ui-teaching-file.mjs",
     "config:check": "node scripts/native-config.mjs",

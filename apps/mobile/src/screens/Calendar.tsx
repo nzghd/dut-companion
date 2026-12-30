@@ -1,6 +1,6 @@
 import { CampusHeader } from '../CampusHeader';
-import { registration } from '@dut/content/src/notices/registration';
-import { useRegistration } from '../competitions/useRegistration';
+import { useAffairs } from '../campus/useAffairs';
+import { AffairRows } from '../campus/AffairRows';
 import { mondayIndex } from '@dut/domain';
 import { Glyph, useSingleColumn } from '../ui';
 import { useEffect, useRef, useState } from 'react';
@@ -35,7 +35,7 @@ import {
   useColors,
   Field,
 } from '../ui';
-import { Plans, Entries } from './common';
+import { Plans } from './common';
 import {
   pendingDays,
   plansOn,
@@ -95,7 +95,7 @@ export function MonthGrid({
   const c = useColors();
   const cells = monthCells(date);
   const marked = plain ? null : pendingDays(state.tasks);
-  const review = useRegistration(!plain);
+  const { events } = useAffairs(!plain);
   return (
     <Panel flat>
       <DateControl label="个月" value={date} onChange={select} />
@@ -115,8 +115,7 @@ export function MonthGrid({
             const own = marked?.has(day);
             const published =
               !plain &&
-              (seed.deadlines.some((d) => d.deadlineDate === day) ||
-                (review.verified && today >= registration.publishedOn && day === registration.day));
+              events.some((e) => e.state !== 'unverified' && e.steps.some((s) => s.due === day));
             const active = date === day;
             const boundary =
               !plain &&
@@ -312,15 +311,14 @@ export function Calendar() {
   const all = mode === '全部';
   const current = all ? today : date;
   const tasks = plansOn(state.tasks, all ? undefined : date);
-  const deadlines = seed.deadlines
-    .filter((d) => (all ? d.deadlineDate >= today : d.deadlineDate === date))
-    .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
-  const ids = Array.from(new Set(deadlines.map((d) => d.sourceId)));
-  const review = useRegistration();
-  const publicReview =
-    review.verified &&
-    today >= registration.publishedOn &&
-    (all ? review.now < registration.deadline : date === registration.day);
+  const { events } = useAffairs();
+  const publicEvents = events
+    .filter(
+      (e) =>
+        e.steps.length > 0 &&
+        (all ? e.state === 'active' || e.state === 'upcoming' : e.steps.some((s) => s.due === date)),
+    )
+    .sort((a, b) => a.steps[0].due.localeCompare(b.steps[0].due));
   const termStart = seed.calendar.windows.find((t) => t.week1Monday === current);
   const pause = seed.calendar.breaks.find((t) => t.from === current);
   const holiday = holidayDay(current);
@@ -457,22 +455,11 @@ export function Calendar() {
         )}
       </Section>
       <Section title={all ? '近期公开事项' : '当天公开事项'}>
-        {(!!ids.length || !publicReview) && (
-          <Entries
-            calendar
-            day={all ? undefined : date}
-            entries={ids.map((s) => 'source:' + s)}
-            empty="本地资料未收录这一天的公开事项。"
-          />
-        )}
-        {publicReview && (
-          <Panel flat>
-            <Item
-              testID="calendar-programming"
-              title={registration.title}
-              description={'报名截止 ' + registration.deadlineLabel + ' · ' + review.scope}
-              onPress={() => nav.push('CampusRaces', { only: [registration.eventId] })}
-            />
+        {publicEvents.length ? (
+          <AffairRows events={publicEvents} />
+        ) : (
+          <Panel>
+            <Sub>本地资料未收录这一天的公开事项。</Sub>
           </Panel>
         )}
       </Section>

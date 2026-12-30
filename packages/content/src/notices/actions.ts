@@ -1,4 +1,5 @@
 import { addDays, beijingDate, isDate } from '@dut/domain';
+import { editionFor, exchange, exam, evidenceStatus, modeling, phase, recommended } from './editions';
 import {
   activeDue,
   isRegistration,
@@ -45,18 +46,31 @@ export const focused = (n: Notice) =>
   );
 export const focusFilter = (xs: Notice[], studentOnly: boolean, p: Preferences) =>
   studentOnly ? xs.filter((n) => focused(n) || follows(n, p) || marked(n, p.saved)) : xs;
+const belongsToFaculty = (s: { host: string; name: string }, faculty?: string | null) =>
+  !!faculty &&
+  (s.name === faculty ||
+    (faculty === 'future-ai' && ['aihub', 'futureschool'].includes(s.host)) ||
+    (faculty === 'math' && s.host === 'math') ||
+    (faculty === 'software' && s.host === 'ss'));
+
+// A source match says who published the notice. It cannot determine who is eligible.
+export function facultyUpdates(items: Notice[], faculty: string | null, today: string) {
+  if (!faculty || faculty === 'other') return [];
+  const since = addDays(today, -13);
+  return items.filter(
+    (n) =>
+      !n.archived &&
+      focused(n) &&
+      n.refs.some(
+        ({ row, source }) =>
+          belongsToFaculty(source, faculty) && row.date && row.date >= since && row.date <= today,
+      ),
+  );
+}
+
 export const subscriptionIds = (p: Preferences, faculty = '') =>
   channels
-    .filter(
-      (s) =>
-        coreIds.includes(s.id) ||
-        p.follows.includes(s.host) ||
-        (faculty &&
-          (s.name === faculty ||
-            (faculty === 'future-ai' && ['aihub', 'futureschool'].includes(s.host)) ||
-            (faculty === 'math' && s.host === 'math') ||
-            (faculty === 'software' && s.host === 'ss'))),
-    )
+    .filter((s) => coreIds.includes(s.id) || p.follows.includes(s.host) || belongsToFaculty(s, faculty))
     .map((s) => s.id);
 export function composeRead(p: Preferences, seen: Notice[]) {
   return seen.reduce((q, x) => mark(q, x, 'read', true), p);
@@ -93,6 +107,14 @@ export function stale(feed: Feed, now: number) {
 export const resetPrefs = (p: Preferences) =>
   preferences({ ...p, saved: [], read: [], follows: [], topics: [], auto: false });
 export function planFor(n: Notice, today: string, now = Date.now()) {
+  const edition = editionFor(n);
+  if (edition === exam || edition === exchange) {
+    return {
+      title: edition.planTitle,
+      date: activeDue(n, today, now) ? recommended(edition, now) : '',
+      origin: 'notice:' + n.key,
+    };
+  }
   if (isRegistration(n)) {
     return {
       title: registration.planTitle,
@@ -127,13 +149,23 @@ function fold(line: string) {
   }
   return chars;
 }
-export function calendarFile(n: Notice, date: string, now: number) {
+export function calendarFile(n: Notice, date: string, now: number, step?: 'register' | 'pay') {
+  const edition = editionFor(n);
+  const trusted = edition && evidenceStatus(n) === 'verified';
+  if (step && (!trusted || edition !== modeling || phase(edition, now) !== 'active'))
+    throw Error('报名信息已变化，请重新核对。');
   const ref = n.refs[0];
   if (!ref || !validateOpen(ref.source.id, ref.row.url) || !isDate(date) || !/^20\d\d-/.test(date))
     throw Error('请先确认日期和来源');
   const stamp = new Date(now).toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z';
   const compact = (d: string) => d.replace(/-/g, '');
-  const identity = encodeURIComponent(n.key) + '@dut-companion.local';
+  const key = trusted && edition === exchange ? exchange.url.slice(8) : n.key;
+  const identity = encodeURIComponent(key + (step ? '#' + step : '')) + '@dut-companion.local';
+  const title = step
+    ? '2027 美赛 · ' + (step === 'pay' ? '缴费' : '报名')
+    : trusted && edition && 'planTitle' in edition
+      ? edition.planTitle
+      : n.title;
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -144,7 +176,7 @@ export function calendarFile(n: Notice, date: string, now: number) {
     'DTSTAMP:' + stamp,
     'DTSTART;VALUE=DATE:' + compact(date),
     'DTEND;VALUE=DATE:' + compact(addDays(date, 1)),
-    'SUMMARY:' + escapeField(n.title),
+    'SUMMARY:' + escapeField(title),
     'DESCRIPTION:' + escapeField(metadata(n) + ' · 个人安排，具体时间以原通知为准。\n' + ref.row.url),
     'URL:' + ref.row.url,
     'END:VEVENT',

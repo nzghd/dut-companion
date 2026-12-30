@@ -24,6 +24,7 @@ import {
 import {
   dateLabel,
   focusFilter,
+  facultyUpdates,
   important,
   metadata,
   noticeDay,
@@ -33,12 +34,18 @@ import {
   stale,
 } from '@dut/content/src/notices/actions';
 import { useNav, useApp, type Routes } from '../runtime';
+import { activeDue, isRegistration, registration } from '@dut/content/src/notices/registration';
+import { isReturnPlan, returnDay, returnMilestone } from '@dut/content/src/notices/academic';
+import { matchesStep, stepProgress } from '@dut/content/src/notices/affairs';
 import {
-  activeDue,
-  isRegistration,
-  registration,
-  verifiedRegistration,
-} from '@dut/content/src/notices/registration';
+  editionFor,
+  evidenceStatus,
+  exam,
+  exchange,
+  phase,
+  timing,
+  provision,
+} from '@dut/content/src/notices/editions';
 import { useRegistration } from '../competitions/useRegistration';
 import { useSchoolTime } from '../competitions/useSchoolTime';
 import {
@@ -81,14 +88,22 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
   const { items, prefs, feed, step, message } = useNotices();
   const [f, set] = useState<Filters>(() => ({
     ...initialFilters(),
-    mode: route.params?.savedOnly ? '已收藏' : '最新',
+    mode: route.params?.savedOnly ? '已收藏' : route.params?.facultyOnly ? '未读' : '最新',
   }));
   const [pick, picking] = useState(false),
     [source, findSource] = useState('');
   const [student, prioritize] = useState(true);
   const [limit, more] = useState(batch);
-  const chosen = !!(f.area || f.host || f.grade || f.major);
+  const [facultyOnly, setFacultyOnly] = useState(!!route.params?.facultyOnly);
+  const faculty = state.profile.faculty;
+  const hasFaculty = !!faculty && faculty !== 'other';
+  const originItems = useMemo(
+    () => (facultyOnly && hasFaculty ? facultyUpdates(items, faculty, today) : items),
+    [facultyOnly, hasFaculty, items, faculty, today],
+  );
+  const chosen = !!((facultyOnly && hasFaculty) || f.area || f.host || f.grade || f.major);
   const selection = [
+    facultyOnly && hasFaculty && '本学院 · 近 14 天',
     f.area === '全校' ? '校级部门' : f.area,
     byHost.get(f.host),
     f.grade && f.grade + '级',
@@ -103,8 +118,12 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
   const [titlesOnly, setTitlesOnly] = useState(false);
   const related = useMemo(
     () =>
-      focusFilter(filter(items, { ...f, q: query }, prefs, today, now), preferred && student, prefs),
-    [items, prefs, today, now, query, f, preferred, student],
+      focusFilter(
+        filter(originItems, { ...f, q: query }, prefs, today, now),
+        preferred && student,
+        prefs,
+      ),
+    [originItems, prefs, today, now, query, f, preferred, student],
   );
   const direct = useMemo(
     () => (query.trim() ? related.filter((n) => noticeMatch(n, query) === 'title') : related),
@@ -130,6 +149,7 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
   const offerSource = !!intent && !list.length;
   const patch = (change: Partial<Filters>) => set((prev) => ({ ...prev, ...change }));
   function clear() {
+    setFacultyOnly(false);
     set(initialFilters());
     findSource('');
     setQuery('');
@@ -272,6 +292,13 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
               maxLength={4}
               onChangeText={(v) => patch({ grade: v.replace(/\D/g, '') })}
             />
+            {hasFaculty && (
+              <Button
+                label={facultyOnly ? '取消本学院筛选' : '本学院 · 近 14 天'}
+                kind="link"
+                onPress={() => setFacultyOnly((v) => !v)}
+              />
+            )}
             {!!state.profile.cohort && (
               <Button
                 kind="link"
@@ -301,7 +328,13 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
           </Panel>
         )}
         {!!selection && !pick && (
-          <Tap label="清除来源筛选" onPress={() => patch({ host: '', area: '', grade: '', major: '' })}>
+          <Tap
+            label="清除来源筛选"
+            onPress={() => {
+              setFacultyOnly(false);
+              patch({ host: '', area: '', grade: '', major: '' });
+            }}
+          >
             <Txt size={14} tone="accent">
               {selection}　×
             </Txt>
@@ -437,6 +470,7 @@ function NoticeRow({ n, index, query, now }: { n: Notice; index: number; query: 
   const read = marked(n, prefs.read),
     saved = marked(n, prefs.saved);
   const soon = activeDue(n, today, now);
+  const edition = editionFor(n);
   const reason = noticeMatch(n, query);
   const matchLabel = reason === 'source' ? '来源匹配 · ' : reason === 'topic' ? '主题相关 · ' : '';
   return (
@@ -475,13 +509,17 @@ function NoticeRow({ n, index, query, now }: { n: Notice; index: number; query: 
             {matchLabel}
             {n.topic}
           </Txt>
-          {isRegistration(n) ? (
+          {edition ? (
             <Txt size={12} tone={soon ? 'warm' : 'muted'}>
-              {!verifiedRegistration(n)
+              {evidenceStatus(n) !== 'verified'
                 ? '报名日期待复核'
                 : soon
-                  ? dateLabel(registration.day, today) + ' ' + registration.time + ' 截止'
-                  : '报名已截止'}
+                  ? [dateLabel(edition.day, today), 'time' in edition ? edition.time : '', '截止']
+                      .filter(Boolean)
+                      .join(' ')
+                  : phase(edition, now) === 'upcoming'
+                    ? '尚未开放'
+                    : '报名已截止'}
             </Txt>
           ) : soon ? (
             <Txt size={12} tone="warm">
@@ -510,13 +548,13 @@ function NoticeRow({ n, index, query, now }: { n: Notice; index: number; query: 
 }
 
 export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDetail'>) {
-  const { today, notify, state, seed } = useApp(),
+  const { today, notify, state } = useApp(),
     nav = useNav(),
     small = useSingleColumn();
   const { prefs, feed } = useNotices();
   const n = matchNotice(route.params.id);
   const school = !!n && isRegistration(n);
-  const review = useRegistration(school);
+  const review = useRegistration(!!n);
   useEffect(() => {
     if (n && !marked(n, prefs.read)) updatePrefs(mark(prefs, n, 'read', true));
   }, [n, prefs]);
@@ -529,23 +567,41 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
     );
   const stored = marked(n, prefs.saved);
   const scope = leaveScope(n);
-  const entry = seed.sources.find(
-    (s) =>
-      s.kind === 'official' &&
-      n.refs.some((r) => r.row.url === s.url) &&
-      seed.deadlines.some((d) => d.sourceId === s.id),
+  const edition = editionFor(n);
+  const event = review.events.find(
+    (e) => e.eventId === edition?.eventId || (e.category === 'policy' && e.notice === n),
   );
+  const policy = event?.category === 'policy';
+  const entry = event?.source;
+  const directed = edition === exam || edition === exchange;
+  const directOK = !!(event?.canPlan && evidenceStatus(n) === 'verified');
+  const returnDate = scope && returnDay(review.events.find((e) => e.milestone)?.notice, today);
+  const returnPlan = scope ? state.tasks.find(isReturnPlan) : undefined;
+  const planned = event ? stepProgress(event, state.tasks).added.length : 0;
   const existing = school
     ? review.existing
-    : state.tasks.find((t) => n.refs.some((r) => t.origin === 'notice:' + storyKey(r.row.url)));
+    : returnPlan
+      ? returnPlan
+      : directed && event
+        ? state.tasks.find((t) => matchesStep(event, event.steps[0], t))
+        : state.tasks.find((t) => n.refs.some((r) => t.origin === 'notice:' + storyKey(r.row.url)));
   const first = n.refs[0];
-  const past = school ? review.status === 'closed' : n.due && n.due < today;
+  const past = event ? event.state === 'closed' : n.due && n.due < today;
   const showContest = () => nav.push('CampusRaces', { only: [registration.eventId] });
   const watch = prefs.topics.includes(n.topic);
   function go() {
     if (!n) return;
     if (existing) {
       nav.push('Editor', { taskId: existing.id });
+      return;
+    }
+    if (returnDate) {
+      nav.push('Editor', {
+        milestone: 'return',
+        title: returnMilestone.title,
+        origin: returnMilestone.origin,
+        date: returnDate,
+      });
       return;
     }
     if (school) {
@@ -557,7 +613,8 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
       nav.push('Entry', { entry: 'source:' + entry.id });
       return;
     }
-    nav.push('Editor', planFor(n, today));
+    if (directed && !directOK) return;
+    nav.push('Editor', planFor(n, today, review.now));
   }
   return (
     <Page
@@ -585,6 +642,7 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
             onPress={() => void visit(first.row.url, notify, first.source.id)}
           />
           <Button
+            disabled={directed && !existing && !directOK}
             label={
               existing
                 ? '查看计划'
@@ -592,9 +650,25 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
                   ? review.status === 'candidate'
                     ? '安排复核'
                     : '查看校赛'
-                  : entry
-                    ? '核对并加入'
-                    : '加入计划'
+                  : returnDate
+                    ? '安排返校复核'
+                    : directed
+                      ? directOK
+                        ? '安排复核'
+                        : past
+                          ? '报名已截止'
+                          : event?.state === 'upcoming'
+                            ? '尚未开放'
+                            : '待核对'
+                      : policy
+                        ? '查看政策'
+                        : entry
+                          ? planned
+                            ? '查看办理步骤'
+                            : event?.canPlan
+                              ? '核对并加入'
+                              : '查看适用范围'
+                          : '加入计划'
             }
             testID="notice-plan"
             grow
@@ -625,13 +699,73 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
             onPress={showContest}
           />
         </Panel>
+      ) : directed && event && edition ? (
+        <Panel>
+          <Txt weight="600" size={16} testID="notice-affair-deadline">
+            {event.state === 'unverified' || evidenceStatus(n) !== 'verified'
+              ? '报名信息待复核'
+              : '报名截止 ' + timing(edition)}
+          </Txt>
+          <Sub>
+            {provision(
+              edition,
+              edition === exchange && n.refs.some((r) => r.row.url === exchange.panjin.url),
+            )}
+          </Sub>
+          {!directOK && (
+            <Sub warn>
+              {evidenceStatus(n) !== 'verified' ? '当前原文已变化，请重新核对。' : event.scope}
+            </Sub>
+          )}
+          {directOK && !existing && (
+            <Sub>建议 {planFor(n, today, review.now).date} 复核，个人日期可以修改。</Sub>
+          )}
+          <Sub>核对日期 {event.verifiedAt}</Sub>
+          {edition === exchange && (
+            <>
+              <Line />
+              <Sub>同一项目共用一份计划。盘锦校区的申请条件和资助说明请看校区原文。</Sub>
+              {event.sources.map((url) => {
+                const other = matchNotice(storyKey(url));
+                return !other ||
+                  other === n ||
+                  other.archived ||
+                  evidenceStatus(other) !== 'verified' ? null : (
+                  <Button
+                    key={url}
+                    kind="link"
+                    testID="affair-peer"
+                    label={url === exchange.panjin.url ? '查看盘锦校区通知' : '查看学校项目通知'}
+                    onPress={() => nav.replace('NoticeDetail', { id: other.key })}
+                  />
+                );
+              })}
+            </>
+          )}
+        </Panel>
       ) : scope ? (
         <StudentDates focus="undergrad" view="detail" panjin={scope === 'panjin'} />
       ) : entry ? (
         <Panel flat>
           <Item
-            title="已核对的校方事项"
-            description="查看适用校区、各项截止日和现有计划"
+            title={
+              policy
+                ? '历史政策 · 仅供核对'
+                : event?.state === 'unverified'
+                  ? '校方事项待复核'
+                  : '已核对的校方事项'
+            }
+            description={
+              policy
+                ? event.scope
+                : [
+                    event?.scope,
+                    event?.state === 'active' && event.steps[0]?.due + ' 截止',
+                    planned > 0 && '已安排 ' + planned + ' / ' + event?.steps.length + ' 步',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')
+            }
             onPress={() => nav.push('Entry', { entry: 'source:' + entry.id })}
           />
         </Panel>

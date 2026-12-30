@@ -1,4 +1,5 @@
 import { addDays, isDate } from '@dut/domain';
+import { editionFor, evidenceStatus } from './editions';
 import { activeDue } from './registration';
 import { channels, registry, topics, type Source, type Topic, type Area } from './sources';
 
@@ -158,7 +159,7 @@ const rules: [Topic, RegExp][] = [
   ['实习就业', /就业|实习|招聘|双选|宣讲会|选调生|招录|生源信息|求职|择业/],
   [
     '升学交流',
-    /推免|推荐免试|硕士研究生|博士研究生|招生|考研|研招|复试|留学|交换生|国际交流|公派|访学|出国|夏令营|冬令营/,
+    /推免|推荐免试|硕士研究生|博士研究生|招生|考研|研招|复试|留学|大学.{0,14}暑期.{0,4}课程|交换生|国际交流|公派|访学|出国|夏令营|冬令营/,
   ],
   [
     '竞赛科研',
@@ -191,6 +192,7 @@ export interface Notice {
   date: string | null;
   due?: string;
   multiple: boolean;
+  disputed?: boolean;
   archived?: boolean;
   refs: Citation[];
   topic: Topic;
@@ -236,7 +238,16 @@ export function collect(feed: Feed): Notice[] {
         titles.set(k, card);
       }
       urls.set(row.url, card);
-      if (card.refs.some((r) => r.source.id === source.id && r.row.url === row.url)) continue;
+      const repeated = card.refs.find((r) => r.source.id === source.id && r.row.url === row.url);
+      if (repeated) {
+        const previous = repeated.row;
+        // Duplicate links are common. Never prefer the first by accident if their facts conflict.
+        if (previous.due !== row.due || previous.title !== row.title || previous.date !== row.date) {
+          card.multiple = true;
+          delete card.due;
+        }
+        continue;
+      }
       card.refs.push({ source, row, state: b.state });
       if (row.date && row.date > (card.date || '')) card.date = row.date;
       if (row.due && !card.multiple) {
@@ -248,6 +259,10 @@ export function collect(feed: Feed): Notice[] {
       }
     }
   }
+  // Different offices can publish separate articles for one verified procedure.
+  // Surface a disagreement in either article on both, without joining their text or scope.
+  const disputed = new Set(groups.filter((n) => evidenceStatus(n) === 'unverified').map(editionFor));
+  if (disputed.size) for (const n of groups) if (disputed.has(editionFor(n))) n.disputed = true;
   return groups.sort(
     (a, b) => (b.date || '').localeCompare(a.date || '') || a.key.localeCompare(b.key),
   );

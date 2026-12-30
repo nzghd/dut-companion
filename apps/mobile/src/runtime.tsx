@@ -27,8 +27,8 @@ export type Routes = {
     | undefined;
   TutorSettings: undefined;
   Profile: undefined;
-  Editor: { taskId?: string; title?: string; date?: string; origin?: string };
-  Notices: { query?: string; savedOnly?: boolean } | undefined;
+  Editor: { taskId?: string; title?: string; date?: string; origin?: string; milestone?: 'return' };
+  Notices: { query?: string; savedOnly?: boolean; facultyOnly?: boolean } | undefined;
   NoticeDetail: { id: string };
   NoticeSettings: undefined;
   Services: undefined;

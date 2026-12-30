@@ -1,6 +1,8 @@
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import ExternalLink from 'lucide-react-native/icons/external-link';
 import { useApp, useNav } from '../runtime';
+import { isReturnPlan, returnDay, returnMilestone } from '@dut/content/src/notices/academic';
+import { useAffairs } from './useAffairs';
 import { Button, Panel, Row, Stack, Sub, Txt } from '../ui';
 import { visit } from '../notices/open';
 import { academicWinter, range, schoolLeaveURL, winter, type HolidayFocus } from './dates';
@@ -28,7 +30,11 @@ export function StudentDates({
   panjin?: boolean;
 }) {
   const nav = useNav();
-  const { seed, state, notify } = useApp();
+  const { seed, state, notify, today } = useApp();
+  const { events } = useAffairs();
+  const milestone = events.find((e) => e.milestone);
+  const suggested = returnDay(milestone?.notice, today);
+  const saved = state.tasks.find(isReturnPlan);
   const pause = academicWinter(seed);
   const full = view === 'detail';
   const showWinter = focus === 'undergrad' || full;
@@ -76,6 +82,26 @@ export function StudentDates({
               />
             ))}
           </Row>
+        )}
+        {focus !== 'newYear' && view !== 'detail' && (!!suggested || saved) && (
+          <Button
+            kind="soft"
+            label={saved ? '查看返校计划' : '安排返校复核'}
+            testID="plan-return"
+            onPress={() =>
+              nav.push(
+                'Editor',
+                saved
+                  ? { taskId: saved.id }
+                  : {
+                      milestone: 'return',
+                      title: returnMilestone.title,
+                      origin: returnMilestone.origin,
+                      date: suggested,
+                    },
+              )
+            }
+          />
         )}
         <Button
           kind="link"
