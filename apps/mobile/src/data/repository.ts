@@ -1,4 +1,5 @@
 import { defaults, validatePreferences } from '../competitions/model';
+import { isReviewTask } from '../competitions/registration';
 import { isDate, nextDone, systemClock, taskKey, type Clock } from '@dut/domain';
 import { commitWithReminders, unsupportedReminders, type ReminderScheduler } from './reminders';
 import type { Command, PlanRepository, Snapshot, Task, TaskInput } from './types';
@@ -50,6 +51,7 @@ function addTask(state: Snapshot, input: TaskInput, clock: Clock): Snapshot {
   if (!!sourceId !== !!actionId || sourceId === '' || actionId === '') {
     throw new Error('请同时提供来源与事项编号。');
   }
+  if (isReviewTask(input) && state.tasks.some(isReviewTask)) return state;
   if (sourceId && actionId) {
     const key = taskKey(sourceId, actionId);
     if (state.tasks.some((t) => t.sourceId && t.actionId && taskKey(t.sourceId, t.actionId) === key)) {

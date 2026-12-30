@@ -1,4 +1,11 @@
 import BellOff from 'lucide-react-native/icons/bell-off';
+import {
+  programmingScope,
+  programmingStatus,
+  verifiedRegistration,
+} from '@dut/content/src/notices/registration';
+import { isReviewTask } from '../competitions/registration';
+import { useSchoolTime } from '../competitions/useSchoolTime';
 import FileText from 'lucide-react-native/icons/file-text';
 import Folder from 'lucide-react-native/icons/folder';
 import PencilLine from 'lucide-react-native/icons/pencil-line';
@@ -345,7 +352,19 @@ export function taskNotice(
   seed: ReturnType<typeof useApp>['seed'],
   profile: ReturnType<typeof useApp>['state']['profile'],
   today: string,
+  now = Date.now(),
 ) {
+  if (isReviewTask(task)) {
+    const { currentRegistration } =
+      require('../competitions/useRegistration') as typeof import('../competitions/useRegistration');
+    const current = currentRegistration();
+    const verified = verifiedRegistration(current);
+    const hint =
+      programmingStatus(profile, now, verified) === 'candidate'
+        ? ''
+        : programmingScope(profile, now, verified) + ' · 已保留个人计划';
+    return { current, missing: !current, deadline: undefined, changed: false, scope: null, hint };
+  }
   if (task.origin?.startsWith('contest:')) {
     const { findContest, phase } =
       require('../competitions/catalogue') as typeof import('../competitions/catalogue');
@@ -391,7 +410,8 @@ export function taskNotice(
 export function PlanRow({ task, compact = false }: { task: Task; compact?: boolean }) {
   const { state, commit, seed, today } = useApp();
   const nav = useNav();
-  const { hint } = taskNotice(task, seed, state.profile, today);
+  const now = useSchoolTime(isReviewTask(task));
+  const { hint } = taskNotice(task, seed, state.profile, today, now);
   const day = taskDay(task);
   const overdue = !task.done && day && day < today;
   const date = day === today ? '今天' : day || '未定日期';

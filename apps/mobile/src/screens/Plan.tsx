@@ -12,6 +12,15 @@ import Bell from 'lucide-react-native/icons/bell';
 import { isDate, addDays, calendarAt, beijingDate } from '@dut/domain';
 import { useApp, entryTitle, type Routes } from '../runtime';
 import {
+  programmingScope,
+  programmingStatus,
+  registration,
+  verifiedRegistration,
+} from '@dut/content/src/notices/registration';
+import { isReviewTask, reviewSource } from '../competitions/registration';
+import { currentRegistration } from '../competitions/useRegistration';
+import { useSchoolTime } from '../competitions/useSchoolTime';
+import {
   Page,
   Section,
   Panel,
@@ -71,9 +80,12 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   const compact = useWindowDimensions().height <= 760;
   const web = Platform.OS === 'web';
   const alarmLabel = web ? '记录提醒时间' : '一次本地提醒';
-  const origin = task?.origin || route.params.origin;
+  const review = task ? isReviewTask(task) : route.params.origin === registration.origin;
+  const origin = review ? registration.origin : task?.origin || route.params.origin;
+  const now = useSchoolTime(review);
+  const verified = review && verifiedRegistration(currentRegistration());
   const savedDay = task && taskDay(task);
-  const info = task && taskNotice(task, seed, state.profile, today);
+  const info = task && taskNotice(task, seed, state.profile, today, now);
   const validOrigin = origin && entryTitle(seed, origin) && !info?.missing;
   const original = task?.originalSourceDate ?? task?.sourceDate;
   function chooseDate(v: string) {
@@ -118,6 +130,14 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
   }
   async function save() {
     if (guard.current) return;
+    if (!task && review) {
+      const at = clock.now();
+      const confirmed = verifiedRegistration(currentRegistration());
+      if (programmingStatus(state.profile, at, confirmed) !== 'candidate') {
+        setError(programmingScope(state.profile, at, confirmed) + '，请返回核对。');
+        return;
+      }
+    }
     if (!title.trim()) {
       setError('请先写下要做的事。');
       return;
@@ -153,6 +173,7 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
                 ...fields,
                 origin: origin || null,
                 sourceTitle: origin ? entryTitle(seed, origin) : null,
+                ...(review ? reviewSource : {}),
               },
             },
       );
@@ -217,7 +238,16 @@ function EditorForm({ route, navigation: nav }: EditorProps) {
             {task?.originalTitle && task.originalTitle !== task.title && (
               <Sub>最初事项　{task.originalTitle}</Sub>
             )}
-            {original && <Sub>原截止日期 {original} · 北京时间</Sub>}
+            {review && verified ? (
+              <Sub>报名截止 {registration.deadlineLabel}。个人日期仅用于提前复核。</Sub>
+            ) : (
+              original && <Sub>原截止日期 {original} · 北京时间</Sub>
+            )}
+            {review && !task && (
+              <Sub warn={programmingStatus(state.profile, now, verified) !== 'candidate'}>
+                {programmingScope(state.profile, now, verified)}
+              </Sub>
+            )}
             {task?.sourceDate && original !== task.sourceDate && (
               <Sub>最近确认的日期 {task.sourceDate}</Sub>
             )}

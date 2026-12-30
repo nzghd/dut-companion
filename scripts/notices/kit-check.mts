@@ -160,6 +160,26 @@ try {
     await status.getByText('新收录的测试通知仅在此测试有效', { exact: true }).waitFor();
     assert.equal(step, 2);
     ok('模拟后台刷新完成后，已打开的列表自动更新，保留搜索词');
+    const live = await browser.newPage({ timezoneId: 'America/Los_Angeles' });
+    live.on('pageerror', (e) => errors.push(e.message));
+    await live.clock.install({ time: new Date('2027-01-07T15:59:00Z') });
+    await live.clock.pauseAt(new Date('2027-01-07T15:59:56Z'));
+    await live.goto(base);
+    await live.getByRole('searchbox').fill('第二十六届大连理工大学大学生程序设计竞赛');
+    await live.locator('#modes [data-value="快截止"]').click();
+    const row = live.locator('#stream [data-do="open"]').filter({ hasText: '程序设计竞赛' });
+    await row.click();
+    const date = live.locator('#date');
+    assert.equal(await date.inputValue(), '2027-01-07');
+    await live.clock.fastForward(5000);
+    assert.equal(await date.inputValue(), '2027-01-08');
+    await date.fill('2027-01-12');
+    await live.clock.fastForward(43200000);
+    assert.match(await live.locator('#sheet').innerText(), /报名已截止/);
+    assert.equal(await date.inputValue(), '2027-01-12');
+    await live.locator('#close').click();
+    assert.equal(await row.count(), 0);
+    ok('北京时间跨日更新建议日期，正午移出快截止并保留手选日期');
   } finally {
     await browser.close();
   }

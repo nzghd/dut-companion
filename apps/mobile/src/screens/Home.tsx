@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import MapPin from 'lucide-react-native/icons/map-pin';
 import { CampusHeader } from '../CampusHeader';
+import { registration } from '@dut/content/src/notices/registration';
+import { useRegistration } from '../competitions/useRegistration';
 import ChevronDown from 'lucide-react-native/icons/chevron-down';
 import ChevronUp from 'lucide-react-native/icons/chevron-up';
 import Plus from 'lucide-react-native/icons/plus';
@@ -104,12 +106,20 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       state.competitions,
     );
   }, [filter, query, state.competitions, state.favorites, today]);
-  const campusRaces =
-    filter === '全部' && query.trim()
-      ? (require('../competitions/school') as typeof import('../competitions/school')).schoolMatches(
-          query,
-        )
-      : [];
+  const review = useRegistration();
+  const compactResults = useSingleColumn();
+  const campusRaces = useMemo(() => {
+    if (!query.trim() || filter === '已收藏') return [];
+    const { schoolMatches, programming } =
+      require('../competitions/school') as typeof import('../competitions/school');
+    return schoolMatches(query).filter((item) => {
+      if (item === programming && today < registration.publishedOn) return false;
+      if (filter === '可加入计划') return item === programming && review.status === 'candidate';
+      if (filter === '历史通知') return item === programming && review.status === 'closed';
+      return true;
+    });
+  }, [filter, query, today, review.status]);
+  const singleReview = campusRaces.length === 1 && campusRaces[0].source.id === registration.eventId;
   const matchingNotices =
     query.trim() && ['全部', '已收藏'].includes(filter)
       ? (require('../notices/store') as typeof import('../notices/store')).searchNotices(
@@ -220,8 +230,22 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         <Panel flat>
           <Item
             title={campusRaces[0].source.title}
-            description={'相关校方通知 ' + campusRaces.length + ' 份'}
-            onPress={() => nav.push('CampusRaces', { query })}
+            // Keep the cutoff above the keyboard at large text sizes. The accessible name stays full.
+            emphasis={compactResults && singleReview ? registration.compactTitle : undefined}
+            testID="results-campus"
+            description={
+              singleReview
+                ? review.status === 'candidate'
+                  ? '报名截止 ' + registration.deadlineLabel
+                  : review.scope
+                : '相关校方通知 ' + campusRaces.length + ' 份'
+            }
+            onPress={() =>
+              nav.push('CampusRaces', {
+                query,
+                only: filter === '全部' ? undefined : campusRaces.map((item) => item.source.id),
+              })
+            }
           />
         </Panel>
       )}
@@ -268,6 +292,9 @@ export function Home() {
   const { next, pending } = useMemo(() => homePlans(tasks, today), [tasks, today]);
   const marked = useMemo(() => pendingDays(tasks), [tasks]);
   const due = useMemo(() => nextAction(seed, profile, today, tasks), [seed, profile, today, tasks]);
+  const review = useRegistration(today <= registration.day && registration.day <= addDays(today, 7));
+  const available = review.status === 'candidate';
+  const suggestReview = available && !review.existing && (!due || registration.day < due.deadlineDate);
   const quick = [
     ['校园门户', 'source:portal', Landmark],
     ['教务处', 'source:teach', GraduationCap],
@@ -284,7 +311,19 @@ export function Home() {
   const suggested = recent.length ? [] : introGuides(seed, profile.cohort, today);
   const source = due && seed.sources.find((s) => s.id === due.sourceId);
   const singleColumn = useSingleColumn();
-  const deadlineCard = source && due && (
+  const reviewCard = (
+    <Section title="即将截止">
+      <Panel flat>
+        <Item
+          testID="recommend-programming"
+          title={registration.title}
+          description={'报名截止 ' + registration.deadlineLabel + ' · 请核对全日制本科生身份'}
+          onPress={() => nav.push('CampusRaces', { only: [registration.eventId] })}
+        />
+      </Panel>
+    </Section>
+  );
+  const seedCard = source && due && (
     <Section title="即将截止">
       <Panel flat>
         <Tap
@@ -334,6 +373,7 @@ export function Home() {
       </Panel>
     </Section>
   );
+  const deadlineCard = suggestReview ? reviewCard : seedCard;
   const campusButton = (
     <Tap
       label={'修改校区，' + campus}
@@ -493,16 +533,18 @@ export function Home() {
                           const date = addDays(today, i);
                           const isSelected = date === (active || today);
                           const has = marked.has(date);
-                          const dot = seed.deadlines.some(
-                            (d) =>
-                              d.deadlineDate === date &&
-                              applicability(
-                                seed.sources.find((s) => s.id === d.sourceId)!,
-                                profile,
-                                today,
-                                d,
-                              ).eligible,
-                          );
+                          const dot =
+                            (available && date === registration.day) ||
+                            seed.deadlines.some(
+                              (d) =>
+                                d.deadlineDate === date &&
+                                applicability(
+                                  seed.sources.find((s) => s.id === d.sourceId)!,
+                                  profile,
+                                  today,
+                                  d,
+                                ).eligible,
+                            );
                           return (
                             <Tap
                               key={date}

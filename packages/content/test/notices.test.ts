@@ -246,8 +246,11 @@ test('filtering respects multi-term search, grade, unit, area and archived statu
   assert.equal(filter(xs, { ...f, grade: '2025' }, p, day).length, 0);
   assert.equal(filter(xs, { ...f, area: '全校', host: 'math' }, p, day).length, 0);
   assert.equal(filter(xs, { ...f, mode: '未读' }, mark(p, n, 'read', true), day).length, 0);
-  assert.equal(filter([{ ...n, due: '2027-01-04' }], { ...f, mode: '快截止' }, p, day).length, 1);
-  assert.equal(filter([{ ...n, due: '2027-01-05' }], { ...f, mode: '快截止' }, p, day).length, 0);
+  // paired() has two conflicting dates. Check the seven-day boundary on a single source.
+  const single = collect(base())[0];
+  assert.equal(filter([{ ...single, due: '2027-01-04' }], { ...f, mode: '快截止' }, p, day).length, 1);
+  assert.equal(filter([{ ...single, due: '2027-01-05' }], { ...f, mode: '快截止' }, p, day).length, 0);
+  assert.equal(filter([{ ...n, due: '2027-01-04' }], { ...f, mode: '快截止' }, p, day).length, 0);
   assert.equal(focusFilter([{ ...n, title: '教职工年度考核安排' }], true, p).length, 0);
   assert.equal(watchSummary(xs, { ...p, follows: ['math'] }, day).unread, 1);
   assert.equal(watchSummary(xs, mark({ ...p, follows: ['math'] }, n, 'read', true), day).unread, 0);

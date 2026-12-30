@@ -49,8 +49,9 @@ import {
   type Filter,
 } from './catalogue';
 import { summaryFor, visibleScope } from './policy';
-import { directory, programming, programmingStatus, schoolResults, signUpEnds } from './school';
-import { useSchoolTime } from './useSchoolTime';
+import { directory, programming, schoolResults, signUpEnds } from './school';
+import { useRegistration } from './useRegistration';
+import { registration } from '@dut/content/src/notices/registration';
 const groups = [
   ['报名', ['报名候选', '7 天内截止', '预告', '需晋级', '时间待核', '练习评测', '已截止']],
   ['赛事条件', ['有奖金', '新手友好', '实习机会', '提供算力', '已核验', '只看收藏']],
@@ -345,10 +346,11 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
     [localOnly, linked, active, order, pref, q, state.favorites, today],
   );
   const shortcuts: Filter[] = ['报名候选', '7 天内截止', '有奖金'];
-  const now = useSchoolTime();
+  const { now, verified, status: registrationStatus } = useRegistration();
   const { matches: campusRefs, needsProfile } = schoolResults(q, {
     profile: state.profile,
     now,
+    verified,
     active,
     status,
     rules: localOnly ? (linked?.rows ?? []) : undefined,
@@ -393,12 +395,15 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
             ? {
                 closed: '报名已截止 · 查看校方原文',
                 outside: '入学年级不符 · 查看校方原文',
-                incomplete: '1 月 8 日 12:00 截止 · 还需确认校区或入学年级',
-                candidate: '1 月 8 日 12:00 截止 · 需核对全日制本科生身份',
-              }[programmingStatus(state.profile, now)]
+                unverified: '报名信息待复核 · 查看校方原文',
+                incomplete: registration.deadlineLabel + ' 截止 · 还需确认校区或入学年级',
+                candidate: registration.deadlineLabel + ' 截止 · 需核对全日制本科生身份',
+              }[registrationStatus]
             : q
               ? '相关校方资料 ' + campusRefs.length + ' 份'
-              : (now < signUpEnds && campusRefs.includes(programming) ? '含程序设计校赛等 ' : '共 ') +
+              : (verified && now < signUpEnds && campusRefs.includes(programming)
+                  ? '含程序设计校赛等 '
+                  : '共 ') +
                 campusRefs.length +
                 ' 份校方通知'
         }
@@ -628,7 +633,7 @@ export function Browse({ route }: NativeStackScreenProps<Routes, 'Competitions'>
             <Panel flat>
               <Item
                 title={programming.source.title}
-                description="1 月 8 日 12:00 截止 · 还需确认校区或入学年级"
+                description={registration.deadlineLabel + ' 截止 · 还需确认校区或入学年级'}
                 label="待核对的校赛"
                 icon={School}
                 iconTone="teal"

@@ -60,6 +60,14 @@ function subscribe(fn: () => void) {
   };
 }
 export const useNotices = () => useSyncExternalStore(subscribe, initial, initial);
+// A disabled row should not load the entire notice index on cold start.
+const emptyItems: Notice[] = [];
+const disabled = () => emptyItems;
+const getItems = () => initial().items;
+export function useNoticeItems(enabled: boolean) {
+  const get = enabled ? getItems : disabled;
+  return useSyncExternalStore(subscribe, get, get);
+}
 export function useNoticeHistory() {
   const { items, prefs } = useNotices();
   return useMemo(() => {

@@ -1,4 +1,6 @@
 import { CampusHeader } from '../CampusHeader';
+import { registration } from '@dut/content/src/notices/registration';
+import { useRegistration } from '../competitions/useRegistration';
 import { mondayIndex } from '@dut/domain';
 import { Glyph, useSingleColumn } from '../ui';
 import { useEffect, useRef, useState } from 'react';
@@ -93,6 +95,7 @@ export function MonthGrid({
   const c = useColors();
   const cells = monthCells(date);
   const marked = plain ? null : pendingDays(state.tasks);
+  const review = useRegistration(!plain);
   return (
     <Panel flat>
       <DateControl label="个月" value={date} onChange={select} />
@@ -110,7 +113,10 @@ export function MonthGrid({
           {cells.slice(r * 7, r * 7 + 7).map((day, i) => {
             if (!day) return <View key={i} style={{ flex: 1 }} />;
             const own = marked?.has(day);
-            const published = !plain && seed.deadlines.some((d) => d.deadlineDate === day);
+            const published =
+              !plain &&
+              (seed.deadlines.some((d) => d.deadlineDate === day) ||
+                (review.verified && today >= registration.publishedOn && day === registration.day));
             const active = date === day;
             const boundary =
               !plain &&
@@ -310,6 +316,11 @@ export function Calendar() {
     .filter((d) => (all ? d.deadlineDate >= today : d.deadlineDate === date))
     .sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
   const ids = Array.from(new Set(deadlines.map((d) => d.sourceId)));
+  const review = useRegistration();
+  const publicReview =
+    review.verified &&
+    today >= registration.publishedOn &&
+    (all ? review.now < registration.deadline : date === registration.day);
   const termStart = seed.calendar.windows.find((t) => t.week1Monday === current);
   const pause = seed.calendar.breaks.find((t) => t.from === current);
   const holiday = holidayDay(current);
@@ -446,12 +457,24 @@ export function Calendar() {
         )}
       </Section>
       <Section title={all ? '近期公开事项' : '当天公开事项'}>
-        <Entries
-          calendar
-          day={all ? undefined : date}
-          entries={ids.map((s) => 'source:' + s)}
-          empty="本地资料未收录这一天的公开事项。"
-        />
+        {(!!ids.length || !publicReview) && (
+          <Entries
+            calendar
+            day={all ? undefined : date}
+            entries={ids.map((s) => 'source:' + s)}
+            empty="本地资料未收录这一天的公开事项。"
+          />
+        )}
+        {publicReview && (
+          <Panel flat>
+            <Item
+              testID="calendar-programming"
+              title={registration.title}
+              description={'报名截止 ' + registration.deadlineLabel + ' · ' + review.scope}
+              onPress={() => nav.push('CampusRaces', { only: [registration.eventId] })}
+            />
+          </Panel>
+        )}
       </Section>
       {all && <Sub>日期和周次按北京时间计算。过期通知仍可通过全局搜索或对应日期查看。</Sub>}
     </Page>

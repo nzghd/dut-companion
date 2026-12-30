@@ -1,4 +1,6 @@
-import { beijingDate, daysBetween, parseBeijingTime, type Profile } from '@dut/domain';
+import { beijingDate, daysBetween, type Profile } from '@dut/domain';
+import { registration, programmingStatus } from '@dut/content/src/notices/registration';
+export { programmingStatus, programmingScope } from '@dut/content/src/notices/registration';
 import { compact, contestText, type Rule } from './model';
 import type { Filter } from './catalogue';
 import type { Source } from '@dut/domain';
@@ -60,30 +62,30 @@ function link(
     },
   };
 }
-export const programming = link(
-  17287,
-  '2026-12-11',
-  '第 26 届大工大学生程序设计竞赛',
-  ['大连理工大学大学生程序设计竞赛', '大工程序设计竞赛', '程序设计校赛', 'ACM 集训队', 'DOJ'],
-  '单人校赛。2027 年 1 月 9 日 13:30–17:30 比赛。请提前通过校园网注册 DUT Online Judge 并报名。学校提供比赛电脑。校赛可供集训队选拔参考，不能等同 ICPC 国赛。',
-  false,
-);
-export const signUpDay = '2027-01-08';
-export const signUpEnds = parseBeijingTime(signUpDay, '12:00');
-export function programmingStatus(profile: Profile, now: number) {
-  if (now >= signUpEnds) return 'closed';
-  if (profile.cohort !== null && (profile.cohort < 2024 || profile.cohort > 2026)) return 'outside';
-  if (profile.cohort === null || profile.campus === 'unknown') return 'incomplete';
-  return 'candidate';
-}
-export function programmingScope(profile: Profile, now: number) {
-  return {
-    closed: '报名已截止',
-    outside: '入学年级不符',
-    incomplete: '校区或年级待确认',
-    candidate: '校区和年级相符，请确认全日制本科生身份',
-  }[programmingStatus(profile, now)];
-}
+const aliases = [
+  '大连理工大学大学生程序设计竞赛',
+  '大工程序设计竞赛',
+  '程序设计校赛',
+  'ACM 集训队',
+  'DOJ',
+];
+export const programming: CampusReference = {
+  aliases,
+  historical: false,
+  source: {
+    ...common,
+    id: registration.eventId,
+    url: registration.url,
+    title: registration.title,
+    keywords: aliases,
+    publishedOn: registration.publishedOn,
+    checkedAt: registration.verifiedAt,
+    note: '单人校赛。2027 年 1 月 9 日 13:30–17:30 比赛。请提前通过校园网注册 DUT Online Judge 并报名。学校提供比赛电脑。校赛可供集训队选拔参考，不能等同 ICPC 国赛。',
+    scopeNote: '仅供核对本届安排。',
+  },
+};
+export const signUpDay = registration.day;
+export const signUpEnds = registration.deadline;
 export const schools: CampusReference[] = [
   programming,
   { source: ict, aliases: ['华为ICT大赛'], historical: true },
@@ -192,7 +194,16 @@ export function schoolLinks(rule: Rule) {
     }),
   );
 }
-const labels = new Map(schools.map((r) => [r, contestText([r.source.title, ...r.aliases])]));
+const labels = new Map(
+  schools.map((r) => [
+    r,
+    contestText([
+      r.source.title,
+      ...r.aliases,
+      ...(r === programming ? [registration.noticeTitle] : []),
+    ]),
+  ]),
+);
 export function schoolMatches(q: string) {
   const terms = q
     .split(/[\s,、，]+/)
@@ -204,13 +215,20 @@ export function schoolMatches(q: string) {
 
 export function schoolResults(
   query: string,
-  options: { profile: Profile; now: number; active: readonly Filter[]; status: string; rules?: Rule[] },
+  options: {
+    profile: Profile;
+    now: number;
+    active: readonly Filter[];
+    status: string;
+    rules?: Rule[];
+    verified?: boolean;
+  },
 ) {
   const { profile, now, active, status, rules } = options;
   const candidates = schoolMatches(query);
   const linked = rules && new Set(rules.flatMap(schoolLinks));
   const today = beijingDate(now);
-  const eligibility = programmingStatus(profile, now);
+  const eligibility = programmingStatus(profile, now, options.verified);
   const bySignup = active.includes('报名候选') || active.includes('7 天内截止');
   const matches: CampusReference[] = [];
   let needsProfile = false;
