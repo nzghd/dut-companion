@@ -11,6 +11,7 @@ export const registration = {
   url,
   origin: 'notice:' + url.slice('https://'.length),
   title: '第 26 届大工大学生程序设计竞赛',
+  compactTitle: '第 26 届程序设计校赛',
   noticeTitle: '关于第二十六届大连理工大学大学生程序设计竞赛的通知',
   publishedOn: '2026-12-11',
   verifiedAt: '2026-12-30',

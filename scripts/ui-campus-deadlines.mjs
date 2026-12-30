@@ -87,6 +87,16 @@ await check(
     await back();
     await id('search-input').fill('程序设计校赛');
     await click('可加入计划');
+    const result = id('results-campus');
+    await result.waitFor();
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 740 });
+    await result.getByText('第 26 届程序设计校赛', { exact: true }).waitFor();
+    assert.match(await result.getAttribute('aria-label'), /第 26 届大工大学生程序设计竞赛/);
+    assert.match(await result.innerText(), /2027-01-08 12:00/);
+    await shot('compact-result');
+    await page.setViewportSize(viewport);
+    await result.getByText('第 26 届大工大学生程序设计竞赛', { exact: true }).waitFor();
     await tap('results-campus');
     await click('查看计划');
     await see('保存修改');

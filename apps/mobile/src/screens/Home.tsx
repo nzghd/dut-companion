@@ -105,6 +105,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
     );
   }, [filter, query, state.competitions, state.favorites, today]);
   const review = useRegistration();
+  const compactResults = useSingleColumn();
   const campusRaces = useMemo(() => {
     if (!query.trim() || filter === '已收藏') return [];
     const { schoolMatches, programming } =
@@ -116,6 +117,7 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
       return true;
     });
   }, [filter, query, today, review.status]);
+  const singleReview = campusRaces.length === 1 && campusRaces[0].source.id === registration.eventId;
   const matchingNotices =
     query.trim() && ['全部', '已收藏'].includes(filter)
       ? (require('../notices/store') as typeof import('../notices/store')).searchNotices(
@@ -204,9 +206,11 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
         <Panel flat>
           <Item
             title={campusRaces[0].source.title}
+            // Keep the cutoff above the keyboard at large text sizes. The accessible name stays full.
+            emphasis={compactResults && singleReview ? registration.compactTitle : undefined}
             testID="results-campus"
             description={
-              campusRaces.length === 1 && campusRaces[0].source.id === registration.eventId
+              singleReview
                 ? review.status === 'candidate'
                   ? '报名截止 ' + registration.deadlineLabel
                   : review.scope
