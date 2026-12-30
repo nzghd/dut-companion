@@ -1,4 +1,11 @@
 import { addDays, beijingDate, isDate } from '@dut/domain';
+import {
+  activeDue,
+  isRegistration,
+  registration,
+  reviewDate,
+  verifiedRegistration,
+} from './registration';
 import { channels, coreIds, registry } from './sources';
 import {
   articleURL,
@@ -12,8 +19,8 @@ import {
 } from './model';
 
 export const noticeDay = (iso: string) => (iso ? beijingDate(Date.parse(iso)) : '尚无记录');
-export const important = (n: Notice, today: string) =>
-  !!(n.due && n.due >= today && n.due <= addDays(today, 7)) ||
+export const important = (n: Notice, today: string, now = Date.now()) =>
+  !!(n.due && n.due <= addDays(today, 7) && activeDue(n, today, now)) ||
   /(?:紧急|重要通知|延期|调整|更正|变更|停电|停水|考试安排|选课|放假|补报|补选)/.test(n.title);
 export const follows = (n: Notice, p: Preferences) =>
   p.topics.includes(n.topic) || n.refs.some((r) => p.follows.includes(r.source.host));
@@ -73,9 +80,9 @@ export const linkLabel = (url: string) => (wxLink(url) ? '校方转载 · 微信
 export function metadata(n: Notice) {
   return n.refs[0].source.name + (n.refs.length > 1 ? ' 等 ' + n.refs.length + ' 个来源' : '');
 }
-export function watchSummary(xs: Notice[], p: Preferences, day: string) {
+export function watchSummary(xs: Notice[], p: Preferences, day: string, now = Date.now()) {
   const unread = xs.filter((n) => !n.archived && follows(n, p) && !marked(n, p.read));
-  return { unread: unread.length, urgent: unread.filter((n) => important(n, day)).length };
+  return { unread: unread.length, urgent: unread.filter((n) => important(n, day, now)).length };
 }
 export function stale(feed: Feed, now: number) {
   return channels.some((c) => {
@@ -85,10 +92,17 @@ export function stale(feed: Feed, now: number) {
 }
 export const resetPrefs = (p: Preferences) =>
   preferences({ ...p, saved: [], read: [], follows: [], topics: [], auto: false });
-export function planFor(n: Notice, today: string) {
+export function planFor(n: Notice, today: string, now = Date.now()) {
+  if (isRegistration(n)) {
+    return {
+      title: registration.planTitle,
+      date: verifiedRegistration(n) ? reviewDate(today, now) : '',
+      origin: registration.origin,
+    };
+  }
   return {
     title: n.title.slice(0, 100),
-    date: n.due && n.due >= today ? n.due : '',
+    date: n.due && activeDue(n, today, now) ? n.due : '',
     origin: 'notice:' + n.key,
   };
 }

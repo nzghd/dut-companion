@@ -34,6 +34,14 @@ import {
 } from '@dut/content/src/notices/actions';
 import { useNav, useApp, type Routes } from '../runtime';
 import {
+  activeDue,
+  isRegistration,
+  registration,
+  verifiedRegistration,
+} from '@dut/content/src/notices/registration';
+import { useRegistration } from '../competitions/useRegistration';
+import { useSchoolTime } from '../competitions/useSchoolTime';
+import {
   Button,
   Chip,
   Field,
@@ -89,12 +97,14 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
     .filter(Boolean)
     .join(' · ');
   const summary = useMemo(() => stats(feed), [feed]);
-  const following = useMemo(() => watchSummary(items, prefs, today), [items, prefs, today]);
+  const now = useSchoolTime();
+  const following = useMemo(() => watchSummary(items, prefs, today, now), [items, prefs, today, now]);
   const preferred = f.mode === '最新' && !chosen && !query.trim() && !f.topic;
   const [titlesOnly, setTitlesOnly] = useState(false);
   const related = useMemo(
-    () => focusFilter(filter(items, { ...f, q: query }, prefs, today), preferred && student, prefs),
-    [items, prefs, today, query, f, preferred, student],
+    () =>
+      focusFilter(filter(items, { ...f, q: query }, prefs, today, now), preferred && student, prefs),
+    [items, prefs, today, now, query, f, preferred, student],
   );
   const direct = useMemo(
     () => (query.trim() ? related.filter((n) => noticeMatch(n, query) === 'title') : related),
@@ -375,7 +385,7 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
           {list.slice(0, limit).map((n, i) => (
             <React.Fragment key={n.key}>
               {!!i && <Line inset={16} />}
-              <NoticeRow n={n} index={i} query={query} />
+              <NoticeRow n={n} index={i} query={query} now={now} />
             </React.Fragment>
           ))}
         </Panel>
@@ -419,14 +429,14 @@ export function Notices({ route }: NativeStackScreenProps<Routes, 'Notices'>) {
   );
 }
 
-function NoticeRow({ n, index, query }: { n: Notice; index: number; query: string }) {
+function NoticeRow({ n, index, query, now }: { n: Notice; index: number; query: string; now: number }) {
   const { today } = useApp(),
     nav = useNav(),
     c = useColors(),
     { prefs } = useNotices();
   const read = marked(n, prefs.read),
     saved = marked(n, prefs.saved);
-  const soon = !!n.due && n.due >= today;
+  const soon = activeDue(n, today, now);
   const reason = noticeMatch(n, query);
   const matchLabel = reason === 'source' ? '来源匹配 · ' : reason === 'topic' ? '主题相关 · ' : '';
   return (
@@ -465,11 +475,19 @@ function NoticeRow({ n, index, query }: { n: Notice; index: number; query: strin
             {matchLabel}
             {n.topic}
           </Txt>
-          {soon ? (
+          {isRegistration(n) ? (
+            <Txt size={12} tone={soon ? 'warm' : 'muted'}>
+              {!verifiedRegistration(n)
+                ? '报名日期待复核'
+                : soon
+                  ? dateLabel(registration.day, today) + ' ' + registration.time + ' 截止'
+                  : '报名已截止'}
+            </Txt>
+          ) : soon ? (
             <Txt size={12} tone="warm">
               {dateLabel(n.due!, today)} 截止待核对
             </Txt>
-          ) : important(n, today) && !n.due ? (
+          ) : important(n, today, now) && !n.due ? (
             <Txt size={12} tone="warm">
               重点关注
             </Txt>
@@ -497,6 +515,8 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
     small = useSingleColumn();
   const { prefs, feed } = useNotices();
   const n = matchNotice(route.params.id);
+  const school = !!n && isRegistration(n);
+  const review = useRegistration(school);
   useEffect(() => {
     if (n && !marked(n, prefs.read)) updatePrefs(mark(prefs, n, 'read', true));
   }, [n, prefs]);
@@ -515,16 +535,22 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
       n.refs.some((r) => r.row.url === s.url) &&
       seed.deadlines.some((d) => d.sourceId === s.id),
   );
-  const existing = state.tasks.find((t) =>
-    n.refs.some((r) => t.origin === 'notice:' + storyKey(r.row.url)),
-  );
+  const existing = school
+    ? review.existing
+    : state.tasks.find((t) => n.refs.some((r) => t.origin === 'notice:' + storyKey(r.row.url)));
   const first = n.refs[0];
-  const past = n.due && n.due < today;
+  const past = school ? review.status === 'closed' : n.due && n.due < today;
+  const showContest = () => nav.push('CampusRaces', { only: [registration.eventId] });
   const watch = prefs.topics.includes(n.topic);
   function go() {
     if (!n) return;
     if (existing) {
       nav.push('Editor', { taskId: existing.id });
+      return;
+    }
+    if (school) {
+      if (review.status === 'candidate') review.openReview();
+      else showContest();
       return;
     }
     if (entry) {
@@ -559,7 +585,17 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
             onPress={() => void visit(first.row.url, notify, first.source.id)}
           />
           <Button
-            label={existing ? '查看计划' : entry ? '核对并加入' : '加入计划'}
+            label={
+              existing
+                ? '查看计划'
+                : school
+                  ? review.status === 'candidate'
+                    ? '安排复核'
+                    : '查看校赛'
+                  : entry
+                    ? '核对并加入'
+                    : '加入计划'
+            }
             testID="notice-plan"
             grow
             onPress={go}
@@ -581,7 +617,15 @@ export function NoticeDetail({ route }: NativeStackScreenProps<Routes, 'NoticeDe
           {n.date ? (n.refs.length > 1 ? '最近发布 ' : '发布于 ') + n.date : '发布日期待核实'}
         </Sub>
       </Stack>
-      {scope ? (
+      {school ? (
+        <Panel flat>
+          <Item
+            title={review.verified ? '报名截止 ' + registration.deadlineLabel : '校赛报名信息待核实'}
+            description={review.scope}
+            onPress={showContest}
+          />
+        </Panel>
+      ) : scope ? (
         <StudentDates focus="undergrad" view="detail" panjin={scope === 'panjin'} />
       ) : entry ? (
         <Panel flat>

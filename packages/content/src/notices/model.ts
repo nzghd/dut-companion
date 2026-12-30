@@ -1,4 +1,5 @@
 import { addDays, isDate } from '@dut/domain';
+import { activeDue } from './registration';
 import { channels, registry, topics, type Source, type Topic, type Area } from './sources';
 
 export interface Story {
@@ -408,7 +409,7 @@ function matchFields(n: Notice, terms: string[], title: string) {
 export function noticeMatch(n: Notice, q: string) {
   return matchFields(n, tokenize(q), normalize(n.title));
 }
-export function filter(items: Notice[], f: Filters, p: Preferences, today: string) {
+export function filter(items: Notice[], f: Filters, p: Preferences, today: string, now = Date.now()) {
   const query = tokenize(f.q);
   const ranks = new Map<Notice, number>();
   const limit = addDays(today, 7);
@@ -421,7 +422,7 @@ export function filter(items: Notice[], f: Filters, p: Preferences, today: strin
       (f.mode === '关注' && !following) ||
       (f.mode === '未读' && marked(n, p.read)) ||
       (f.mode === '已收藏' && !marked(n, p.saved)) ||
-      (f.mode === '快截止' && (!n.due || n.due < today || n.due > limit))
+      (f.mode === '快截止' && (!n.due || n.due > limit || !activeDue(n, today, now)))
     )
       return false;
     if (f.topic && f.topic !== n.topic) return false;

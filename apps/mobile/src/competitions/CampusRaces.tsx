@@ -24,30 +24,28 @@ import {
 } from '../ui';
 import { Entries } from '../screens/common';
 import { launcher } from '../platform/browse';
-import { useSchoolTime } from './useSchoolTime';
+import { useRegistration } from './useRegistration';
+import { registration } from '@dut/content/src/notices/registration';
 import { activeList, compact, type Rule } from './model';
 import { ruleLabel, summaryFor, visibleScope } from './policy';
-import {
-  programming,
-  programmingScope,
-  schoolLinks,
-  schoolMatches,
-  signUpEnds,
-  type CampusReference,
-} from './school';
+import { programming, schoolLinks, schoolMatches, type CampusReference } from './school';
 
 function Official({ item }: { item: CampusReference }) {
-  const { clock, state, notify } = useApp();
-  const nav = useNav();
+  const { notify } = useApp();
   const { source } = item;
   const isCpc = item === programming;
-  const now = useSchoolTime(isCpc);
-  const scope = programmingScope(state.profile, now);
+  const { status, scope, verified, existing, openReview } = useRegistration(isCpc);
   return (
     <Stack gap={8}>
       <Row wrap>
-        <Tag kind={!isCpc || now >= signUpEnds ? 'muted' : 'accent'}>
-          {item.historical ? '往期安排' : now >= signUpEnds ? '报名已截止' : '校内报名'}
+        <Tag kind={!isCpc || status !== 'candidate' ? 'muted' : 'accent'}>
+          {item.historical
+            ? '往期安排'
+            : !verified
+              ? '待复核'
+              : status === 'closed'
+                ? '报名已截止'
+                : '校内报名'}
         </Tag>
         <Sub>{source.publishedOn} 发布</Sub>
       </Row>
@@ -56,11 +54,13 @@ function Official({ item }: { item: CampusReference }) {
       </Txt>
       {isCpc && (
         <>
-          <Txt weight="500" tone="accent">
-            报名截止 2027-01-08 12:00（北京时间）
-          </Txt>
+          {verified && (
+            <Txt weight="500" tone="accent">
+              报名截止 {registration.deadlineLabel}
+            </Txt>
+          )}
           <Sub>凌水、开发区、盘锦 · 2024 至 2026 级全日制本科生</Sub>
-          <Sub warn={!scope.startsWith('校区和年级')}>{scope}</Sub>
+          <Sub warn={status !== 'candidate'}>{scope}</Sub>
         </>
       )}
       <Sub>{source.note}</Sub>
@@ -72,21 +72,8 @@ function Official({ item }: { item: CampusReference }) {
           a11y={'查看' + source.title + '原文'}
           onPress={() => void launcher.open(source, true).then(notify)}
         />
-        {isCpc && now < signUpEnds && scope.startsWith('校区和年级') && (
-          <Button
-            label="安排复核"
-            kind="soft"
-            onPress={() => {
-              if (clock.now() >= signUpEnds) {
-                notify('报名已截止');
-                return;
-              }
-              nav.push('Editor', {
-                title: '程序设计校赛 · 复核报名（1 月 8 日中午截止）',
-                date: '2027-01-07',
-              });
-            }}
-          />
+        {isCpc && (existing || status === 'candidate') && (
+          <Button label={existing ? '查看计划' : '安排复核'} kind="soft" onPress={openReview} />
         )}
         <Button
           label="复制链接"
