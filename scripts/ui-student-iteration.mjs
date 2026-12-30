@@ -153,6 +153,12 @@ for (const name of requested.length ? requested : Object.keys(profiles)) {
       await page.setViewportSize({ width: 320, height: 568 });
       await checkFirst('美赛', 'link-source:mcm27');
       assert.ok(await field('全局搜索').evaluate((el) => el === document.activeElement));
+      await checkFirst('新生', 'link-source:arrival26');
+      const countLine = await visible(page.getByText(/\d+ 条本地结果/)).boundingBox();
+      const savedFilter = await visible(
+        page.getByRole('button', { name: '已收藏', exact: true }),
+      ).boundingBox();
+      assert.ok(countLine && savedFilter && countLine.y < savedFilter.y + savedFilter.height);
       await click('清空搜索');
       await id('campus').waitFor();
       await page.setViewportSize({ width, height });

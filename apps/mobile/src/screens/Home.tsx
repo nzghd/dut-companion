@@ -148,18 +148,24 @@ export function Results({ query, reset }: { query: string; reset: () => void }) 
     if (!groups.has(h.type)) groups.set(h.type, []);
     groups.get(h.type)!.push(key);
   }
+  // The filter buttons wrap at larger font sizes. Let the count share their last line.
+  const inlineCount = useSingleColumn() && filter !== '可加入计划';
+  const summary = (
+    <Sub>
+      {resultCount + Number(!!holiday) + Number(!!intent) + Number(!!recommend) + mocks.length}{' '}
+      条本地结果
+      {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
+    </Sub>
+  );
   return (
     <Stack gap={14}>
       <Row wrap gap={6}>
         {['全部', '可加入计划', '历史通知', '已收藏'].map((f) => (
           <Chip label={f} active={filter === f} key={f} onPress={() => setFilter(f)} />
         ))}
+        {inlineCount && summary}
       </Row>
-      <Sub>
-        {resultCount + Number(!!holiday) + Number(!!intent) + Number(!!recommend) + mocks.length}{' '}
-        条本地结果
-        {filter === '可加入计划' ? ' · 只显示符合范围且未过期的截止事项' : ''}
-      </Sub>
+      {!inlineCount && summary}
       {first && <Entries entries={[first.type + ':' + first.id]} query={query} reasons={reasons} />}
       {holiday && <StudentDates focus={holiday} view="home" panjin={query.includes('盘锦')} />}
       {recommend && <Recommendation compact profile={recommend} key={query} />}
